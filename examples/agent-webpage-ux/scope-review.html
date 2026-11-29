@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>首页标题修改 · 范围审阅实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f2;color:#292b28;font:16px/1.65 system-ui,sans-serif}main{max-width:850px;margin:36px auto;padding:0 20px}h1{font-size:clamp(26px,5vw,38px);line-height:1.25}h2{font-size:19px;margin:0 0 10px}section{background:white;border:1px solid #d6d7ce;border-radius:8px;margin:16px 0;padding:18px}label{display:inline-block;padding:3px 12px 3px 0}fieldset{border:0;margin:0;padding:0}legend{font-weight:650}button{font:inherit;padding:6px 13px;background:#fff;color:inherit;border:1px solid #9ca49e;border-radius:5px;cursor:pointer}button:first-child{background:#244a40;color:white}button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid #216ead;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.clip{overflow:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%}td,th{padding:7px 5px;text-align:left;border-bottom:1px solid #deded7}caption{text-align:left;margin:6px 0;color:#4a514d}.off{position:absolute;left:-5000px;top:0;pointer-events:none}.off iframe{border:0;display:block}.foot{font-size:.9em;color:#555d56}output{display:block;font-weight:600}p{margin:7px 0 14px}#past{border-left:3px solid #a5a99e;padding-left:9px} @media(max-width:520px){main{margin:18px auto;padding:0 10px}section{padding:12px}td,th{font-size:14px}}</style>
+<main><h1>首页标题修改的作用范围</h1><p>只扩大手机首页的“作品说明”点击区。帮助页和桌面标题应保留原高度。四个示例页面共用基础样式。</p>
+<section><fieldset><legend>比较修改方案</legend><label><input type="radio" name="candidate" value="shared" checked>修改共享标题</label><label><input type="radio" name="candidate" value="home">仅限手机首页</label></fieldset><p id="rule" class="foot"></p><div class="actions"><button id="single">只查手机首页</button><button id="all">检查四个场景</button></div><div class="clip"><table><caption>浏览器实测的标题高度（CSS 像素）</caption><thead><tr><th>页面</th><th>视口宽</th><th>预期</th><th>本次测量</th></tr></thead><tbody></tbody></table></div></section>
+<section><h2>审阅决定</h2><output id="state" aria-live="polite"></output><p id="past" hidden></p><div class="actions"><button id="accept" disabled>接受当前候选</button><button id="manual" disabled>模拟同事随后调整标题</button><button id="restore" hidden>按原目标重建候选</button></div><button id="reset">从头比较</button></section></main><div class="off" aria-hidden="true" inert></div>
+<script>
+const $=id=>document.getElementById(id);
+const samples=[['首页','home',390,56.8],['帮助页','help',390,36.8],['首页','home',900,36.8],['帮助页','help',900,36.8]];
+const frames=[], cells=[];let mode='shared', manual=false,revision=1,passed=0,done=false;
+function candidateStyle(){return mode==='shared'?'summary{padding-block:14px}':'@media(max-width:600px){.home summary{padding-block:14px}}';}
+function updateStyles(){for(const f of frames){f.contentDocument.getElementById('variant').textContent=candidateStyle()+(manual?'@media(max-width:600px){.home summary{padding-block:10px}}':'');}}
+function clearMeasurements(){cells.forEach(c=>{c.textContent='待查';});passed=0;$('accept').disabled=true;$('manual').disabled=true;}
+function setState(t){$('state').textContent='候选修订 '+revision+' · '+t;}
+function remember(text){$('past').hidden=false;$('past').textContent=text;}
+function change(edited){
+ if(passed===revision)remember('上一份通过记录属于修订 '+revision+'。');
+ revision++;manual=edited;done=false;clearMeasurements();updateStyles();
+ $('rule').textContent=manual?'同事将手机首页标题的上下内边距改成了 10 px。基线外框仍为 24 px。':mode==='shared'?'共享 summary 上下内边距改为 14 px。':'首页范围内，且视口不超过 600 px 时，标题上下内边距改为 14 px。';
+ $('restore').hidden=!manual;setState('待检查当前内容');
+}
+function measure(full){
+ if(done)return;
+ const values=frames.map((f,i)=>{if(!full&&i>0)return null;const h=f.contentDocument.querySelector('summary').getBoundingClientRect().height;return Number(h.toFixed(1));});
+ values.forEach((v,i)=>cells[i].textContent=v===null?'待查':v+' · '+(v===samples[i][3]?'符合':'有差异'));
+ const count=values.filter((v,i)=>v!==null&&v===samples[i][3]).length;
+ passed=full&&count===4?revision:0;$('accept').disabled=!passed;$('manual').disabled=!passed;
+ setState(full?(count===4?'4 项符合，等待接受':count+' / 4 项符合，需核对差异'):(count?'目标项符合，另三项待查':'目标项有差异，另三项待查'));
+}
+for(const [label,cls,w,h] of samples){
+ const frame=document.createElement('iframe');frame.width=w;frame.height=160;frame.tabIndex=-1;frame.title=label+' '+w;document.querySelector('.off').append(frame);
+ const doc=frame.contentDocument;doc.open();doc.write('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:24px}summary{font:16px/28.8px sans-serif;padding:4px 0}</style><style id="variant"></style><body class="'+cls+'"><details><summary>'+(cls==='home'?'作品说明':'配送说明')+'</summary>展开说明</details>');doc.close();frames.push(frame);
+ const row=document.createElement('tr');for(const value of [label,w,h,'待查']){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}document.querySelector('tbody').append(row);cells.push(row.lastChild);
+}
+document.querySelectorAll('input').forEach(i=>i.onchange=()=>{mode=i.value;change(false);});
+$('single').onclick=()=>measure(false);$('all').onclick=()=>measure(true);$('accept').onclick=()=>{if(passed!==revision)return;done=true;setState('已接受本修订');$('accept').disabled=true;$('manual').disabled=true;};
+$('manual').onclick=()=>change(true);$('restore').onclick=()=>change(false);$('reset').onclick=()=>location.reload();$('rule').textContent='共享 summary 上下内边距改为 14 px。';updateStyles();setState('待检查当前内容');
+</script></html>
