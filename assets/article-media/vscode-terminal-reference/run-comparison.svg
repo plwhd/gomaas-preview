@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800" role="img" aria-labelledby="title desc">
+<title id="title">同一批订单，两次失败透露了不同的信息</title><desc id="desc">订单 A 待处理，B 已取消，两次测试都只应返回 A。第一次无状态过滤，返回 A、B。修改后尚未重跑时，终端仍是第一次的结果。第二次按已支付过滤，返回空列表。</desc>
+<style>text{font-family:"PingFang SC","Helvetica Neue",sans-serif;fill:#212925}.title{font-size:42px;font-weight:650}.step{font-size:29px;font-weight:600}.body{font-size:25px}.note{font-size:22px;fill:#45584e}.mono{font-family:Menlo,monospace;font-size:22px;fill:#354a3f}.mark{font:600 19px Menlo,monospace;fill:#fff}</style>
+<rect width="1000" height="800" fill="#fbfaf6"/>
+<text x="42" y="75" class="title">同一批订单，两次失败透露了不同的信息</text>
+<text x="44" y="131" class="body">输入　A 待处理　·　B 已取消</text>
+<text x="44" y="171" class="body">预期　筛出待处理订单，结果应为 [A]</text>
+<path d="M66 236 V645" stroke="#b3c4b7" stroke-width="3"/>
+<circle cx="66" cy="236" r="22" fill="#39594a"/><text x="66" y="243" text-anchor="middle" class="mark">1</text>
+<text x="112" y="246" class="step">第一次运行　·　没有按状态筛选</text>
+<text x="112" y="297" class="mono">expected [A]    actual [A, B]</text>
+<text x="112" y="341" class="body">多出了已取消的 B。筛选范围过宽。</text>
+<path d="M112 375 H950" stroke="#d0d6ce"/>
+<circle cx="66" cy="425" r="22" fill="#fbfaf6" stroke="#748479" stroke-width="2"/><path d="M56 425 h20" stroke="#748479" stroke-width="2"/>
+<text x="112" y="435" class="step">编辑代码　·　尚未重新运行</text>
+<text x="112" y="485" class="body">把条件改为「已支付」；终端仍显示 [A, B]。</text>
+<text x="112" y="530" class="note">这行输出仍属于第一次运行。新条件的结果此刻未知。</text>
+<path d="M112 565 H950" stroke="#d0d6ce"/>
+<circle cx="66" cy="620" r="22" fill="#39594a"/><text x="66" y="627" text-anchor="middle" class="mark">2</text>
+<text x="112" y="630" class="step">第二次运行　·　按「已支付」筛选</text>
+<text x="112" y="682" class="mono">expected [A]    actual []</text>
+<text x="112" y="727" class="body">B 被排除，待处理的 A 也丢了。检查筛选所用的状态值。</text>
+</svg>

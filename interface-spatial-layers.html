@@ -62,6 +62,7 @@
 <p><em>图3：文件树、两个编辑器组与终端同时存在。可以直接看到文件选择、内容阅读与命令执行各自占据的位置。来源：<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/userinterface">VS Code 官方文档</a>。</em></p>
 <p>图中左侧用于浏览文件，中间与右侧打开不同文件，底部显示终端。这些区域不只是把功能分到几个方框里，还支持信息在区域之间流动：从文件树进入文件，对照代码与配置，在终端执行命令，再回到编辑器修改。</p>
 <p>当工作需要反复读取终端输出时，让它与编辑器并排存在，可以保留参照。若输出每次都在临时对话框里出现，用户就要记住报错信息再回到代码中查找。持续面板把部分记忆负担转为屏幕上的可见信息。</p>
+<p>延伸阅读：<a href="vscode-terminal-reference.html">持续可见的参照：终端输出怎样参与代码编辑</a>。这篇分析用两次订单测试说明，代码改过之后，旧输出还能用来判断什么。</p>
 <p>但持续显示不代表所有面板都应一直展开。终端需要高度，文件树需要宽度，两个编辑器组也需要足够空间。打开多少辅助区域，应取决于当前工作的依赖。区域可调整，才有机会在参照能力与主内容面积之间重新分配资源。</p>
 <p>命令面板采用另一种关系：用户输入关键词，筛选并执行命令。图4中，它位于前景，包含输入、候选项和快捷键。任务重点是找到一个动作，选定后再继续原来的工作。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/userinterface">7</a></p>
 <p><img src="assets/article-media/interface-spatial-layers/vscode-command-palette.png" alt="VS Code 前景命令面板包含搜索输入和文件相关命令列表，背后仍能看到工作区边缘" width="1187" height="414" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></p>
