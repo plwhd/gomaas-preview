@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="围绕代码编辑与终端排错，说明如何保留运行批次、恢复代码与输出的对应关系，并给出五项可验收的交互标准。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="favicon.ico?v=20261003-b-original" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="assets/pengfei-wing-32.png?v=20261003-b-original"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/pengfei-wing-original.svg?v=20261003-b-original"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261201-terminal-reference-design-spec"><script defer src="assets/analytics.js?v=20261201-terminal-reference-design-spec" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><script defer src="assets/language.js?v=20261006-article-language-v1"></script><script defer src="assets/site-age.js?v=20261004-v3"></script><link rel="stylesheet" href="assets/site-greeting.css?v=20261006-footer-horizontal-v1"><script defer src="assets/site-greeting.js?v=20261005-daily-v1"></script><link rel="stylesheet" href="assets/article-export.css?v=20261010-v2"><script defer src="assets/article-export.js?v=20261010-v2"></script>
+
+<link rel="stylesheet" href="assets/site-notice.css?v=20261019-status-v1"></head>
+<body class="site-greeting-page articles-shell"><a class="skip" href="#main">跳至正文</a><div class="site-notice"><p data-text-en="This website is being updated. Some pages and features are still being refined.">网站正在持续更新，部分页面与功能仍在调整。</p></div>
+<header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回文章列表</a><div class="article-export" role="group" aria-label="文章导出" data-article-export data-export-zh="assets/markdown/terminal-reference-design-spec.zh.md">
+<div class="article-export-actions"><button class="article-export-action" type="button" data-copy-markdown hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4"/></svg><span data-copy-label>复制 Markdown</span></button><a class="article-export-action" data-download-markdown href="assets/markdown/terminal-reference-design-spec.zh.md" download="编辑器—终端协同面板：持续参照机制 交互设计说明.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载 Markdown</span></a></div>
+<p class="article-export-status is-quiet" data-export-status role="status" aria-live="polite" aria-atomic="true"></p>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>编辑器—终端协同面板：持续参照机制 交互设计说明</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-01">2026.12.01</time></span><span>AI 辅助：<span lang="en">未注明</span></span></p><p class="article-keywords"><strong>关键词</strong>：交互设计　·　终端　·　代码编辑器　·　分布式认知　·　验收标准</p></div><p class="article-language-note" lang="en">This article is available in Chinese.</p><div class="article-content porter-article">
+<p><strong>版本 V1.0 ｜ 状态：评审中 ｜ 适用范围：代码编辑器 / IDE 类工具（含同类开发者工具）</strong></p>
+<h2 id="section-1">一、设计对象与目标</h2>
+<p>本设计说明针对&quot;开发者在编辑器中修改代码、终端面板同时开启&quot;这一排错场景，规定终端输出与代码编辑区之间的空间与状态关系。目标不是简单地&quot;把终端固定在屏幕上&quot;，而是让界面承担<strong>认知参照</strong>职能：保存用户在&quot;定位→修改→复验&quot;多次判断之间反复回看、重新解释同一份运行结果的条件。</p>
+<p><strong>理论依据</strong>：Hollan、Hutchins 与 Kirsh 提出的分布式认知（Distributed Cognition）框架——判断由人与外部材料共同完成，界面应提供可复查的外部支撑。</p>
+<h2 id="section-2">二、需求分析（认知需求）</h2>
+<ul>
+<li><strong>CR-01 价值延迟显现</strong>：用户在第一次阅读运行结果时，无法预知哪些细节将在读过代码后变得关键。因此系统不能假设&quot;一次展示即完成交接&quot;，须保留可回看的原始材料，允许用户带着更精确的问题二次读取。</li>
+<li><strong>CR-02 新旧结果的时间并存</strong>：终端记录的是上一次运行（旧代码产生了什么），编辑器呈现的是正在修改的版本（准备怎样改变结果）。二者同时可见，用户才能建立&quot;改动—后果&quot;的因果对照。</li>
+<li><strong>CR-03 参照关系优先于文本保留</strong>：临时面板每次关闭再打开，用户失去的不只是文字，还有&quot;刚定位到的代码行、已排除的解释、当前正在比较哪两个值&quot;的<strong>关系状态</strong>。仅恢复文本不等于恢复参照。</li>
+</ul>
+<h2 id="section-3">三、设计方案与交互逻辑</h2>
+<ul>
+<li><strong>持续参照机制</strong>：凡可能指导下一步修改的结果，界面必须让用户辨认它<strong>由哪一次操作产生</strong>、以及<strong>还能证明什么</strong>。</li>
+<li><strong>运行批次标识</strong>：每轮运行以明确视觉边界（分隔线 / 时间戳 / 批次号）切分，禁止新输出静默覆盖旧输出；保留故障演变链（如错误从&quot;多出一项&quot;变为&quot;少了一项&quot;），使失败状态的差异可被读作进展证据。</li>
+<li><strong>响应式布局</strong>：宽屏保持代码与终端同屏对照且各自可读数行；窄屏当两区同时显示均已不可读时，降级为&quot;保留上次滚动位置 + 诊断结果到对应输出的锚点跳转 + 关键值行内提示&quot;，而非压缩到双方皆不可读。</li>
+<li><strong>退出时机差异</strong>：命令面板在动作选定后即可收起（候选使命已完成）；运行结果面板则可能跨定位、修改、复验持续存在。二者退场标准不同。</li>
+</ul>
+<h2 id="section-4">四、设计准则（可迁移）</h2>
+<blockquote>
+<p>说明：以下&quot;准则&quot;为本设计内部定义的术语，非业界公认标准名词，首次出现处已给定义，请勿当作读者已知行话直接引用。</p>
+</blockquote>
+<ul>
+<li><strong>准则一（空间分配）</strong>：面板是否常驻，取决于&quot;恢复一次有效比较需付出多少工作&quot;，而非&quot;以后可能还会看&quot;。</li>
+<li><strong>准则二（参照生存期三问）</strong>：设计同类工作区先回答——用户正在改变什么（找主工作对象）／依据什么判断刚才的改变（找值得保留的参照）／下一次判断时该依据是否仍有效（决定保留旧结果、更新反馈、还是让入口退场）。</li>
+<li><strong>准则三（对应关系 &gt; 内容）</strong>：决定布局的是参照要跨过多少次判断继续有效，而非单次操作持续几秒（该准则同样适用于时间轴与预览画面等成对材料）。</li>
+<li><strong>准则四（双向可达）</strong>：锚点应支持从代码位置反查对应输出段，恢复的是&quot;正在比较哪两个值&quot;的关系，而非仅恢复文本。</li>
+</ul>
+<h2 id="section-5">五、验收标准（Given-When-Then）</h2>
+<ul>
+<li><strong>AC-01</strong>：Given 用户已定位报错并开始改码，When 回看终端，Then 能辨认当前输出属于哪次运行，关键细节未被新日志冲走。</li>
+<li><strong>AC-02</strong>：Given 屏幕宽度受限，When 在终端与代码间比对，Then 提供锚点跳转／滚动位置保留／行内关键值之一，而非仅截断数行。</li>
+<li><strong>AC-03</strong>：Given 触发新一轮运行，When 新输出出现，Then 旧输出仍可见且有清晰分隔，可据视觉差异判断故障特征是否改变。</li>
+<li><strong>AC-04</strong>：Given 改码后产生新问题，When 需回看具体字段或样本值，Then 一步操作内可达目标内容，无需重新滚动寻找。</li>
+<li><strong>AC-05</strong>：Given 面板因空间被隐藏，When 从代码位反查输出，Then 至少一条快捷路径恢复最近一次有效参照，且停在原中断位置。</li>
+</ul>
+<p>相关阅读：<a href="vscode-terminal-reference.html">持续可见的参照：终端输出怎样参与代码编辑</a></p>
+</div></article>
+</main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta site-age-meta"><span>© 2026 李鹏飞</span><span class="site-age" data-site-age data-established-date="2026-09-19" title="始于 2026.09.19">本站始于 2026.09.19</span></div><div class="footer-actions"><div class="language-switch" data-language-switch role="group" aria-label="语言 / Language" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><span aria-hidden="true">/</span><button type="button" data-language="en" lang="en" aria-pressed="false">English</button></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></div></footer><aside class="site-greeting" data-site-greeting aria-label="网站&#x62db;呼">
+  <button class="site-greeting-button" type="button" aria-label="向网站打个&#x62db;呼">
+    <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="10.25" stroke="currentColor" stroke-width="1.6"/><circle cx="10.25" cy="11.75" r="1.15" fill="currentColor"/><circle cx="17.75" cy="11.75" r="1.15" fill="currentColor"/><path d="M9.5 16.2C10.6 18.25 12.15 19.1 14 19.1S17.4 18.25 18.5 16.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
+  <span class="site-greeting-sr" role="status" aria-live="polite" aria-atomic="true"></span>
+  <span class="site-greeting-note" data-greeting-note hidden></span>
+</aside>
+</body></html>
