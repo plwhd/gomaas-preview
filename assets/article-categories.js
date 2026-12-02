@@ -7,17 +7,19 @@
   const status = document.querySelector('[data-category-status]');
   const valid = new Set(buttons.map(button => button.dataset.category));
   const defaultCategory = 'all';
+  const legacyCategories = new Map([['life', 'all'], ['cloud', 'practice']]);
   let current = defaultCategory;
   const normalize = value => valid.has(value) ? value : defaultCategory;
   function categoryFromURL() {
     const url = new URL(location.href);
-    // Old Life links led to a broad mixed archive; keep them open as All.
-    if (url.searchParams.get('category') === 'life') {
-      url.searchParams.set('category', 'all');
+    const category = url.searchParams.get('category');
+    const replacement = legacyCategories.get(category);
+    if (!valid.has(category) && replacement) {
+      url.searchParams.set('category', replacement);
       try { history.replaceState(null, '', url); } catch { /* Optional URL state. */ }
-      return 'all';
+      return replacement;
     }
-    return url.searchParams.get('category');
+    return category;
   }
   function announce() {
     const english = document.documentElement.lang === 'en';
