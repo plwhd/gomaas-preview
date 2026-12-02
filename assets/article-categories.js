@@ -7,7 +7,13 @@
   const status = document.querySelector('[data-category-status]');
   const valid = new Set(buttons.map(button => button.dataset.category));
   const defaultCategory = 'all';
-  const legacyCategories = new Map([['life', 'all'], ['cloud', 'practice']]);
+  const legacyCategories = new Map([
+    ['life', 'all'],
+    ['cloud', 'other'],
+    ['fashion', 'other'],
+    ['photography', 'other'],
+    ['practice', 'other'],
+  ]);
   let current = defaultCategory;
   const normalize = value => valid.has(value) ? value : defaultCategory;
   function categoryFromURL() {
