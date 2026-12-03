@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="整理 UI/UX 设计说明的交付要点，涵盖版本管理、需求与验收、架构与流程、交互与视觉规范，以及原型和无障碍要求。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="favicon.ico?v=20261003-b-original" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="assets/pengfei-wing-32.png?v=20261003-b-original"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/pengfei-wing-original.svg?v=20261003-b-original"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261203-uiux-engineering-design-spec"><script defer src="assets/analytics.js?v=20261203-uiux-engineering-design-spec" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><script defer src="assets/language.js?v=20261006-article-language-v1"></script><script defer src="assets/site-age.js?v=20261004-v3"></script><link rel="stylesheet" href="assets/site-greeting.css?v=20261006-footer-horizontal-v1"><script defer src="assets/site-greeting.js?v=20261005-daily-v1"></script><link rel="stylesheet" href="assets/article-export.css?v=c70965471186"><script defer src="assets/article-export.js?v=effc2b64296e"></script>
+
+<link rel="stylesheet" href="assets/site-notice.css?v=20261019-status-v1"></head>
+<body class="site-greeting-page articles-shell"><a class="skip" href="#main">跳至正文</a><div class="site-notice"><p data-text-en="This website is being updated. Some pages and features are still being refined.">网站正在持续更新，部分页面与功能仍在调整。</p></div>
+<header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html" data-text-en="← Back to articles">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export data-export-zh="assets/markdown/uiux-engineering-design-spec.zh.md">
+<div class="article-export-actions"><a class="article-export-action" data-download-markdown href="assets/markdown/uiux-engineering-design-spec.zh.md" download="通用 UI/UX 与工程协作设计说明规范.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label data-text-en="Download .md">下载文章（.md）</span></a></div>
+
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>通用 UI/UX 与工程协作设计说明规范</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-03">2026.12.03</time></span><span>AI 辅助：<span lang="en">未注明</span></span></p><p class="article-keywords"><strong>关键词</strong>：设计交付　·　工程协作　·　版本管理　·　验收标准　·　无障碍</p></div><p class="article-language-note" lang="en">This article is available in Chinese.</p><div class="article-content porter-article">
+<blockquote>
+<p>适用场景：UI/UX 设计交付、GitHub 协作、规范驱动开发（SDD / Spec-Driven Development）。
+核心定位：设计文档不只是&quot;说明书&quot;，而是连接需求与代码的可执行工程蓝图。</p>
+</blockquote>
+<h2 id="section-1">一、文档元数据与版本控制（Metadata &amp; Versioning）</h2>
+<ul>
+<li><strong>基本信息</strong>：项目名称、文档版本（如 V1.0）、作者、更新日期、当前状态（草稿 / 评审中 / 已确认）。</li>
+<li><strong>变更日志（Changelog）</strong>：记录每次迭代的具体修改（如新增某业务流程、调整异常处理逻辑），便于开发在 PR（Pull Request）中核对差异。</li>
+</ul>
+<h2 id="section-2">二、背景与需求定义（Context &amp; Requirements）</h2>
+<ul>
+<li><strong>设计背景</strong>：解决什么问题？业务目标是什么（如提升转化率、降低认知负荷）？</li>
+<li><strong>用户场景（User Stories）</strong>：采用 <code>As a... I want to... So that...</code> 结构，明确用户意图。</li>
+<li><strong>验收标准（Acceptance Criteria）</strong>：采用 <code>Given-When-Then</code> 格式，定义功能完成的可测试条件。</li>
+</ul>
+<h2 id="section-3">三、架构与流程设计（Architecture &amp; Flows）</h2>
+<ul>
+<li><strong>信息架构（IA）</strong>：模块划分、页面层级、导航结构（树状图或思维导图）。</li>
+<li><strong>任务 / 页面流程（Task / Page Flow）</strong>：用户从入口到闭环的路径，包含正常流与异常流（网络失败、权限拒绝、空状态）。</li>
+</ul>
+<h2 id="section-4">四、交互与视觉规范（Interaction &amp; Visual Specs）</h2>
+<ul>
+<li><strong>设计令牌（Design Tokens）</strong>：色彩（主色、语义色）、字体排版、间距（如 4px/8px 栅格）、阴影层级，是实现设计系统一致性的关键。</li>
+<li><strong>组件清单（Component Inventory）</strong>：列出所需组件及其变体（Variants）和状态（States：Default、Hover、Active、Disabled、Loading、Error）。</li>
+<li><strong>交互规则</strong>：动效曲线、反馈时长阈值（如加载态不超过 1.2s）、手势操作、键盘可访问性（Tab 顺序、Focus 管理）。</li>
+</ul>
+<h2 id="section-5">五、原型与交付物（Prototypes &amp; Deliverables）</h2>
+<ul>
+<li><strong>线框图 / 视觉稿</strong>：标注关键尺寸、切图资源（SVG / WebP）。</li>
+<li><strong>无障碍要求（A11y）</strong>：对比度（&gt;= 4.5:1）、屏幕阅读器标签、触控热区大小（&gt;= 48x48dp）。</li>
+</ul>
+<hr>
+<h2 id="section-6">行业参考规范（官方跳转链接）</h2>
+<p>以下为上述各模块所依据的业界公开规范官方站点，可直接跳转查阅：</p>
+<ul>
+<li>Google Material Design（设计令牌、组件状态、无障碍）：<a target="_blank" rel="noopener noreferrer" href="https://m3.material.io">https://m3.material.io</a></li>
+<li>Apple Human Interface Guidelines（iOS / macOS 交互与视觉规范）：<a target="_blank" rel="noopener noreferrer" href="https://developer.apple.com/design/human-interface-guidelines/">https://developer.apple.com/design/human-interface-guidelines/</a></li>
+<li>GitHub Docs（协作流程、PR / Issue 规范，支撑 SDD 协作）：<a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/en">https://docs.github.com/en</a></li>
+</ul>
+<blockquote>
+<p>说明：本文正文（一至五节）为通用规范条目本身，原文该片段未内嵌需保留的跳转超链接；为便于实践，此处统一补充上述三项业界权威官方链接作为来源指引。</p>
+</blockquote>
+<p>相关阅读：<a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/terminal-reference-design-spec.html">编辑器—终端协同面板：持续参照机制 交互设计说明</a></p>
+</div></article>
+</main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta site-age-meta"><span>© 2026 李鹏飞</span><span class="site-age" data-site-age data-established-date="2026-09-19" title="始于 2026.09.19">本站始于 2026.09.19</span></div><div class="footer-actions"><div class="language-switch" data-language-switch role="group" aria-label="语言 / Language" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><span aria-hidden="true">/</span><button type="button" data-language="en" lang="en" aria-pressed="false">English</button></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></div></footer><aside class="site-greeting" data-site-greeting aria-label="网站&#x62db;呼">
+  <button class="site-greeting-button" type="button" aria-label="向网站打个&#x62db;呼">
+    <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="10.25" stroke="currentColor" stroke-width="1.6"/><circle cx="10.25" cy="11.75" r="1.15" fill="currentColor"/><circle cx="17.75" cy="11.75" r="1.15" fill="currentColor"/><path d="M9.5 16.2C10.6 18.25 12.15 19.1 14 19.1S17.4 18.25 18.5 16.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
+  <span class="site-greeting-sr" role="status" aria-live="polite" aria-atomic="true"></span>
+  <span class="site-greeting-note" data-greeting-note hidden></span>
+</aside>
+</body></html>

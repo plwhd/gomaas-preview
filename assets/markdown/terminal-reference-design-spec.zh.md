@@ -45,3 +45,5 @@ AI 辅助：未注明
 - **AC-05**：Given 面板因空间被隐藏，When 从代码位反查输出，Then 至少一条快捷路径恢复最近一次有效参照，且停在原中断位置。
 
 相关阅读：[持续可见的参照：终端输出怎样参与代码编辑](vscode-terminal-reference.html)
+
+相关规范：[通用 UI/UX 与工程协作设计说明规范](https://lipengfei.top/uiux-engineering-design-spec.html)
