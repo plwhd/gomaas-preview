@@ -9,7 +9,6 @@
 .article-export-action:focus-visible{outline:2px solid #18181b;outline-offset:4px}
 .article-export-action:not(:disabled):active{color:#18181b;text-decoration:underline;text-underline-offset:5px}
 .article-export-action:disabled{cursor:wait}
-.article-export [data-copy-markdown]{min-width:114px}
 .article-export-status{max-width:320px;margin:4px 0 0;color:#777179;font-size:12px;line-height:1.8}
 .article-export-status.is-quiet{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .article-export [hidden]{display:none!important}
