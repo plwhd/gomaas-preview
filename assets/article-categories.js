@@ -10,6 +10,7 @@
   const legacyCategories = new Map([
     ['life', 'all'],
     ['cloud', 'other'],
+    ['design', 'other'],
     ['fashion', 'other'],
     ['photography', 'other'],
     ['practice', 'other'],
