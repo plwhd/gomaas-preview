@@ -11,6 +11,7 @@
     ['life', 'all'],
     ['cloud', 'other'],
     ['design', 'other'],
+    ['edge', 'other'],
     ['fashion', 'other'],
     ['photography', 'other'],
     ['practice', 'other'],
