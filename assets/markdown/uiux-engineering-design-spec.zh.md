@@ -2,7 +2,7 @@
 
 作者：李鹏飞  
 发布于：2026-12-03  
-AI 辅助：未注明  
+AI 辅助：Qwen  
 关键词：设计交付 · 工程协作 · 版本管理 · 验收标准 · 无障碍  
 原文链接：https://lipengfei.top/uiux-engineering-design-spec.html
 
