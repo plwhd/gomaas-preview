@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="依照原文的五个章节，沿一个订单筛选故障解释版本、业务规则、Given–When–Then、信息架构、状态与无障碍如何进入工程交付。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="favicon.ico?v=20261003-b-original" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="assets/pengfei-wing-32.png?v=20261003-b-original"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/pengfei-wing-original.svg?v=20261003-b-original"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-uiux-engineering-design-spec-guide-zh"><script defer src="assets/analytics.js?v=20261204-uiux-engineering-design-spec-guide" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><script defer src="assets/site-age.js?v=20261204-zh"></script><link rel="stylesheet" href="assets/article-export.css?v=c70965471186">
+<link rel="stylesheet" href="assets/site-notice.css?v=20261019-status-v1"></head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><div class="site-notice"><p>网站正在持续更新，部分页面与功能仍在调整。</p></div>
+<header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<div class="article-export-actions"><a class="article-export-action" data-download-markdown href="assets/markdown/uiux-engineering-design-spec-guide.zh.md" download="UI/UX 与工程协作设计说明详解：从需求到验收.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a></div>
+
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>UI/UX 与工程协作设计说明详解：从需求到验收</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-04">2026.12.04</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：设计交付　·　工程协作　·　Given–When–Then　·　验收标准　·　无障碍</p></div><div class="article-content porter-article">
+<p>订单后台里，「待处理」列表混进了一笔已经取消的订单。这个故障曾出现在本站讨论 VS Code 与 Codex 工作区布局的案例里。开发者需要对照 <code>filter.ts</code> 的筛选规则与 <code>status.ts</code> 的状态定义。但即使找到了代码，如果任务只写「修复待处理筛选」，仍可能有两种改法：去掉已取消订单，或将筛选收窄到某一个状态值，连退款后已恢复待处理的订单也一起排除。两种改法都可能让取消订单从演示里消失。写清哪类订单应当留下，才能判断修复是否完整。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/workbench-workflows.html">《从编辑到审阅：VS Code 与 Codex 的工作区布局》</a></p>
+<p>本文依照《通用 UI/UX 与工程协作设计说明规范》的原有顺序，从文档元数据与版本控制讲到背景与需求、架构与流程、交互与视觉，再到原型与交付。全文用同一个订单故障说明，怎样把「修好筛选」变成各方能理解、实现和验收的约定。原案例给出故障和相关文件。为便于示范，本文补充了具体订单、用户回程、网络故障和权限条件，作为说明用数据与设计假设。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/uiux-engineering-design-spec.html">原文《通用 UI/UX 与工程协作设计说明规范》</a></p>
+<h2 id="section-1">一、文档元数据与版本控制（Metadata &amp; Versioning）</h2>
+<h3 id="section-2">元数据帮助读者找到可以据以工作的版本</h3>
+<p>项目名称、文档版本、作者、更新日期和评审状态看似只是表头，但读者靠它们判断自己打开的是哪份约定。想象开发者从旧聊天记录点进一个可编辑设计文件，文件当下显示两套方案，最近更新的一套刚好是设计师还在探索的布局。只看最后修改时间，可能把试验方案当成这次交付；只看一个「V1」，又无法判断它是设计说明版本、应用版本还是原型迭代。元数据应该帮助读者对上项目、改动范围和评审决定，足以辨认哪一份内容适用于眼前的工作。</p>
+<p>对这次故障，可以把标题写为「运营后台｜待处理订单筛选修复」，并记录说明版本、状态、日期、维护人和需求链接。内容确定后，可以记录本轮确认所覆盖的范围，例如筛选、恢复与异常状态。设计稿和原型如果经常变化，再加一个可定位到具体画板、具体版本或可访问文件的引用。小团队可以将版本和状态放在同一个表格里。多人协作时，进一步记录哪些章节由谁确认，便于在发生分歧时找得到决策来源。工具形式可以很轻，只要读者能打开对应内容，知道怎样从说明找到实现和测试证据。</p>
+<p>「草稿」「评审中」「已确认」分别回答的是内容什么时候可以被引用来开发。一个页面可能已经认可视觉方向，筛选失败之后怎么恢复还在讨论。如果只给它一个声势很足的「已确认」，工程师会自然以为所有问题都决定了。可以把状态附在可交付的范围上，例如已确认排除取消订单，退款恢复是否仍属待处理需要与业务核对，错误恢复仍处评审。相反，频繁添加状态字段也可能让人更新不过来。适合记录的是能改变下一步行动的状态，具体检查结果可以放到相应验收场景或 PR。</p>
+<h3 id="section-3">变更日志说明行为变化，Git 帮团队回查证据</h3>
+<p>变更日志特别适合保存跨角色需要知道的决定。「修复订单筛选」只说明有改动。记录为「待处理结果排除取消订单，保留按既有规则恢复为待处理的订单。全部列表仍可查看取消记录」，开发就知道要核对筛选条件与状态定义，测试也知道要准备正反两类数据。另有「查询超时时保留条件并可重试」这样的交互决定，可以单独记录。若评审期间改变了此前失败后回到「全部」的约定，日志还应标出旧决定被哪一条替代。这样从代码和截图回查时，可以区分执行偏差与规则变化。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>示例版本</th>
+<th>对读者有用的变更</th>
+<th>需要同步核查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>V0.1，草稿</td>
+<td>记录「待处理」出现取消订单，将筛选规则和状态定义列入调查</td>
+<td>确认故障复现条件和当前行为</td>
+</tr>
+<tr>
+<td>V0.2，评审中</td>
+<td>确认取消订单应排除，退款后恢复的订单应保留，补写详情回程</td>
+<td>正反样本、状态定义、浏览器历史行为</td>
+</tr>
+<tr>
+<td>V1.0，示例基线</td>
+<td>固定筛选回归条件，区分空结果、查询失败与无权限</td>
+<td>对照筛选规则、异常稿、验收场景和此次 PR</td>
+</tr>
+</tbody></table></div>
+<p>如果用 GitHub，需求可以放在 Issue，说明和附件在项目中有固定位置，PR（Pull Request，合并请求）展示本次代码差异和验证证据。GitHub 支持将 PR 与 Issue 建立关联，PR 是否会在合并时关闭 Issue，还取决于具体关联方式和目标分支。Git 能回答一行说明何时改过，变更日志则便于读出这次决定对用户和工作范围的影响。两者配合使用，回顾时不必从一长串技术提交猜设计意图。原文里的规范驱动开发（Spec-Driven Development，SDD），在本文指用团队认可、可以追溯的规范组织实现与验证。团队可以沿用自己的协作工具，也可以对轻量改动只保留足够的决策记录。 <a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue">GitHub Docs，将 Pull Request 与 Issue 关联</a></p>
+<h2 id="section-4">二、背景与需求定义（Context &amp; Requirements）</h2>
+<h3 id="section-5">设计背景解释为什么要解决这个问题</h3>
+<p>「待处理里出现已取消」描述的是能复现的症状。背景还要说明为什么会影响工作。订单运营按这份列表安排后续处理。如果已经取消的交易依旧出现，运营会花时间逐条核对甚至误跟进。若修复时顺带滤掉已经重新进入待办的订单，又会漏掉本来该处理的事项。有真实业务资料时，先核对哪些状态在订单生命周期里仍需要处理，再决定筛选规则。报错描述能帮助发现问题，业务分类才决定修复边界。</p>
+<p>在这篇案例里，我们假设运营需要反复处理同一队列，并从列表点进详情，再返回继续。相应的目标是缩短找到下一条待办的操作，减少误跟进取消订单和漏掉恢复待处理订单的情况，并让返回后能接着原任务。可先用典型任务记录从进入列表到打开第一条正确订单的时间、找错次数、从详情返回后是否需要重新操作。如果还没有真实观察，先写「待验证的假设」。只有知道样本、工作条件、基线和评估周期，才适合把改善幅度写成业务目标。单写「效率提升 30%」也无法判断是筛选、缓存、熟练度还是数据量变化发挥了作用。</p>
+<p>背景还适合界定范围。案例在现有单选筛选上修正结果规则，并用 URL 表达当前条件，方便从详情回到列表。订单状态的含义按已有业务约定核对。扩展新状态、重做生命周期或增加批量分派，都需要另行评审。查明「退款后恢复待处理」究竟是否继续跟进，属于修复必须回答的问题。单靠重新命名筛选项或改一个视觉状态，无法给出答案。</p>
+<h3 id="section-6">User Story 从用户目标出发</h3>
+<p>原文写的 <code>As a … I want to … So that …</code> 是常见的用户故事写法，分别描述角色、想完成的事以及这么做的目的。可以译为「作为一名……，我希望……，以便……」。这里的角色应当影响行为，如「负责跟进待处理订单的运营人员」和「仅能查看订单进展的人」有不同诉求。中间一项讲用户想完成的动作，最后一项说出为什么这件事值得做。角色如果总写「用户」，目标总写「打开一个下拉框」，价值就很难参与设计取舍。 <a target="_blank" rel="noopener noreferrer" href="https://www.mountaingoatsoftware.com/agile/user-stories/writing-user-stories">Mike Cohn，Writing User Stories</a></p>
+<p>本例可以写成「作为负责队列的运营人员，我希望待处理列表只展示仍需处理的订单，以便在交接时把应跟进的订单交给下一班」。接着可以用一个相关场景说明中断和返回：「查看一条订单详情后，我希望回到原筛选，以便继续查看下一条」。前一句明确主任务，后一句说清为什么保留上下文值得做。它们也会引出需要讨论的规则。已经取消的订单应该在哪里看？退款后按规则恢复的订单是否仍需跟进？从详情返回后要不要恢复原条件？用户故事给这些问题提供判断方向。具体规则由验收条件来约定。</p>
+<p>也可以在评审时拿掉界面方案，检查故事是否仍成立。如果「我希望有一个位于左上角、宽 160 像素的下拉框」拿掉尺寸就失去了内容，说明写的是组件说明。把目标恢复为快速限制列表范围，设计团队可以在标签、原生选择器和其他方案之间比较。若视觉评审已定采用单选选择器，直接去组件节写其规格即可。这样当移动端空间变化或者平台控件有限制时，团队仍能根据相同用户目标判断替代方案。</p>
+<h3 id="section-7">Given–When–Then 把规则写成能被验证的例子</h3>
+<p>Given–When–Then 常用于行为驱动开发（BDD）中的场景说明。Martin Fowler 介绍这种写法时，将它放在通过例子规定系统行为的思路里。Cucumber 则用 Gherkin 提供可被工具解析的语法。设计文档可以使用相同的三段结构开展讨论或人工验收。只有当这些文本采用相应语法、步骤有机器可执行的定义，并能在准备好的环境里运行时，才成为 Cucumber 自动化场景。对设计团队来说，即使从不运行 Cucumber，把前提、触发和可观察结果分开，也能更早发现不同角色补全出的规则不一致。 <a target="_blank" rel="noopener noreferrer" href="https://martinfowler.com/bliki/GivenWhenThen.html">Martin Fowler，Given When Then</a> · <a target="_blank" rel="noopener noreferrer" href="https://cucumber.io/docs/gherkin/reference/">Cucumber，Gherkin Reference</a></p>
+<p><strong>Given 写明行为发生前的条件。</strong> 例如「当前账号可以查看订单，列表使用『全部』筛选，已有 101、102、103 和 104 号订单。101 待处理，102 退款后恢复待处理，103 已取消，104 已完成」。如果这个场景用来测试失败恢复，还要写明系统将制造什么失败，比如本次筛选查询超时。有效的 Given 让两位测试者可以得到同样的起点。只写「用户在订单页」时，测试者可能一开始就在「待处理」，结果究竟是变化还是初始状态就无法判断。自动化中，建立起点有时可以通过准备数据或接口完成。用例不必反复描述与当前行为无关的登录步骤。</p>
+<p><strong>When 写明触发行为。</strong> 例如「运营人员将状态切换为『待处理』」。触发也可以是浏览器返回、网络恢复或用户角色发生改变，取决于场景要验证的行为。最好每个场景明确它聚焦哪个动作。若同一段包含切换状态、查看详情、修改订单、关闭页面几个关键行为，哪一步出错就难判读。可以拆为筛选应用、详情返回和订单更新几个场景。一次有因果关系的序列也可以保留，例如连续选择两个状态用于验证响应顺序。此时要把为什么必须连着发生写清楚。</p>
+<p><strong>Then 写明可以观察的结果。</strong> 例如「请求成功后，显示的筛选值为『待处理』，列表只展示 101 和 102，已取消的 103 与已完成的 104 均不出现，URL 中的条件仍为待处理」。使用者能看到选择、行数据和 URL。产品也可以把读屏器应得到的状态消息、错误后仍可用的重试入口写入结果。像「界面友好」「及时刷新」这样的措辞很难检验。若团队关注时间，则需说明从哪个事件开始计时、在何种条件下完成什么表现。技术内部日志适合作为排障证据，面向用户的验收仍要交代可观察到的行为。 <a target="_blank" rel="noopener noreferrer" href="https://cucumber.io/docs/gherkin/reference/">Cucumber，Given、When、Then 的语义</a></p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>验收场景</th>
+<th>Given，起点</th>
+<th>When，触发</th>
+<th>Then，可观察结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AC-01 复验原故障</td>
+<td>有权限，样本包含 101 待处理、102 退款后恢复待处理、103 已取消、104 已完成</td>
+<td>选择「待处理」</td>
+<td>只显示 101 和 102。103、104 均不出现，当前条件与 URL 一致</td>
+</tr>
+<tr>
+<td>AC-02 无匹配结果</td>
+<td>有权限，查询服务可用，这个测试数据集里没有已完成记录</td>
+<td>选择「已完成」</td>
+<td>当前条件保持「已完成」，结果区明确说明没有匹配订单</td>
+</tr>
+<tr>
+<td>AC-03 失败与重试</td>
+<td>列表已显示「全部」，本次待处理查询超时，随后可恢复</td>
+<td>选择「待处理」</td>
+<td>保留「待处理」和对应 URL，显示加载失败与重试，旧行不充当匹配结果</td>
+</tr>
+<tr>
+<td>AC-04 返回列表</td>
+<td>已在「待处理」结果中进入 101 号订单详情</td>
+<td>使用本场景指定的浏览器返回</td>
+<td>恢复「待处理」和对应 URL，结果按该条件展示或重新加载</td>
+</tr>
+<tr>
+<td>AC-05 连续更换条件</td>
+<td>有权限，使用 AC-01 的四笔样本，「已完成」请求先于「待处理」返回</td>
+<td>先选「待处理」，再选「已完成」</td>
+<td>最终条件为「已完成」，结果仅含 104，迟到的待处理结果不覆盖页面</td>
+</tr>
+<tr>
+<td>AC-06 权限变化</td>
+<td>浏览器保留列表入口，服务端将拒绝此账号读取订单</td>
+<td>从该入口进入列表</td>
+<td>显示无访问权限状态，用户看不到订单行</td>
+</tr>
+<tr>
+<td>AC-07 全部保留取消记录</td>
+<td>有权限，103 已取消，可在此账号的全部订单范围内查看</td>
+<td>从「待处理」切回「全部」</td>
+<td>103 重新出现在列表，且仍标为「已取消」</td>
+</tr>
+</tbody></table></div>
+<p>这张表还可以继续拆。AC-03 已经验收失败后的状态，如果要验收重试，另设 Given 为「已在待处理失败态，查询服务已恢复」，When 为「选择重试」，Then 为「按待处理加载结果」。这样测试报告能指出是失败状态有问题，还是重试没有带回原条件。对只替换输入值、结果规则相同的场景，Gherkin 提供 <code>Scenario Outline</code> 和 <code>Examples</code>。例如「待处理」和「已完成」可共用一套筛选断言，将状态名、URL 值和预期记录列在表中。权限拒绝和网络失败则各有自己的恢复路径，独立场景更能表达差异。 <code>And</code> 可以继续补充前一个类别的相关条件、动作或结果。 <a target="_blank" rel="noopener noreferrer" href="https://cucumber.io/docs/gherkin/reference/">Cucumber，Scenario Outline 与步骤关键字</a></p>
+<p>把 AC-01 写成 Gherkin 文件时，可以采用下面的结构。这里把四类固定数据放进 Given，由使用者选择触发查询，再检查实际行号与筛选结果。准备数据、操作筛选和读取列表的动作，由项目的自动化步骤定义负责。</p>
+<div role="region" aria-label="Gherkin 验收示例" tabindex="0" style="overflow-x:auto;max-width:100%">
+
+<pre><code class="language-gherkin">Feature: 按状态查看订单
+  Scenario: 待处理只返回仍需运营跟进的订单
+    Given 订单列表当前显示全部
+    And 101 待处理，102 退款后恢复待处理，103 已取消，104 已完成
+    When 运营人员选择待处理
+    Then 结果区只显示 101 和 102
+    And 已取消的 103 不出现在结果区
+    And 状态选择器和地址都表示待处理
+</code></pre>
+</div>
+
+<p>这段写法也能帮助测试人员避免误判通过。若 Given 中压根没有取消订单，实现无论有没有修复，测试都可能通过。若 Then 只断言 103 消失，实现甚至可以返回空列表，或者顺带把 102 去掉。把应出现的样本、应排除的样本和切回全部的行为放进回归检查，才能约束正确修法。把 <code>filter.ts</code> 改成一个很窄的相等判断，看起来可能只动了一行，实际却要用 102 这项业务正例核对。筛选范围的回归通常可以先用更低层的测试覆盖，界面验收再检查显示、导航与状态反馈。在本例里，可将状态参数 <code>pending</code> 写进地址相关断言。 <a target="_blank" rel="noopener noreferrer" href="https://cucumber.io/docs/cucumber/api/">Cucumber，步骤定义与执行</a></p>
+<p>一个实用的评审方法是让不同角色各自用同一组用例解释预期，然后只讨论解释不一致的地方。例如「返回后保留筛选」有人理解为保留选项，有人理解为还要保留结果、滚动位置和键盘焦点。可以先对当前任务真正承诺的部分写清楚：本例保留筛选并按原条件加载，滚动位置或逐行焦点恢复需要另作明确设计。即使在下一轮才决定，团队也已经知道应在哪一步观察。验收标准落到行为，才能成为设计与工程共同使用的边界。</p>
+<h2 id="section-8">三、架构与流程设计（Architecture &amp; Flows）</h2>
+<h3 id="section-9">信息架构说明对象在哪里</h3>
+<p>信息架构（Information Architecture，IA）回答内容和能力怎样组织，用户怎样找到、辨认并回到一个位置。原文列了模块划分、页面层级和导航结构。对订单后台，模块划分可以从运营工作中区分订单、报表、设置。页面层级要说明订单模块里有哪些可到达的目的地，例如列表与订单详情，以及详情如何知道自己的订单编号。导航结构则要写从全局入口、列表、直接链接或浏览器历史分别怎么到达。读图时，先问每条分支表达的是归属、入口可达，还是一个连续动作。不同关系回答的问题不同。 <a target="_blank" rel="noopener noreferrer" href="https://www.pearson.com/en-us/subject-catalog/p/Garrett-Elements-of-User-Experience-The-User-Centered-Design-for-the-Web-and-Beyond-2nd-Edition/P200000000272?view=educator">Garrett，《The Elements of User Experience》</a></p>
+<p>本例把状态筛选放在订单列表内，作为对同一组资源的一种查看条件。因此「待处理」「已完成」可通过不同查询参数呈现，却不必成为主导航中三个平行页面。它们共享相同的表头、权限和详情入口，只改变当前查询条件。若团队另设「我的待办」并为它提供不同权限、批量分派和专属提示，它可能值得成为独立目的地。判断是否应该升格成一级或二级入口，要看用户任务有没有形成独立且长期稳定的对象、规则与使用频率。视觉上的按钮、标签或侧栏节点，只是把这一决定表达给用户的方式。</p>
+<p>访问路径也不能只按设计稿的顺序画。有的运营人员从后台首页进列表，有人收藏了「待处理」链接，有人从消息里直接打开某条订单。三者都到同一模块，出发时掌握的信息不同。对于由列表打开的详情，本例要恢复来时的筛选。对于从消息直接进入、没有列表来源的详情，可以提供普通的「返回订单列表」入口，按默认筛选打开。两个回程的文案可以接近，系统仍需区分能否取得可靠的来源，避免把某次历史状态误套到所有深链接。</p>
+<figure style="margin:1.5rem auto;max-width:1200px"><a href="assets/article-media/uiux-engineering-design-spec-guide/order-ia-and-flow.png" target="_blank" rel="noopener" aria-label="放大订单信息架构与流程图"><img src="assets/article-media/uiux-engineering-design-spec-guide/order-ia-and-flow.png" width="1200" height="1260" alt="同一案例的两张图。上半是后台、订单模块、列表与详情的归属；下半是选择筛选后，加载、有结果、无结果、失败重试与无权限的任务路径" loading="eager" style="display:block;width:100%;height:auto"></a><figcaption>图 1。订单案例的两种视图。上部回答「位置和归属」，下部回答「事件发生后接下来怎样」。图为本文示意。</figcaption></figure>
+
+<h3 id="section-10">任务流程把用户行动、系统反馈和恢复接起来</h3>
+<p>任务流程（Task Flow）通常关注用户完成目标需要经过哪些行动与判断，页面流程（Page Flow）关注这些行动会通过哪些页面或关键界面状态。不同团队的用词略有差异，可以先说清当前图采用的单位。订单筛选的任务主线是选择条件、得到结果、打开正确订单。相应页面流程可能一直停在同一个列表，只改变结果区，最后才进入详情。把每次请求都理解成跳转新页面，会把键盘焦点、数据加载和错误反馈误写成路由变化。反过来，只有页面跳转的图也无法说明用户无网时怎样继续处理。</p>
+<p>正常流有结果，使用者能选下一条。空状态要再分具体含义。「当前筛选下无匹配订单」说明请求成功，条件有效，用户可以换回「全部」或改筛选。「这个账号从未收到任何订单」可能属于首次使用，后续入口会不同。失败状态说明系统无法确认这次查询的结果，应保留当前条件并提供重试。无权限说明当前账号无法查看该资源，不能用「没有匹配结果」替代。把这四类情况并列，是因为可相信的事实和能采取的下一步不同。视觉上都没有列表行，产品含义却应该读得出来。</p>
+<p>另一个常被漏掉的分支是请求返回顺序。设想用户点了「待处理」，随后点了「已完成」，系统后发的请求先回来。界面已经显示已完成结果，较早发出的请求稍后才返回。如果实现沿用「有数据就更新列表」，选中项和行数据会分别落在不同筛选上。为了支持快速切换，需要在说明里约定只有当前条件对应的请求可以更新页面。工程可以取消旧请求，也可以在收到响应后忽略已过期的结果，验收都只看这份结果有没有覆盖当前界面。这个条件在一张静态图里容易丢失，放进流程分支和 AC-05 才能被复现。</p>
+<p>流程最有效的粒度是标出能改变行为的分岔。一次加载时，谁发起请求、什么时候显示反馈、失败能否重试，这些需要写。如何封装内部请求函数，通常留给工程实现。一个没有后续操作的装饰区也不用拆成独立流程节点。可以为每一条异常流问两个问题：「用户知道发生了什么吗？」「知道之后还有路可走吗？」接着找出能验证的状态。例如无权限页若建议联系管理员，项目中就需要存在有效的联系路径。网络失败的重试按钮应使用当前条件发起请求，且不能把用户带到默认筛选。</p>
+<p>两个图的连接处往往也是最值得评审的地方。从详情返回保留「待处理」，依赖页面地址或一条明确的状态恢复规则。原型中只做一个「返回」的点击热点，无法表达两种来源。把「页面位置」、「筛选条件」、「查询结果」分别写出，再决定哪些信息通过 URL、导航历史或内存保持。本例把当前筛选记入 URL，因此刷新和浏览器返回都能从明确的位置恢复条件。即使后端数据在离开期间变化，重新查询的结果仍应与该条件一致，没必要把旧快照假装成最新数据。</p>
+<h2 id="section-11">四、交互与视觉规范（Interaction &amp; Visual Specs）</h2>
+<h3 id="section-12">设计令牌让相同用途从设计到代码用同一种约定</h3>
+<p>设计令牌（Design Tokens）可以理解为给视觉决策起稳定的名字并保存对应值。单独写一个颜色值，只能告诉开发这里使用哪种颜色。写成「中性正文色」或「错误提示前景色」，读者能理解它在什么情境使用，主题变更时也能按相同用途更新。在产品规模较小时，颜色、字体、间距和阴影值可以从现有规范直接引用。规模扩大后，团队往往需要区分基础值、语义和特定组件的用途，以免为了一个筛选按钮又复制一套看起来很像的颜色规则。 <a target="_blank" rel="noopener noreferrer" href="https://www.designtokens.org/tr/2025.10/format/">Design Tokens Community Group，Design Tokens Format Module</a></p>
+<p>例如基础蓝色给出可用色值，语义令牌「交互强调色」说明多个互动状态共享的用法。如果筛选项在深色主题需要独立的边界或填充，可再用组件级令牌表达这个局部差异。全局语义变化应影响真正共享同一种用途的地方。若一个临时场景只是调大结果卡片的间距，直接修改全局间距值，可能连表单和弹窗一同改变。令牌层级的选择，决定这次变更能传播到多大的范围。DTCG 的公开格式描述怎样存储并交换这类信息。它是一份社区组规格，团队即使采用其格式，也仍要自己约定命名、引用关系和变更责任。</p>
+<p>原文举的 4px 或 8px 倍数，是让间距容易组合的一种示例。团队可以约定列表区采用 8 的步长，控件内的小间距以 4 为补充。图标与邻接文本的视觉对齐、细边框、字体行高以及不同密度的数据表仍可能需要例外。若总从设计图复制坐标，主题、语言和响应式宽度一变化，布局就容易失衡。工程说明可以区分「一定要保持的信息关系」和「用于当前排版的取值」。例如筛选控件的标签必须跟当前值有清楚联系，标签到控件之间可用一条共享间距令牌，具体宽度允许随容器和文字长度调整。</p>
+<p>字体和阴影同样需要写用途。订单编号、状态和更新时间在信息层级上不同，适合通过排版角色建立可扫读的节奏，让人一眼知道哪一列最值得看。弹层阴影用于提示它相对内容区域的浮起关系。如果每一种卡片都使用强阴影，真正需要浮起的筛选菜单就不再容易识别。阴影数值本身解释不了这一层关系，最好同时记录在哪类表面使用、何时随主题变化，以及哪些较轻的层容许它覆盖。在标注里引用现有令牌，并用例外说明特定条件，往往比把所有色值与像素再抄一遍更容易维护。</p>
+<h3 id="section-13">组件清单区分类型、变体、状态和组合</h3>
+<p>组件清单（Component Inventory）用来让设计与工程对上需要复用的东西。订单列表里可能有筛选控件、结果表格或卡片、加载反馈、空结果提示、错误提示、重试按钮。每项都可以写它来自哪个现有组件库，借用哪些已支持的变体，还有哪些项目行为需要额外实现。「主按钮」「次按钮」通常是用途或强调级别上的变体。「悬停」「按下」「聚焦」「不可用」「加载」属于需要识别的状态。筛选值「待处理」则是选择结果。把这些统称为多个变体，会让组件设计和验收无法判断哪些状态能够组合。</p>
+<p>原文里的 Active 容易被不同工具解释为不同事情。指针按住按钮的一瞬间可以叫按下，已经选中的筛选项则要在指针移开后持续呈现。键盘焦点说明下一次键盘输入会落在哪里，可以与已选中同时出现。不可用要说明何时不可操作，权限不足通常还需要页面解释。错误既可能是控件值无效，也可能是查询失败，提示应靠近可以恢复的地方。订单筛选这次允许加载期间继续切换，所以加载态属于结果区。若设计稿直接把筛选控件画成禁用，连续切换用例便无法通过。这种分配需要写在组件表里，不能从某个静态画面推断。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>组件或区域</th>
+<th>需要交代的变体与状态</th>
+<th>和业务规则的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>状态选择器</td>
+<td>默认值、已有选择、键盘焦点、何时可用</td>
+<td>一次一个值，查询中仍可换条件</td>
+</tr>
+<tr>
+<td>结果区</td>
+<td>加载、有结果、筛选为空、查询失败、无权限</td>
+<td>当前选择决定这块区域当前可以呈现的结果</td>
+</tr>
+<tr>
+<td>空结果提示</td>
+<td>说明当前条件，提供改变条件的入口</td>
+<td>当前查询成功，下一步是调整范围</td>
+</tr>
+<tr>
+<td>错误反馈与重试</td>
+<td>当前条件、错误信息、重试可用状态</td>
+<td>用当前条件再次请求，更新结果区</td>
+</tr>
+<tr>
+<td>状态消息</td>
+<td>加载、结果更新、失败反馈</td>
+<td>考察视觉和辅助技术是否收到可理解的变化</td>
+</tr>
+</tbody></table></div>
+<p>在工程交付上，只有值得固定的组合才需要单独画一张状态稿。例如有键盘焦点的选中状态若无法辨认，就必须给示例。桌面鼠标、触摸屏和纯键盘不一定拥有相同的悬停行为，重要操作要有可靠的替代入口。已有组件库的基础状态可以援引其定义，只补业务特有的变化。这样既能防止工程师猜规则，也能保持设计说明的范围可维护。 <a target="_blank" rel="noopener noreferrer" href="https://m3.material.io/">Google，Material Design 3</a> · <a target="_blank" rel="noopener noreferrer" href="https://developer.apple.com/design/human-interface-guidelines/">Apple Human Interface Guidelines</a></p>
+<h3 id="section-14">交互规则写清触发、反馈和结束条件</h3>
+<p>动效曲线可以帮助用户看清从哪一个状态进入下一状态。筛选项变化后的反馈重点是让人及时知道选择已经生效，接下来看到的是上一批数据、加载反馈还是当前结果。若加载失败，动效不应该把用户留在一个看起来仍在工作的区域。写规范时，可约定哪一处立即更新、哪一处等待请求结束、何时有过渡、何时保持静态。操作和网络相互独立描述后，开发就能为慢请求与即时响应分别安排可验证的反馈。对启用减少动态效果的用户，也能保留同样的信息，只改变呈现方式。 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html">W3C，Animation from Interactions</a></p>
+<p>原文「加载态不超过 1.2s」适合用来说明可以制定时间规则，数值本身没有交代测的是哪一段。若团队想用 1.2 秒约束接口响应，需要先说明测试环境、网络、数据规模、统计口径以及计时起止点。若想约束用户何时看到反馈，应测试从选择到界面确认的间隔。若想约定等待多久后显示超时与重试，也要独立写何时进入失败状态，以及迟到响应能否再更新页面。把这三件事写成同一句，会让前端通过提前隐藏加载状态来达到秒数，页面却可能仍然无结果，或者允许旧结果在超时后覆盖下一次选择。可以把数字暂存为项目假设，等实测与需求评审确定后再作为验收标准。</p>
+<p>手势、键盘与焦点也属于交互规则。网页订单列表里的基础操作可以使用原生单选控件或可访问选择器，让用户通过键盘改变筛选。异步结果回到页面时，焦点一般留在触发操作的控件，用户可继续切换。对有滚动的区域，还要验证固定头部或悬浮条不会完全遮住正在聚焦的控件。若后来将筛选放入需要阻断背景的模态对话框，焦点进入对话框、在内部移动以及关闭后返回合适位置是另一套约定。应按实际采用的模式写。直接给所有筛选交互套用相同焦点行为，会同时损害内联操作和真正的模态交互。 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html">W3C，WCAG 2.2 焦点不被完全遮挡</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">W3C，ARIA 模态对话框模式</a></p>
+<h2 id="section-15">五、原型与交付物（Prototypes &amp; Deliverables）</h2>
+<h3 id="section-16">线框图、视觉稿和原型各自消除一种不确定性</h3>
+<p>线框图最适合低成本讨论内容和路径。订单状态要在表格上方，还是放到列头？手机宽度下先看到筛选条件，还是默认只看到订单？是每次选择立即查询，还是要有「应用」按钮？这些问题影响操作次数和信息保存方式，可以在线框阶段先决定。视觉稿则把排版层级、控件样式、状态表现和适用的断点说清楚。交互原型把关键步骤连起来，用于发现相邻状态之间的空白，例如选了「待处理」后保持焦点，失败后点击重试仍然使用同一条件。它们可以存在同一设计文件里，各自回答的问题仍值得标清。</p>
+<p>标注尺寸时，优先写工程在自适应布局中需要遵守的关系。比如宽屏可以显示筛选控件和状态说明，窄屏先保证控件标签、当前选值和操作热区足够清晰，结果区按已确认的响应式方式展示。字数变长时哪些文字可以换行、状态消息出现后是否把结果推下去，也需要交代。只给一个桌面精确尺寸，工程可以做出像素一致的首屏，却不知道 320 像素窗口、放大文字、翻译文本和真实数据同时存在时如何延续信息层级。交付的关键尺寸要服务于可以验证的布局约定。</p>
+<p>原文举了 SVG 与 WebP 作为交付资源示例。SVG 适合用形状描述、需要清晰缩放的图标和线图。WebP 可用于实际需要交付的照片和其他位图，在能满足清晰度的条件下控制体积。还要写清资源是否来自现有图标库、页面是否需要另存文件、图是否传达了必须通过替代文本提供的信息。订单筛选若可由标准组件和已有图标实现，给出组件和图标的来源就够了。把整个控件切成一张图会使换行、改变主题、交互和读屏处理变得困难。 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/SVG11/intro.html">W3C，SVG 简介</a> · <a target="_blank" rel="noopener noreferrer" href="https://developers.google.com/speed/webp">Google，WebP</a></p>
+<p>原型有时会用固定数据或跳转来模拟结果，因此验收人员需要知道它能验证什么。可以用原型展示加载到失败时布局怎样变化，却无法凭设计工具里的点击时间验证接口延迟。可以以形状和文案模拟错误消息，但键盘的实际行为、屏幕阅读器收到的反馈，以及浏览器历史能否恢复状态，仍要在实现中验证。把原型和验收条件并列，先解释场景本身，再说明用何种证据核对。这样开发遇到原型与规范有差异时，可以找到负责决定行为的约定，也知道哪些内容要请团队复核。</p>
+<h3 id="section-17">无障碍要求需要区分平台、准则和运行状态</h3>
+<p>原文给出的 4.5:1 在 WCAG 2.2 中有明确适用场合。对于网页的 AA 级最低对比度要求，通常是普通文字和文字图像至少 4.5:1，符合定义的大号文字至少 3:1，另有相应例外。某些识别控件或其状态所需的非文字视觉信息，适用的是另一项准则，一般要求与相邻色达到 3:1，并有相应的适用条件。不能拿普通文字的阈值统一评估所有边框和图标。订单页应分别检查选中标签的文字、错误提示文本、能够辨认控件或状态的视觉线索，以及实际主题下的相邻背景。 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C，WCAG 2.2 文本对比度</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">W3C，非文本对比度</a></p>
+<p>触控目标也有平台边界。Android 官方无障碍指引建议交互目标至少 48×48dp。网页若以 WCAG 2.2 的 AA 级目标尺寸最低要求为依据，通常是 24×24 CSS px，另有间距、等效控件等例外。两种指标适用的单位和验收环境不同。项目可以根据触摸场景设定更大的点击面积，例如窄屏上的重试按钮有更大的可点击区域。标注时区分可见图标尺寸和有效操作范围，测试时检查触摸或鼠标实际能在哪里激活，以及相邻动作是否容易被误触。 <a target="_blank" rel="noopener noreferrer" href="https://developer.android.com/guide/topics/ui/accessibility/apps">Android Developers，Make apps more accessible</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">W3C，WCAG 2.2 目标尺寸最低要求</a></p>
+<p>「屏幕阅读器标签」至少涉及可获取的名称、语义和动态反馈。订单列表里，选择器要让人知道它叫「订单状态」，可辨认当前选择。只显示放大镜或刷新图标的按钮，也要有能说明用途的名称。用户发起筛选后，结果更新或无结果是有用的状态变化。对于适用的状态消息，应让辅助技术能够获知，同时避免每新增一行就重读整张表格。听到「找到两条待处理订单」之后，用户应仍能从当前焦点继续操作。应该检查具体实现和实际读屏输出，即使原型把文字描绘得很清楚。 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">W3C，WCAG 2.2 Status Messages</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html">W3C，Name, Role, Value</a></p>
+<p>这套要求也可以写成场景。Given 为「当前在订单列表，存在两条待处理订单，焦点在状态选择器」。When 为「通过键盘选择待处理」。Then 为「异步更新结束后焦点仍在筛选控件，选择器的名称与当前值可辨认，辅助技术可以获知『找到两条待处理订单』」。人工测试应记录实际浏览器、操作系统和辅助技术组合，避免把一个环境里能读当成所有环境已通过。视觉规范中写对比度，交互规范中写焦点与反馈，最终由实现和测试证据把它们接起来。</p>
+<h3 id="section-18">交付检查从一条需求追到一份验证结果</h3>
+<p>这次故障的 PR 可以连回订单筛选 Issue 和 AC-01、AC-07。代码差异让审阅者检查 <code>filter.ts</code> 怎样使用 <code>status.ts</code> 的状态定义。测试证据给出四类样本，以及「待处理」和「全部」的实际结果。评审可分别确认已取消没有混入待处理、按原规则恢复的订单仍在、切回全部仍有此前可见的取消记录。原案例用 VS Code 中的并排编辑与终端，或 Codex 中的任务与变更审阅，说明怎样回到代码现场。这里用相同的文件和处理对象，补上判断代码是否改对的产品依据。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/workbench-workflows.html">《从编辑到审阅：VS Code 与 Codex 的工作区布局》</a></p>
+<p>扩展验收也可以按同样方式追查，例如 AC-03「筛选失败后保留条件」。需求写的原因是运营人员要继续原任务。流程图让人知道失败后在同一个列表重试。视觉稿显示「待处理」仍然选中，结果区提示加载失败。交互规则写明重试使用当前条件。PR 提供模拟失败的验证过程及修复证据。用同一个场景编号把这些内容接起来，可以查到哪里缺了一段。若一份旧原型仍自动回「全部」，团队也能把它识别为版本差异，并更新对应文档。</p>
+<p>同样的方法可以检查 AC-04 的回程和 AC-05 的请求顺序。浏览器返回测试应明确进入详情前的条件，实际构造历史记录，观察回去后 URL、选择与结果是否重新一致。连续筛选测试则要人为控制请求顺序，等待迟到响应出现，再核对最终状态。一次快速网络下的顺利录屏无法替代这些证据，因为它很可能没有覆盖分歧。可以让每条重要约定至少有一种可以重复的检查方式，同时保留人工体验、设备与无障碍复核的空间。</p>
+<p>设计说明里的信息可以随任务规模裁剪。一个小修订只改错误提示，不必复制整个后台 IA。仍需记录改的是哪个状态、影响什么行为，以及怎样确认原选择可以恢复。一次跨部门的大改动则可能值得把决策、规则、视觉与测试材料分别放在易维护的位置，用互相可定位的引用连接。原文称这类文档为工程蓝图，落到实践中，就是让不同角色拿着同一份资料可以作出相同判断，并能从一次失败回查是哪里约定不清、哪里实现偏离。</p>
+<h2 id="section-19">行业参考规范（官方跳转链接）</h2>
+<p>原文列出的 Material Design、Apple Human Interface Guidelines 和 GitHub Docs，可以分别用于组件与样式、平台交互、需求与实现的协作。更具体的争议可以按问题查资料。比如，网页的文字对比度和触控目标查 WCAG，对照数值、等级与适用条件；写验收场景时查 Cucumber 的 Gherkin 参考，辨认日常写法与自动化工具会如何解释同一段文字；设计与工程要交换令牌时，查 DTCG 的格式说明。只有把来源放回实际场景，读者才知道哪一条是平台要求、哪一条是团队约定、哪一条仍需要实测。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>需要解决的问题</th>
+<th>可以查看</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>怎样组织组件、视觉规则及交互模式</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://m3.material.io/">Google Material Design 3</a> · <a target="_blank" rel="noopener noreferrer" href="https://developer.apple.com/design/human-interface-guidelines/">Apple Human Interface Guidelines</a></td>
+</tr>
+<tr>
+<td>怎样串联需求、实现、评审和变更</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue">GitHub Docs，将 PR 与 Issue 关联</a></td>
+</tr>
+<tr>
+<td>怎样写可讨论、可执行的行为示例</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://martinfowler.com/bliki/GivenWhenThen.html">Martin Fowler，Given When Then</a> · <a target="_blank" rel="noopener noreferrer" href="https://cucumber.io/docs/gherkin/reference/">Cucumber，Gherkin Reference</a></td>
+</tr>
+<tr>
+<td>怎样交流令牌及引用关系</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.designtokens.org/tr/2025.10/format/">DTCG，Design Tokens Format Module</a></td>
+</tr>
+<tr>
+<td>怎样确认网页与 Android 的无障碍条件</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/WCAG22/">W3C，WCAG 2.2</a> · <a target="_blank" rel="noopener noreferrer" href="https://developer.android.com/guide/topics/ui/accessibility/apps">Android Developers，无障碍指引</a></td>
+</tr>
+</tbody></table></div>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta site-age-meta"><span>© 2026 李鹏飞</span><span class="site-age" data-site-age data-established-date="2026-09-19" title="始于 2026.09.19">本站始于 2026.09.19</span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer>
+</body></html>

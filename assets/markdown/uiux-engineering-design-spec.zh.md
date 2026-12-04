@@ -42,3 +42,5 @@ AI 辅助：Qwen
 > 说明：本文正文（一至五节）为通用规范条目本身，原文该片段未内嵌需保留的跳转超链接；为便于实践，此处统一补充上述三项业界权威官方链接作为来源指引。
 
 相关阅读：[编辑器—终端协同面板：持续参照机制 交互设计说明](https://lipengfei.top/terminal-reference-design-spec.html)
+
+延伸阅读：[UI/UX 与工程协作设计说明详解：从需求到验收](https://lipengfei.top/uiux-engineering-design-spec-guide.html)
