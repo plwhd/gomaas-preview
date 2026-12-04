@@ -44,9 +44,7 @@ Nuke 左侧工具栏按功能为节点分类，适合回答「哪里有一类工
 
 右侧的 Properties 用于调整打开的节点参数，Node Graph 用于构建与检查处理结构，Viewer 用于查看接入它的数据。布局示例把画面放在左上、图放在左下，并将属性放在右边。对合成任务，这种并置有实际价值。想判断是不是某个节点造成了边缘变化，可以在看下游画面的同时微调上游参数，用不着在「编辑页面」和「结果页面」之间反复切换。面板也可根据任务重排，长时间做关键帧的人与需要并排检查节点和画面的人，可以保留不同布局。 [Foundry，Nuke Studio 的合成环境与工作区](https://learn.foundry.com/nuke/content/getting_started/using_interface/nuke_studio_environments.html)
 
-[Foundry 的 Nuke Studio 合成环境示例，标出了 Viewer、Node Graph 和 Properties 等区域](https://learn.foundry.com/nuke/content/getting_started/using_interface/nuke_studio_environments.html)
-
-*图 2。Foundry 文档中的 Nuke Studio 合成环境。本文使用这张图说明合成工作区的三种核心视图。图中其余工作区入口由产品版本决定。 [Foundry，Nuke Studio Environments](https://learn.foundry.com/nuke/content/getting_started/using_interface/nuke_studio_environments.html)*
+<figure style="margin:1.5rem auto;max-width:768px"><a href="assets/article-media/nuke-information-architecture/nuke-workspace.png" target="_blank" rel="noopener" aria-label="放大图 2"><img src="assets/article-media/nuke-information-architecture/nuke-workspace.png" width="768" height="512" alt="Foundry 的 Nuke Studio 合成环境示例，标出了 Viewer、Node Graph 和 Properties 等区域" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 2。Foundry 文档中的 Nuke Studio 合成环境。本文使用这张图说明合成工作区的三种核心视图。图中其余工作区入口由产品版本决定。 <a href="https://learn.foundry.com/nuke/content/getting_started/using_interface/nuke_studio_environments.html">Foundry，Nuke Studio Environments</a></figcaption></figure>
 
 Nuke Studio 还包含以时间线组织镜头的工作环境。时间线上的组织单位通常是片段和序列。合成环境里常见的是 Read、节点依赖和交付分支。切换时即使都能看到一个画面和类似的面板名称，接下来要找的对象仍取决于工作环境。做全产品 IA 时可以画出这两个入口，本文的细读以单镜头合成为主。把一个默认布局当作所有版本的固定页面层级，会把 Studio 的项目组织与 Nuke 的脚本结构混在一起。 [Foundry，Nuke Studio 的合成与时间线环境](https://learn.foundry.com/nuke/content/getting_started/using_interface/nuke_studio_environments.html) · [Foundry，Nuke Studio](https://www.foundry.com/products/nuke-studio)
 
@@ -78,9 +76,7 @@ Nuke 左侧工具栏按功能组织节点，适合知道任务却还没记住工
 
 画布比屏幕大时，迷失可能只是找不到当前视窗在整个脚本中的位置。导航小地图用一个矩形示意当前可见区域，适合找回大致方向。已有选区时，可以把相应的节点适配到屏幕，回到合适的阅读尺度。已知要去哪个阶段，则更适合使用有意义的节点名、Backdrop 标注或节点书签。在接手脚本时，发现某个混合结果异常，通常还需要沿连接追溯。知道节点在左下角，不能推出它从哪条前景取样。缩放、搜索和追依赖分别回答空间位置、对象身份和因果关系。 [Foundry，Navigating Inside the Node Graph](https://learn.foundry.com/nuke/content/getting_started/using_interface/navigating_node_graph.html)
 
-[Nuke 节点图的一段分支，右下角的小地图标出当前可见范围](https://learn.foundry.com/nuke/content/getting_started/using_interface/navigating_node_graph.html)
-
-*图 3。节点图小地图。小地图显示眼前是大图的哪部分。要理解当前分支如何把数据送到下一处，仍需要查节点和连线。 [Foundry，Panning with the Map](https://learn.foundry.com/nuke/content/getting_started/using_interface/navigating_node_graph.html)*
+<figure style="margin:1.5rem auto;max-width:270px"><a href="assets/article-media/nuke-information-architecture/nuke-graph-navigator.png" target="_blank" rel="noopener" aria-label="放大图 3"><img src="assets/article-media/nuke-information-architecture/nuke-graph-navigator.png" width="270" height="133" alt="Nuke 节点图的一段分支，右下角的小地图标出当前可见范围" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 3。节点图小地图。小地图显示眼前是大图的哪部分。要理解当前分支如何把数据送到下一处，仍需要查节点和连线。 <a href="https://learn.foundry.com/nuke/content/getting_started/using_interface/navigating_node_graph.html">Foundry，Panning with the Map</a></figcaption></figure>
 
 Foundry 文档区分临时保存的画布平移与缩放位置，以及配置给节点的书签。临时位置很适合快速对比两块工作区域，文档注明这类位置不随脚本保存，也不能跨不同的节点图恢复。节点书签按名称或标签呈现，适合再次找到某个对象。对团队交接而言，项目中的重要阶段需要能被别人认出，不能依赖上一位操作者留在哪个缩放层级。良好的命名应该表达目的，例如「人物遮罩检查」比只有「检查 1」更能解释入口。「输入参考」「合并后」「送审输出」各回答不同的问题，也应使用不同名称。 [Foundry，Bookmarking the Pan and Zoom Level 与 Bookmarking Nodes](https://learn.foundry.com/nuke/content/getting_started/using_interface/navigating_node_graph.html)
 
@@ -100,19 +96,13 @@ Foundry 文档区分临时保存的画布平移与缩放位置，以及配置给
 
 换成亮一点的新背景以后，原来在暗底不显眼的人物边缘可能暴露出来。检查前先让界面说明正在看的是什么。如果同一 Viewer 接入处理前、处理后或者最终合并的位置，可以通过 A、B 输入缓冲与显示模式做对照。Viewer 的 A、B 表示当前比较的两路画面。Merge 的 A、B 则是合成运算的输入。字母可以相同，颜色或位置也可能相似，意义由对象与位置决定。读屏时如果只显示「A」或「B」，不标明它是比较对象还是合成端口，用户很难在两处来回核对。 [Foundry，Viewer 复合显示模式](https://learn.foundry.com/nuke/content/getting_started/using_interface/guides_masks_modes.html) · [Foundry，Merge](https://learn.foundry.com/nuke/content/reference_guide/merge_nodes/merge.html)
 
-[Foundry 标注的 Nuke Viewer 工具栏，左部为通道选择与 Viewer Process，中部为 A、B 输入比较位置](https://learn.foundry.com/nuke/content/getting_started/using_interface/using_viewer_controls.html)
-
-*图 4。Viewer 工具栏主要检查位。先看左侧的通道与显示设置，再看中部 A、B 比较输入。对照之前要把帧和其他观看条件也检查一遍。 [Foundry，Using the Viewer Controls](https://learn.foundry.com/nuke/content/getting_started/using_interface/using_viewer_controls.html)*
+<figure style="margin:1.5rem auto;max-width:2872px"><a href="assets/article-media/nuke-information-architecture/nuke-viewer-controls.jpg" target="_blank" rel="noopener" aria-label="放大图 4"><img src="assets/article-media/nuke-information-architecture/nuke-viewer-controls.jpg" width="2872" height="801" alt="Foundry 标注的 Nuke Viewer 工具栏，左部为通道选择与 Viewer Process，中部为 A、B 输入比较位置" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 4。Viewer 工具栏主要检查位。先看左侧的通道与显示设置，再看中部 A、B 比较输入。对照之前要把帧和其他观看条件也检查一遍。 <a href="https://learn.foundry.com/nuke/content/getting_started/using_interface/using_viewer_controls.html">Foundry，Using the Viewer Controls</a></figcaption></figure>
 
 为了定位灰边，可以先看 alpha 通道，观察边界和过渡是否按预期保留。再回到 RGB 看前景边缘的颜色，然后叠到新背景核对。透明度看起来正常，仍可能存在颜色污染、前景处理方式不匹配，或者与新背景之间的对比问题。若只在一个画面上调一个滑块直到「看上去舒服」，可以修掉眼前这个症状，也可能在不同帧里让本不应消失的细节丢失。Viewer 让检查者对一个位置做多种观察。设计的关键，是在切走通道之后还能找到回到原比较的方式，避免把检查状态误当成需要修改的源数据。 [Foundry，Viewer 控件](https://learn.foundry.com/nuke/content/getting_started/using_interface/using_viewer_controls.html) · [Foundry，ChromaKeyer](https://learn.foundry.com/nuke/content/comp_environment/keying_with_chromakeyer/keying_chromakeyer.html)
 
-[Nuke Viewer 中的绿幕取样，红色矩形在人物右上方标出选择的取样区域](https://learn.foundry.com/nuke/content/comp_environment/keying_with_chromakeyer/keying_chromakeyer.html)
+<figure style="margin:1.5rem auto;max-width:828px"><a href="assets/article-media/nuke-information-architecture/nuke-chroma-sampling.png" target="_blank" rel="noopener" aria-label="放大图 5"><img src="assets/article-media/nuke-information-architecture/nuke-chroma-sampling.png" width="828" height="565" alt="Nuke Viewer 中的绿幕取样，红色矩形在人物右上方标出选择的取样区域" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 5。Foundry 抠像示例中的 Viewer 取样。圈定的是用来选取背景色的区域，取样范围属于操作线索。 <a href="https://learn.foundry.com/nuke/content/comp_environment/keying_with_chromakeyer/keying_chromakeyer.html">Foundry，Keying with ChromaKeyer</a></figcaption></figure>
 
-*图 5。Foundry 抠像示例中的 Viewer 取样。圈定的是用来选取背景色的区域，取样范围属于操作线索。 [Foundry，Keying with ChromaKeyer](https://learn.foundry.com/nuke/content/comp_environment/keying_with_chromakeyer/keying_chromakeyer.html)*
-
-[同一抠像示例中绿底区域在展示画面里变黑，人物仍留在画面中](https://learn.foundry.com/nuke/content/comp_environment/keying_with_chromakeyer/keying_chromakeyer.html)
-
-*图 6。官方示例的处理后视图。可对照图 5 的取样位置、人物轮廓和原绿底位置。图中是可见画面，透明度与边缘保留情况仍应另看 alpha，叠入新背景后也需要复核。 [Foundry，Keying with ChromaKeyer](https://learn.foundry.com/nuke/content/comp_environment/keying_with_chromakeyer/keying_chromakeyer.html)*
+<figure style="margin:1.5rem auto;max-width:828px"><a href="assets/article-media/nuke-information-architecture/nuke-chroma-keyed.png" target="_blank" rel="noopener" aria-label="放大图 6"><img src="assets/article-media/nuke-information-architecture/nuke-chroma-keyed.png" width="828" height="565" alt="同一抠像示例中绿底区域在展示画面里变黑，人物仍留在画面中" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 6。官方示例的处理后视图。可对照图 5 的取样位置、人物轮廓和原绿底位置。图中是可见画面，透明度与边缘保留情况仍应另看 alpha，叠入新背景后也需要复核。 <a href="https://learn.foundry.com/nuke/content/comp_environment/keying_with_chromakeyer/keying_chromakeyer.html">Foundry，Keying with ChromaKeyer</a></figcaption></figure>
 
 Hutchins、Hollan 和 Norman 在直接操作研究中，把用户从系统给出的表现判断「结果是否满足目标」所需跨越的距离称作评估鸿沟。这里的「直接」取决于画面能否带上解释条件。观众用肉眼察觉边缘是第一步。如果能同时认出这是第几帧、哪个节点输出、哪种通道，以及是否启用 Viewer 的显示处理，就能知道这张图支持什么结论。只有画面看起来清楚，不代表反馈已经能直接用来评估任务。将比较条件贴近看到的画面，减少的是解释成本。 [Hutchins、Hollan 与 Norman，《Direct Manipulation Interfaces》](https://hci.ucsd.edu/hollan/direct-manip.pdf)
 
@@ -128,9 +118,7 @@ Hutchins、Hollan 和 Norman 在直接操作研究中，把用户从系统给出
 
 在 Viewer 中确认合成画面满足要求，只完成了一个检查。若脚本同时有中间输出和送审输出，应确认选的是哪个 Write，它从哪里接入，文件写到什么位置。再核对帧范围、格式和输出色彩设置。Viewer 可能正停在全分辨率或某种代理设置，也可能处于为诊断临时改变的观看条件。Write 属性和渲染界面提供了独立的参数。官方文档还说明，某些渲染对话框的默认值可取自活动的 Viewer，这使预览与输出有关联，同时需要在真正执行时再确认。 [Foundry，Output (Write) Nodes](https://learn.foundry.com/nuke/content/comp_environment/rendering/output_write_nodes.html) · [Foundry，OCIO 色彩管理](https://learn.foundry.com/nuke/current/content/comp_environment/configuring_nuke/using_ocio_config_files.html)
 
-[Nuke 的 Write 节点属性显示通道、正式文件路径、代理路径、色彩空间、文件类型及渲染范围设置](https://learn.foundry.com/nuke/content/comp_environment/rendering/output_write_nodes.html)
-
-*图 7。Write 节点的输出设置。图中可以核对正式输出与代理输出的路径字段，也能看到通道、色彩空间、文件类型和范围设置。 [Foundry，Output (Write) Nodes](https://learn.foundry.com/nuke/content/comp_environment/rendering/output_write_nodes.html)*
+<figure style="margin:1.5rem auto;max-width:587px"><a href="assets/article-media/nuke-information-architecture/nuke-write-controls.png" target="_blank" rel="noopener" aria-label="放大图 7"><img src="assets/article-media/nuke-information-architecture/nuke-write-controls.png" width="587" height="412" alt="Nuke 的 Write 节点属性显示通道、正式文件路径、代理路径、色彩空间、文件类型及渲染范围设置" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 7。Write 节点的输出设置。图中可以核对正式输出与代理输出的路径字段，也能看到通道、色彩空间、文件类型和范围设置。 <a href="https://learn.foundry.com/nuke/content/comp_environment/rendering/output_write_nodes.html">Foundry，Output (Write) Nodes</a></figcaption></figure>
 
 为什么输出完成之后还要区分「看脚本」和「看写出的文件」？脚本里的画面随修改继续变化，磁盘上已有的文件只记录实际写出的内容。有时看到色偏，源于阅读文件的软件采用了不同观看条件，也有时来自写出时选错了目标或色彩设置。要区分这些情况，至少要明确本次文件从哪个 Write 生成，并选择合适的方式实际读回。输出可以从磁盘重新读取。读到某一帧代表该帧可验证，连续序列还需要核对范围。团队完全可以保留多个版本，同时让评审知道眼前对应哪一份。这比仅以最近一次画面或磁盘修改时间来判断更有据可查。 [Foundry，Write 输出节点](https://learn.foundry.com/nuke/content/comp_environment/rendering/output_write_nodes.html)
 
