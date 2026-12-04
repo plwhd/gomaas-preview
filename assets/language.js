@@ -137,7 +137,7 @@
     restorePosition(position);
   }
   controls.forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.language)));
-  if (controls.length && document.querySelector('[data-site-greeting]')) {
+  if (controls.length && document.querySelector('link[data-floating-language]')) {
     toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'language-toggle';
@@ -148,7 +148,7 @@
     // The existing footer controls remain inert fallback markup, not a second UI.
     document.querySelectorAll('[data-language-switch]').forEach(group => { group.hidden = true; });
   } else {
-    // Legacy pages without the greeting/style keep their original language controls.
+    // Pages without floating-language styles use the existing footer controls.
     document.querySelectorAll('[data-language-switch]').forEach(group => { group.hidden = false; });
   }
   let initial = 'zh';
