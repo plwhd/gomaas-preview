@@ -35,14 +35,12 @@ img.avatar{object-fit:cover;object-position:center 28%}.about .contact-phone{mar
 /* 电话与地点优先整段显示；英文地点的换行例外在下方定义。 */
 .contact-phone a,.footer-inner .location{white-space:nowrap}
 
-/* 06 语言切换：下划线表示当前语言，保留键盘焦点；英文长标题允许换行。 */
-.language-switch{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px;color:#777179;font-size:12px}.language-switch[hidden]{display:none}.language-switch button{border:0;background:transparent;font:inherit;color:inherit;min-height:44px;padding:8px;cursor:pointer}.language-switch button[aria-pressed="true"]{color:#18181b;text-decoration:underline;text-underline-offset:5px}.language-switch button:focus-visible{outline:2px solid #18181b;outline-offset:2px}html[lang="en"] .label{display:none}html[lang="en"] .footer-inner .location{white-space:normal}html[lang="en"] .entry-heading h3{overflow-wrap:anywhere}.resume-language-note{font-size:12px;line-height:1.7;color:#777179}
 
 /* 标题字体分工：中文由设备系统字体绘制，保持标题、正文与等宽辅助字的层级。 */
 h1,h2,h3{font-family:"Gomaas Montserrat Web",var(--system-chinese),sans-serif}
 
 /* 07 页脚社交链接：有空间时靠右，手机端允许另起一行。 */
-.footer-socials{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin-left:auto}.footer-socials a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-decoration:none}.footer-socials a:hover{text-decoration:underline}@media(max-width:600px){.footer-socials{flex-basis:100%;margin-left:0}}
+.footer-socials{display:flex;flex-wrap:wrap;align-items:center;gap:24px}.footer-socials a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-decoration:none}.footer-socials a:hover{text-decoration:underline}
 
 /* 08 联系面板：summary 保留原生展开与键盘操作，复制结果通过相邻提示反馈。 */
 .contact-details{margin-top:24px}.contact-details summary{width:fit-content;cursor:pointer;list-style:none}.contact-details summary::-webkit-details-marker{display:none}.contact-details summary:focus-visible,.contact-actions button:focus-visible{outline:2px solid #18181b;outline-offset:5px}.contact-panel{padding-top:22px}.about .contact-number{margin:0 0 12px;font-size:14px}.contact-number span:last-child{white-space:nowrap;user-select:text}.contact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}.contact-actions a,.contact-actions button{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:13px;color:#625d64;text-decoration:underline;text-underline-offset:5px}.contact-actions button{border:0;padding:0;background:transparent;cursor:pointer}.contact-actions button[hidden],.contact-feedback [hidden]{display:none}.contact-feedback{font-size:12px;line-height:1.7;color:#625d64}.contact-feedback span{display:block;margin-top:8px}
@@ -52,14 +50,9 @@ h1,h2,h3{font-family:"Gomaas Montserrat Web",var(--system-chinese),sans-serif}
 @keyframes greeting-wave{0%,100%{transform:rotate(0deg)}20%,60%{transform:rotate(-10deg)}40%,80%{transform:rotate(10deg)}}
 @media(max-width:767px){.greeting-wave{display:none}}
 
-/* 10 页脚组合：版权和操作区分组；后文补充建站天数的局部对齐。 */
-.footer-meta{display:flex;flex-wrap:wrap;gap:12px 24px;width:100%;align-items:center}
-.footer-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;width:100%}
-.footer-actions .footer-socials{margin-left:0}
-.footer-actions .language-switch{justify-content:flex-start;margin-top:0}
-.footer-actions .language-switch button:first-child{padding-left:0}
-@media(max-width:600px){.footer-actions .footer-socials{flex-basis:auto;margin-left:0}}
-.footer-inner{row-gap:6px}
+/* 10 页脚组合：版权和社交链接分组；后文补充建站天数的局部对齐。 */
+.footer-meta{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.footer-inner{justify-content:space-between;row-gap:6px}
 
 /* 雇主名称保留链接反馈，不将整块信息都设成链接。 */
 .employer-name{text-decoration:none}.employer-name:hover,.employer-name:focus-visible{text-decoration:underline;text-underline-offset:5px}
@@ -88,8 +81,6 @@ h1,h2,h3{font-family:"Gomaas Montserrat Web",var(--system-chinese),sans-serif}
 .article-heading h1{text-wrap:balance;font-size:clamp(28px,3.2vw,38px);line-height:1.45;letter-spacing:-.035em;margin-bottom:24px}
 .article-meta{display:flex;flex-wrap:wrap;gap:8px 24px;font-family:"Gomaas Mono Web",var(--system-chinese),monospace;font-size:12px;color:#777179;margin:0 0 18px}
 .article-keywords{font-size:12px;line-height:1.9;color:#777179;margin:0 0 36px}
-.article-language-note{display:none;font-size:13px;color:#777179}
-html[lang="en"] .article-language-note{display:block}
 /* 14 正文阅读：16px 字号、1.95 倍行高，段落与章节各有间距；手机值见后文。 */
 .article-content{font-size:16px;line-height:1.95;color:#625d64;overflow-wrap:anywhere}
 .article-content p{margin:0 0 22px}

@@ -30,10 +30,8 @@
     return category;
   }
   function announce() {
-    const english = document.documentElement.lang === 'en';
-    group.setAttribute('aria-label', english ? 'Article categories' : '文章分类');
     const count = items.filter(item => !item.hidden).length;
-    status.textContent = english ? count + ' entries shown' : '显示 ' + count + ' 项';
+    status.textContent = '显示 ' + count + ' 项';
   }
   function apply(value) {
     current = normalize(value);
@@ -53,7 +51,6 @@
     apply(next);
   });
   window.addEventListener('popstate', () => apply(categoryFromURL()));
-  new MutationObserver(announce).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   apply(categoryFromURL());
   group.hidden = false;
 })();

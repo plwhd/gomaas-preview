@@ -5,31 +5,26 @@
   const retry = document.getElementById('map-retry');
   const reset = document.getElementById('map-reset');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const english = () => document.documentElement.lang === 'en';
-  let map, popup, loaded = false, slow = false;
-  function updateStatus() {
-    statusText.textContent = slow
-      ? (english() ? 'The map is taking longer to load. Check your connection or retry.' : '地图加载较慢，请检查网络或重试。')
-      : (english() ? 'Loading map…' : '地图加载中…');
-    retry.textContent = english() ? 'Retry' : '重试';
-  }
+  let map, popup, loaded = false;
   function fitWorld(animate = false) {
     popup?.remove();
     map.fitBounds([[-180,-58],[180,80]], {padding:12,duration:animate && !reducedMotion ? 500 : 0});
   }
   function labelFields() {
-    const language = english() ? 'en' : 'zh';
     for (const layer of map.getStyle().layers) {
       if (layer.type === 'symbol' && layer.layout?.['text-field'] && /^label_/.test(layer.id)) {
-        let field = ['coalesce',['get','name:'+language],['get','name:en'],['get','name_en'],['get','name']];
+        let field = ['coalesce',['get','name:zh'],['get','name:en'],['get','name_en'],['get','name']];
         // Some source names contain duplicate language variants separated by / or ;.
         for (const separator of [';', ' / ']) field = ['case',['>=',['index-of',separator,field],0],['slice',field,0,['index-of',separator,field]],field];
         map.setLayoutProperty(layer.id, 'text-field', field);
       }
     }
   }
-  function failure() { slow = true; status.hidden = false; retry.hidden = false; updateStatus(); }
-  updateStatus();
+  function failure() {
+    statusText.textContent = '地图加载较慢，请检查网络或重试。';
+    status.hidden = false;
+    retry.hidden = false;
+  }
   retry.addEventListener('click', () => location.reload());
   if (!window.maplibregl) { failure(); return; }
   try {
@@ -44,14 +39,13 @@
     map.on('error', () => { if (!loaded) failure(); });
     reset.addEventListener('click', () => fitWorld(true));
     const resize = new ResizeObserver(() => map.resize()); resize.observe(element);
-    new MutationObserver(() => { if (loaded) {labelFields(); popup?.remove();} updateStatus(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     map.on('click', event => {
       const layers = map.getStyle().layers.filter(layer => layer.type === 'symbol' && layer['source-layer'] === 'place').map(layer => layer.id);
       const features = map.queryRenderedFeatures([[event.point.x-6,event.point.y-6],[event.point.x+6,event.point.y+6]],{layers});
       popup?.remove();
       if (!features.length) return;
       const properties = features[0].properties;
-      const name = properties['name:'+(english() ? 'en' : 'zh')] || properties['name:en'] || properties.name_en || properties.name;
+      const name = properties['name:zh'] || properties['name:en'] || properties.name_en || properties.name;
       if (name) popup = new maplibregl.Popup({maxWidth:'220px'}).setLngLat(event.lngLat).setText(name.split(/[;/]/)[0].trim()).addTo(map);
     });
   } catch { failure(); }
