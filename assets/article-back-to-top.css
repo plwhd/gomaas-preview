@@ -23,35 +23,9 @@
   outline-offset: 3px;
 }
 
-.article-back-to-top-arrow {
-  position: relative;
-  inline-size: 18px;
-  block-size: 18px;
-}
-
-.article-back-to-top-arrow::before,
-.article-back-to-top-arrow::after {
-  position: absolute;
-  content: "";
-}
-
-.article-back-to-top-arrow::before {
-  box-sizing: border-box;
-  inset-block-start: 4px;
-  inset-inline-start: 4px;
-  inline-size: 10px;
-  block-size: 10px;
-  border-block-start: 1.5px solid currentColor;
-  border-inline-start: 1.5px solid currentColor;
-  transform: rotate(45deg);
-}
-
-.article-back-to-top-arrow::after {
-  inset-block-start: 2px;
-  inset-inline-start: 50%;
-  block-size: 14px;
-  border-inline-start: 1.5px solid currentColor;
-  transform: translateX(-50%);
+.article-back-to-top-icon {
+  inline-size: 24px;
+  block-size: 24px;
 }
 
 @media (max-width: 899px) {
