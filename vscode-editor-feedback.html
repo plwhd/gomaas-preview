@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从同一行上的搜索底色与诊断波浪线出发，分析编辑反馈如何分配注意力，并用三种提示策略的连续走查核对焦点、阅读位置和回程。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="favicon.ico?v=20261003-b-original" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="assets/pengfei-wing-32.png?v=20261003-b-original"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/pengfei-wing-original.svg?v=20261003-b-original"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-editor-feedback.zh.md" download="Visual Studio Code 的编辑反馈：搜索、诊断与变更如何分配注意力.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的编辑反馈：搜索、诊断与变更如何分配注意力</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-06">2026.12.06</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：工作台　·　编辑反馈　·　注意力　·　交互设计　·　状态　·　无障碍</p></div><div class="article-content porter-article">
+<p>在 VS Code 的一张编辑器截图里，右上角的查找框显示 <code>pend</code>，代码里有三段字符被着色。第四行的字符底色下面还压着一条红色波浪线。把查找词补成 <code>pending</code>，第四行的底色消失，波浪线仍在。两张截图里的代码相同，变化发生在查找条件。用户正在做一次检索，语言服务则对这段代码提出了另一项判断。屏幕同时保留了两个问题的答案。</p>
+<p>这是工作台需要解决的注意力问题。希望找到一个词时，用户需要看见命中并能继续修改查询。打算排查错误时，需要看到诊断的范围和原因。开始审阅版本时，又需要知道新增行相对哪一份内容成立。界面可以让几类信息同时存在，也需要让它们在工作目标变化时交接。值得研究的是，哪一类信息应该留在代码旁，哪一类可以展开，什么条件下又该退出当前视野。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-editor-marks.html">《VS Code 编辑器的视觉标记》</a></p>
+<h2 id="section-1">研究问题与分析材料</h2>
+<p>本文沿用站内几篇 VS Code 文章的证据。《编辑器的视觉标记》提供了同一份示例代码在不同检索条件下的截图，并记录了进一步读取诊断消息时的界面。《工作台的色彩语义》提供 Problems 面板的实例。《工作区里的操作范围》区分可见对象、选中对象、键盘焦点和命令实际影响的范围。《持续可见的参照》讨论运行输出怎样成为下一轮编辑的依据。《工作台设计》引入了 VS Code 的扩展 UX 指南，可用来理解状态栏、局部反馈和通知各自承担什么。它们共同支持一个新问题，即任务切换时，产品怎样让相关证据继续可见，同时把暂时用不到的细节留给用户主动读取。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-color-semantics.html">色彩语义</a> · <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/workbench-operation-scope.html">操作范围</a> · <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-terminal-reference.html">持续可见的参照</a> · <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-workbench-design.html">工作台设计</a></p>
+<p>分析从界面上可以核对的动作出发。先改变查询，观察哪些标记跟着变化。再打开诊断详情，观察代码、解释和输入位置怎样重新组织。最后看差异视图，判断同一种视觉强调何时能扩展到整行。图中现象以既有截图记录为准，跨图比较只连接能够核实的关系。后文提出的显示策略和验收场景是设计推导，供团队在自己的工作台上验证。</p>
+<h2 id="section-2">一、同一行上的两个标记，引用了两份不同的依据</h2>
+<p>图 1 的查找框显示 <code>pend</code>。第一行的字符串 <code>pending</code>、第三行的函数名 <code>pendingLabel</code> 和第四行的字符串 <code>pendng</code> 都含有这四个连续字符。留意第三行的底色停在哪里。它只覆盖开头四个字符，并未延伸到整个函数名。这条边界让用户看到查询按字符匹配，即使还没有理解函数，也可以核对命中依据。三处底色的存在由当前查询及其选项决定，文件依旧保留原样。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-editor-marks/find.webp" target="_blank" rel="noopener noreferrer" aria-label="放大图 1"><img src="assets/article-media/vscode-editor-marks/find.webp" alt="VS Code 查找 pend，三处字符底色与第四行的诊断波浪线同时存在" width="2328" height="490" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1。右上角显示 1 of 3，当前命中与其他命中采用不同强度的底色。第四行的红线从比较左侧开始，覆盖范围超出搜索底色。截图沿用<a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-editor-marks.html">《VS Code 编辑器的视觉标记》图 2</a>。<a href="assets/article-media/vscode-editor-marks/find.webp">查看原尺寸</a></figcaption></figure>
+
+<p>波浪线取了另一种范围。它从第四行被比较的变量附近开始，横过比较运算和右侧字符串。图中当下可以确认的是一段表达式被标了出来。该提示为什么产生，要继续打开诊断消息来查。由于源代码的标记范围比查找命中长，用户在展开以前已经能察觉，两者可能指向不同的对象。底色把注意力压缩到字符子串，波浪线则把注意力连回表达式。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-editor-marks/longfind.webp" target="_blank" rel="noopener noreferrer" aria-label="放大图 2"><img src="assets/article-media/vscode-editor-marks/longfind.webp" alt="将查找词补全为 pending 后只剩两处命中，第四行的红色波浪线仍在" width="2328" height="490" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2。代码与图 1 相同。查找框中的词变长，显示 1 of 2，第四行失去命中底色，仍有红线。截图沿用<a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-editor-marks.html">《VS Code 编辑器的视觉标记》图 3</a>。<a href="assets/article-media/vscode-editor-marks/longfind.webp">查看原尺寸</a></figcaption></figure>
+
+<p>两张图组合起来，相当于一次小范围对照。修改的条件只是查找词，第四行在检索结果里的身份变了，在诊断里的身份仍然成立。若把派生于查询的底色和派生于语言服务的标记都写成同一种「选中态」，设计者会缺少决定退出条件的依据。用户删除一个查询字符、收起查找条、修改被诊断的代码，对三处反馈的含义各有影响。统一画法容易把这几种变化绑在一起。在图 2 里，查询更新只让属于查询的结果退场，因此用户仍然能在原位发现那段代码值得检查。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/codebasics">VS Code 的基础编辑与查找</a></p>
+<p>从设计实现看，分歧有时直到两个标记重叠才会暴露。假如查找和错误各自用完全不透明的整行颜色，上层铺色会吞掉下层的信息，连命中几个字符也难判定。换成一层文字底色与位于文字下方的波浪线，同一个小区域可以把两件事编码进去。这样处理也保留了字符本身的可读性。至于某个主题该用多强的底色、两层叠加时有多大的对比度，需要带着实际代码和选择状态检查。颜色搭配的评审应包含标记共存的情形，单独把样式摆在组件表里，只看得到它们各自的外观。</p>
+<p>这里也容易出现一个误判。某个红色标记留在屏幕上，可能让人觉得它应该抢过当前查询。图 1 的任务仍是找一段文本，查询框应该继续响应输入。用户能看到错误，同时还能完成查找。等他转向排错，已有标记就会提供进入下一阶段的位置。视觉上能识别出两类反馈，交互上只让一处接续键盘输入，这两项要求可以同时成立。</p>
+<h2 id="section-3">二、查询的反馈需要跟着动作走，也需要有明确的退出方式</h2>
+<p>搜索在工作台里会占用两块位置。输入框提供查询条件和计数，编辑器用标记给出这些结果所在的上下文。输入时，视线可以扫到代码里，键盘却继续由输入框接收。输入与阅读分处两地，使人可以一边查看匹配，一边改变查询。用户读完一处邻近文本，可以追加字符进一步缩小范围，省去一次往返点击。工作台如果在每次更新结果时都把焦点移进代码，光标和键盘会跟随命中跳动，连续输入两个字母就可能被拆成两段不同的操作。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/workbench-operation-scope.html">《工作区里的操作范围》</a></p>
+<p>「当前命中」与「其他命中」也承担不同工作。当前命中给向前、向后浏览提供一个参照点，其他标记预告附近还有哪里可以看。所有匹配项若使用完全相同的视觉强度，用户可以数出哪里匹配，却很难预判下一次跳转从哪开始。若只绘制当前命中，人又缺少对分布的了解，需要挨个跳转才能检查密集区。图 1 里的几块底色把整体分布留给视野，把当前项的定位交给更突出的一块。这是一种为局部导航分配视觉资源的方式，设计时应和全量搜索结果表的条目强调区分开。</p>
+<p>匹配数让查找具备可核对性，也需要清楚的范围才能成立。图 1 中的三个结果来自当前文件查找。全工作区搜索则可以列出多个文件，命中需要和文件路径连在一起看。此前的《信息架构》已经讨论过重名文件和多根工作区的情况。当同样的词出现在几份相近的文件时，计数本身帮不了用户决定打开哪个。产品要让读者看出这是一个文档内的连续定位，还是跨文件的检索列表。两种入口采用相同的关键词输入形式，也可以用位置、结果结构、范围标签标明各自的任务。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-information-architecture.html">《Visual Studio Code 的信息架构》</a></p>
+<p>搜索可以结束在不同地方。用户或许只想确定某个词是否存在，看完就能关掉查找。也可能从一个命中切入编辑，准备立即把那里的值改掉。对第一种任务，退出后应尽量保留阅读上下文。对第二种任务，则要让用户知道插入点在哪里，以及下一次键入会改查询还是改代码。没有必要给两类退出都安排一次大幅跳转。评审时可以让用户分别尝试关闭查找、点击当前命中并开始编辑，再比较焦点、文档选区和视口是否符合意图。这三个位置需要分别记录。静态稿只拍一张「关闭之后」的图，容易漏掉从两个起点进入时的差别。</p>
+<p>反馈退出还可以发生在查找框继续打开的时候。例图中，第四行的底色消失，其他两个命中范围跟着新的词延长，结果数同步改变。若产品计算需要时间，设计要写清楚此时界面显示的是上一次结果、当前载入状态，还是已经确认的空结果。把两次状态混合起来，会出现查询词属于这一轮而标记属于上一轮的情况。小型本地查找通常可由即时更新维持清楚关系。跨远程资源、带筛选或依赖索引的检索则更容易遇到延迟，需要把结果和触发它的条件联系起来。这里是从现有查找交互迁移出的规则，评审时应通过改动查询的顺序来检验。</p>
+<h2 id="section-4">三、诊断先提供位置，再把理由交给用户读取</h2>
+<p>回到第四行，红线能够告诉人应该停在哪一段。编辑者若需要决定怎样修改，还得知道是类型相冲突、符号不存在，还是其他检查规则提出了异议。图 3 展示了从标记到文字解释的转换。通过问题导航打开详情后，诊断消息展开在第 4 行下方，标题处显示文件名和问题计数，正文说明声明的类型和正在比较的值没有交集。原表达式仍留在上方，读者可以在消息和代码之间来回核对。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/editingevolved">VS Code 的错误与警告</a></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-editor-marks/message.webp" target="_blank" rel="noopener noreferrer" aria-label="放大图 3"><img src="assets/article-media/vscode-editor-marks/message.webp" alt="第四行比较表达式下展开诊断消息，顶部显示文件名与问题计数" width="2328" height="640" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3。展开问题后，消息位于表达式下方，第四行仍可见。截图右侧的解释有截断，底部可见横向滚动区域。截图沿用<a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-editor-marks.html">《VS Code 编辑器的视觉标记》图 5</a>。<a href="assets/article-media/vscode-editor-marks/message.webp">查看原尺寸</a></figcaption></figure>
+
+<p>贴近对象有明确收益。原因只有和被诊断的表达式一起看，才能帮助用户找出哪里要改。假如读者需要抄下行号、切到底部、看完消息再返回，短短读一条错误也需要先离开代码，再找回原来的行。行内展开可以在修复前保留上下文，代价是它占用纵向空间，推开后面的代码。图 3 里右侧解释还需要横向继续查看。若当前任务从修一条错误变成浏览整个函数，继续展开同一段文字会妨碍用户把前后几行并排纳入判断。临时解释的显示面积因此应当由当前任务决定，诊断仍存在时也可以把解释收起。</p>
+<p>这件事还涉及提示的消失方式。一种消失是用户关掉详情，保留标记与重新打开的方式。另一种消失是代码改动后，该项诊断已经解除。两者在视觉上都可能让大块说明退场，却对下一步有不同含义。若用户刚关掉详情就连红线和列表计数也不见了，可能把收起读成问题消除。若规则已重新检查、该提示失效，但界面仍沿用原位置和原语气，用户可能反复修一项已经不存在的问题。产品应让详情的展开状态和诊断的有效状态分别变化。</p>
+<p>从工作区里定位多个问题时，又需要另一个入口。图 4 是先前文章中单独的 Problems 面板截图。这里的文件是 <code>filter.ts</code>，和图 3 的 <code>status.ts</code> 不同。面板里可见文件名、条目数、诊断编号和行列位置。比较两种界面，看的是它们承载信息的方式。行内详情支持对照正在阅读的一行。问题列表把不同文件和位置整理为可浏览的条目，适合确定先看哪一处、哪些问题可能相关。列表中的诊断文案被截短，位置与编号仍然保留，用户因此仍能定位。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-color-semantics.html">《VS Code 工作台的色彩语义》</a></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-color-semantics/problemrow.webp" target="_blank" rel="noopener noreferrer" aria-label="放大图 4"><img src="assets/article-media/vscode-color-semantics/problemrow.webp" alt="Problems 面板列出 filter.ts 的 TypeScript 诊断编号与第 4 行第 33 列的位置" width="1240" height="194" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4。问题列表保留了文件归属、诊断编号与行列位置，长消息只露出开头。截图沿用<a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-color-semantics.html">《VS Code 工作台的色彩语义》图 5</a>。<a href="assets/article-media/vscode-color-semantics/problemrow.webp">查看原尺寸</a></figcaption></figure>
+
+<p>设计诊断系统时，不能仅从「错误」这个等级推导弹出强度。后台发现另一处文档错误和当前命令因此无法完成，都可以被称为错误。前一件事适合由静态标记或列表让人回查。后一件事涉及用户眼前在等的结果，需要说明阻塞发生在哪一步，怎样继续。把所有错误都升级为主动弹窗，会让当下能继续的工作频繁中断。把所有错误都留在细小下划线里，则会让正在等待完成的人找不到失败原因。真正需要决策的是这条错误与当前目标的距离和影响。</p>
+<h2 id="section-5">四、一个提示可以让出位置，同时保留重新读取的入口</h2>
+<p>工作台里最容易争用的地方，是用户正在读或正在输入的那几行。查找框想让人持续输入，诊断详情想靠近被解释的代码，命令面板还可能临时接收一条指令。这些界面即使各自都有好用的关闭按钮，也会因为同时出现而相互影响。设计时要区分两个决定。一个决定是当前由哪个控件接收输入。另一个决定是哪几类信息在此刻仍值得让人看见。先把这两个决定分开，才有余地考虑让位。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/workbench-operation-scope.html">《工作区里的操作范围》</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/api/ux-guidelines/overview">VS Code 扩展 UX Guidelines</a></p>
+<p>可以把图 1 和图 3 放在桌面上比较。第一张图里，用户输入查询时，波浪线仍提供一个稳定的背景线索。第二张图里，用户主动读取诊断，详情展开后才占用大块空间。这里的设计推导是，将正在被操作的临时控件与仍有解释价值的轻量标记放在不同层上。当用户已经在查找框输入，后台出现诊断时，可以更新可回查的标记，等待用户去读原因。当用户主动展开诊断，阅读途中又打开了一个新入口，旧详情就可以回到小标记或列表入口，诊断本身的存在继续由相关界面表达。两张图分别记录了两种状态。</p>
+<h3 id="section-6">连续走查把键盘打断与阅读位移分开</h3>
+<p>用图 1 的代码做了一个简化的浏览器原型。界面保留查找框、四行代码、诊断标记及详情入口。三轮走查使用同一段代码、窗口宽度与诊断内容。每轮先在第四行停好光标，打开查找并输入 <code>pend</code>。随后在相同节点注入诊断更新，再继续键入 <code>ing</code>。这一轮只改变打开详情的方式，记录键盘焦点、查询值、命中数和下一行的屏幕位置。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>诊断更新后的策略</th>
+<th>继续键入 <code>ing</code> 时发生什么</th>
+<th>第 4 行之后的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自动展开，并把焦点移到详情</td>
+<td>查找框仍为 <code>pend</code>，保持 3 处命中。关闭详情并补输后，查询才继续到 <code>pending</code></td>
+<td>下一行下移</td>
+</tr>
+<tr>
+<td>自动展开，焦点留在查找框</td>
+<td>查询变成 <code>pending</code>，更新为 2 处命中</td>
+<td>下一行同样下移</td>
+</tr>
+<tr>
+<td>先更新标记，详情由用户打开</td>
+<td>查询变成 <code>pending</code>，更新为 2 处命中</td>
+<td>此时下一行仍在原位。主动展开详情时才会下移</td>
+</tr>
+</tbody></table></div>
+<p>第一种策略打断了输入，第二种保住了输入，却仍改变了代码的位置。在这次原型里，自动展开的两种策略都把下一行往下推了 132 像素。这个数值由原型的详情高度决定。值得带进设计评审的是两项可以分别检查的后果。键盘仍在查找框时，读者也可能在用眼睛对照下一行。只验收焦点是否保住，会漏掉阅读位置在任务中途被改变的情况。</p>
+<p>三轮都继续走到了编辑。完成查询后，返回第四行，按相同的键盘操作主动打开并关闭详情，再补回缺失的 <code>i</code>。关闭后，原型把焦点与插入点交还第四行，后续代码回到展开前的位置，诊断标记仍在。补字后，原型重新判断该项状态，标记才消失。这一段验证了收起说明和问题解除可以具有不同的界面结果。用户是否真的能区分这两件事，还需要观察人如何解释它们。</p>
+<p>对于后台出现、当前查找仍可继续的诊断，优先保留标记并交由用户展开，能让检索和阅读保持连续。若当前命令已经因该诊断无法执行，主动展示失败原因的价值会上升。此时需要说明被阻塞的是哪个动作，并约定关闭后回到哪个对象。此次记录来自浏览器中的交互走查，验证范围是三种原型策略的键盘与布局行为。文中关于真实 VS Code 界面的观察仍以原系列截图和官方资料为依据。</p>
+<p>让位也涉及关闭以后去哪里。假设读完问题说明，接着要改同一句代码，如果焦点却停在一个已经消失的面板区域，键盘用户会失去下一步线索。更实用的验收是先记录从何处打开，再检查关闭后是否回到可继续的对象。若入口来自编辑器，可回到原代码位置。若入口来自跨文件问题列表，用户可能还要沿着列表看下一条，返回列表里原来的条目才符合任务进度。两种回程都依赖已经知道的起点。若起点被过滤掉或文件已关闭，就需要一个仍能解释去向的退路。</p>
+<p>前景提示还可能因为用户想读完而暂时停住。对 Web 中适用的悬浮或焦点附加内容，WCAG 2.2 的说明要求在相应条件下支持关闭、让指针移入内容，以及在需要阅读时维持可见。迁移到编辑反馈的设计评审，可以检查鼠标从符号移到说明时是否还有机会阅读，键盘能否打开同一信息，关闭手势会不会把用户从原任务带走。这里用无障碍准则评估交互提案，不能只看一张 VS Code 截图就断定具体实现符合条款。 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html">W3C 关于悬浮与焦点内容的说明</a></p>
+<p>有些说明还提供命令或链接。这时它已经多了一项工作，即让人在读完以后作出选择。允许进入并操作其中的控件，需要清楚的焦点回程与关闭规则。如果把可操作的详情当作随指针一移就消失的小提示，鼠标用户会追着边界点，键盘用户则可能走不到里面。一个可主动打开的详情视图和一个就地定位的小标记，可以在同一条诊断路径上配合。密度高时先靠标记导航，需要理解和处理时再展开。</p>
+<h2 id="section-7">五、进入差异视图后，整行强调开始服务新的任务</h2>
+<p>同样是覆盖一段文字，查找底色和差异背景可以占很不一样的面积。查找常在当前代码里寻找若干片段，周围语句仍需要被阅读。进入差异视图时，用户主动把问题变为两份文本在哪里不同。界面可以把整行改动提升到前景，因为它已经知道当前任务要沿着这些改动移动。此前《色彩语义》对照过普通编辑和差异视图，普通编辑可用行边的变化标记，审阅时再展开行背景和行内差异。颜色强度随任务切换的做法，给用户提供了局部编辑与集中核对两种阅读方式。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-color-semantics.html">《VS Code 工作台的色彩语义》</a></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-editor-marks/diagonal.webp" target="_blank" rel="noopener noreferrer" aria-label="放大图 5"><img src="assets/article-media/vscode-editor-marks/diagonal.webp" alt="VS Code 并排差异视图，右边有两条新增记录，左边以斜纹占据对应位置" width="2324" height="390" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5。右栏新增两行，新增处有加号和行号。左栏等高位置是没有行号的斜纹，左侧第 2 行与第 3 行在文件里相邻。截图沿用<a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-editor-marks.html">《VS Code 编辑器的视觉标记》图 6</a>。<a href="assets/article-media/vscode-editor-marks/diagonal.webp">查看原尺寸</a></figcaption></figure>
+
+<p>图 5 里最容易被忽略的是斜纹。左边为右侧新增行腾出了一段高度，但那一段没有行号。以两侧共有的 <code>paid</code> 为参照，可以横向看出它们仍是对应项，新增内容发生在它前面。若直接按照两个文件的实际高度独立排版，右边多出的两行会把后面所有对应位置往下推。读者每往下一段都得重新找基准，几处很小的修改就能让整个对照过程变慢。斜纹使空间连续，也保留了「原来没有这些行」这一事实。</p>
+<p>这种视觉分配有成本。并排需要水平空间。窗口较窄、代码行较长时，左右各自滚动会降低比较效率，有时同一片内容在一侧已经横向移出视野。内联差异把增删放在一列，适合短改动的垂直阅读，旧新交替过多时却需要不断确认自己在读哪份。因而设计验证可以分别取一处短替换和一处多行插入，再用正常宽度和较窄宽度走查。要看的结果可以很具体。用户能否指明从哪里开始变，能否找到两份都保留的上下文，能否说出某一行属于哪一侧。</p>
+<p>差异还需要明确比较基准。文件名相同，也可能在不同入口分别比较未暂存的修改和已暂存的修改。用户在文件修改之后已经提交了部分内容时，眼前红绿行的含义取决于正在比较哪两份状态。明确的旧新标签、路径和入口分组，能够让行内颜色回到正确的解释。若跳转到一个不同的比较基准，原来的高亮范围也要随之改变。保留两个版本的身份，让人把注意力花在判断是否接受差异上。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/sourcecontrol/staging-commits">VS Code 的暂存与提交流程</a></p>
+<p>此处的界面安静同样需要解释。某个视图里没有差异，表示在这一对比较对象、当前文件和可见范围下没有对应的改动。用户仍可能在别的文件、另一个比较基准或尚未读到的位置找到变化。设计审阅时可以把「零差异算什么」和「零命中算什么」对照来写。两个数字都可用零呈现，合理的后继动作却分别是检查比较基准和检查检索条件。强调减少后，范围信息应当仍然在场。</p>
+<h2 id="section-8">六、运行输出的价值会变，记录需要保留它来自哪一次</h2>
+<p>搜索命中跟着查询更新，诊断会随着代码与检查条件变化，终端输出更像一份时间记录。此前的《持续可见的参照》观察过这样的情况。作者保留上一次运行的输出，一边读一边修改代码，再用下一次结果检验变化。旧输出依然能帮助解释从哪里开始修，也可以和新输出比较。它在屏幕上能看见，并不能据此推断它代表当前编辑器里的最新内容。输出的来源和运行时机决定了它此刻能回答什么。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-terminal-reference.html">《持续可见的参照》</a></p>
+<p>这也给「及时反馈」划出一条具体边界。用户在代码里改了一个词，搜索底色可以迅速更新。一次命令的输出不会随着编辑器每次键入自动改写。若产品为了画面整齐，在代码一变化时立刻清空上一段输出，用户失去眼前可以核对的旧证据。如果把上一次通过或失败常驻在醒目的全局位置，却没有留下它对应的运行，用户可能用它判断当前改动是否已经验证。工作台可以保留记录的内容，并在适合的地方说明它的所属会话、任务或时间。是否能确切归到当前版本，取决于执行时有没有可靠的来源数据，界面表达也要跟随这份证据。</p>
+<p>当记录增长时，另一项取舍是要不要跟随新结果滚动。用户在看底部新鲜输出，自动跟随能帮助判断事情有没有进展。用户已经向上翻到一条旧信息，继续移动视口可能会把他带离正在核对的行。两种用法在同一个面板里都可能出现，所以产品应当允许人看见现在有新的输出，同时把阅读位置保留到用户主动回到底部。评审可以记录用户是否正在回查证据，再观察新信息到来后的视口行为。同一个「有新输出」事件在两种状态下可以采用不同的反馈位置。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/workspace-task-relations.html">《从任务关系到工作区布局》</a></p>
+<p>把这项判断带回工作台布局，底部面板的大小就有了新的依据。正在反复对照时让记录保持可见，有助于保护上下文。若记录只需扫一眼，局部摘要或可展开入口也许足够。收起面板后仍要借助它恢复工作时，保存阅读位置或提供找回记录的方法，比只保留一个「终端」按钮更有效。这里需要分别问用户究竟在保持容器的位置、最近的输出，还是一个已经读到中间的片段。这三种恢复要求会交给不同的交互状态处理。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/workspace-bottom-panel.html">《工作区下方的横向空间》</a></p>
+<h2 id="section-9">七、反馈强度由下一步和可恢复性决定</h2>
+<p>扩展 UX 指南把低打扰的后台进度与需要用户关注的进度通知分开，关于通知的文档还给出了信息、警告、错误和进度等不同示例。对设计者最有用的区分，是一条消息发生时，用户是否需要现在决定，是否还能在以后找回，以及忽略会有什么后果。通知类别可以帮助表达后果，再用出现位置和操作权限决定是否打断工作。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/api/ux-guidelines/status-bar">VS Code 状态栏指南</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/api/ux-guidelines/notifications">VS Code 通知指南</a></p>
+<p>例如，用户刚触发一次操作，结果已经直接在眼前出现。只要界面变化足够明确，就可以通过原位反馈帮助他核对。若同样的操作已经提交在后台，用户转到别处，完成状态可能需要一个可回查的入口。若失败要求立即选择才能继续，提示就得进一步说明正在等待的决定和退出以后发生什么。三个时点都涉及「操作结束」，但信息怎样到达用户由后续是否有待办决定。这可以解释为什么让每一次成功都弹出提示，看起来反馈充分，却可能把真正需要处理的失败埋在一连串短消息里。</p>
+<p>在已有的搜索、诊断和差异三类反馈中，也可以用同一逻辑比较。查询结果临时更新，适合留在当前工具内，输入过程中无需多处播报同一变化。代码检查发现另一处局部问题，可以在相关位置显示并在问题列表汇总。变更进入下一步审阅时，再由差异视图集中强调。若用户明确请求执行的动作因权限或目标已失效而不可完成，产品此时应当用足够清楚的反馈说明停在哪一步。优先顺序跟着任务升降，而不需要把每一种事件永远绑在固定的视觉等级上。</p>
+<p>反馈还会跨多个呈现区域出现。一个条件变化可以同时改变行内标记、列表总数和状态栏。对视觉阅读，这往往是不同距离的导航线索。对屏幕阅读器，如果每项变化都以同样强度自动播报，就会重复打断输入。原型验收可以比较两种情况。用户主动打开问题详情，希望立刻读到原因。代码仍在输入时，后台诊断改变，应能在需要时找到它，但播报不应让用户无法完成当前句子。VS Code 无障碍文档记录了 Accessible View，可对多类提示与输出逐行阅读，也提供了可用键盘浏览的差异查看方式。这里可借鉴的是让信息在另一条阅读路径上保持同等含义。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/accessibility/accessibility">VS Code 无障碍文档</a></p>
+<p>高对比主题提供了另一种检查方式。已有色彩文章里，差异在高对比主题下仍保留加减符号与轮廓。把颜色暂时从设计评审里拿走，可以检查看不看得出修改的方向、哪一条是诊断、当前焦点在哪。需要保留的信息与判断有关，符号、位置与阅读顺序都能帮忙。设计系统的色彩令牌可以规定不同场合的颜色角色。至于这些场合如何出现、何时收起、关闭回到哪里，仍需在交互说明里一起写清楚。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-color-semantics.html#section-9">《VS Code 工作台的色彩语义》中的主题对照</a></p>
+<h2 id="section-10">八、把「何时显示」写成一条能由设计和工程共同阅读的规则</h2>
+<p>如果交付物只有高亮、波浪线和弹层的组件样式，工程接到的是每个元素独立出现时的样子。真正容易产生歧义的是它们同时出现的时候。Garrett 对结构层和框架层的区分可以帮助拆开这两个问题。当前查询的作用范围、诊断有效性以及比较基准，是用户与产品怎样交互、信息怎样归属的问题。底色放在哪个字符后面、解释视图位于哪里、用户怎样回到原位置，属于这些关系怎样被呈现和操作。把二者放在同一份说明里，视觉表达才能对应正确的状态。 <a target="_blank" rel="noopener noreferrer" href="https://www.pearson.com/en-us/subject-catalog/p/Garrett-Elements-of-User-Experience-The-User-Centered-Design-for-the-Web-and-Beyond-2nd-Edition/P200000000272?view=educator">《The Elements of User Experience》</a> · <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-information-architecture.html">《Visual Studio Code 的信息架构》</a></p>
+<p>下表把现有证据转成设计说明的写法。它可以和组件稿一起交付，因为每一行可以解释界面在变化前后各自承诺什么。碰到一个提示，先描述一句能核对的事实，再决定它需要怎样显眼。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>反馈</th>
+<th>这条反馈对应什么</th>
+<th>何时展开或提高可见度</th>
+<th>何时让位，怎样找回</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查找命中</td>
+<td>当前范围内，符合查询条件的字符或结果条目</td>
+<td>用户浏览结果时区分当前位置。跨文件时露出文件与路径</td>
+<td>查询改变后更新命中。退出查找时回到可继续的编辑或阅读位置</td>
+</tr>
+<tr>
+<td>行内诊断</td>
+<td>某项检查对一处代码给出的结论</td>
+<td>用户主动读取原因，或当前动作因该问题无法继续时，提供范围与解释</td>
+<td>收起解释后仍可从标记或问题列表打开。检查结果变化时更新诊断本身</td>
+</tr>
+<tr>
+<td>差异标记</td>
+<td>选定的比较对象之间存在的变化</td>
+<td>用户进入审阅，突出整行和行内变化，让共同内容可以对照</td>
+<td>返回普通编辑时降低整行强调。需要回查时能重开同一比较基准</td>
+</tr>
+<tr>
+<td>运行输出</td>
+<td>一次执行留下的记录</td>
+<td>用户需要用它核对下一步时保持可见。新一轮结果出现后能辨认来源</td>
+<td>收起面板后仍能找回关键记录。当前阅读旧输出时保留阅读位置</td>
+</tr>
+</tbody></table></div>
+<p>有些争议只有把两条规则放在一起才会出现。例如，团队说「所有错误都要醒目」，又说「查找操作必须连续」。如果后台检查在每次键入后都带出完整详情，前者按组件验收会通过，后者按一条检索任务验收就可能失败。可以把这次冲突具体写成，查找框焦点有效时，新的诊断依旧更新标记和列表，详细解释通过既有入口打开。若当前操作确因某个状态无法继续，消息再明确说明哪一步被阻塞。这样工程可以按照事件顺序实现，测试也知道要怎样制造两个状态同时成立。</p>
+<p>最重要的字段通常是反馈指向谁、依据哪次结果和用户下一步能做什么。以诊断为例，错误的文件和行号解决定位，检查来源和文字解释解决理解，返回位置帮助继续工作。写方案的时候允许各位置呈现不同粒度。在项目列表里一个数字足以引起留意，在局部代码旁需要标出具体范围，详细解释留给可进入的阅读路径。分层可以减少重复内容，同时让人知道还去哪里找更多信息。若其中任何一处要截断，应检查剩下的内容是否仍够用户把它和正确的对象对上。</p>
+<p>规则也要写出何时失效。假设诊断面板当前选中一条记录，用户修改代码后该条消失，剩余条目的顺序发生改变。继续保留原来的数字索引，可能把高亮挪给另一个对象。更合适的恢复方案是先保留可确认的对象身份。原条目失效时，再陈述选择下一条、回到列表、回到源代码中的哪一种行为符合当前任务。团队可以借这样的冲突场景发现缺失的产品判断。视觉表面已经结束，真正要设计的是接下来用户做哪一个动作。</p>
+<h2 id="section-11">九、验收应观察用户怎样从一种反馈切到下一种反馈</h2>
+<p>可以选取一份和系列原文相同的示例文件，依次让参与者找两个不同长度的字符串、读一处诊断、再比较两份内容。每一步分别记录用户以为自己在看什么、实际打开的是哪个对象，以及接下来尝试哪种操作。若用户把第四行底色消失理解为错误解除，说明查询和诊断的表达仍可能混在一起。若用户知道红线仍在却找不到原因，问题出在从标记到详情的入口。两种失败看上去都表现为没有修到正确位置，设计改动的方向各不相同。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>验收场景</th>
+<th>观察点</th>
+<th>失败后优先检查的设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>从 <code>pend</code> 改为 <code>pending</code></td>
+<td>用户能指出哪一项随查询变化，能继续指出第四行的诊断范围</td>
+<td>查询结果的范围、重叠标记、当前结果指示</td>
+</tr>
+<tr>
+<td>从查找切到详情，再关闭详情</td>
+<td>用户知道焦点从哪里来，关闭后能继续读或编辑刚才的位置</td>
+<td>浮层触发方式、关闭规则、焦点与视口恢复</td>
+</tr>
+<tr>
+<td>从问题列表跳到表达式，再回到列表</td>
+<td>用户能确认文件归属和位置，在有多个问题时能接着浏览</td>
+<td>文件与行列信息、条目身份和返回位置</td>
+</tr>
+<tr>
+<td>比较两个版本，再换一个比较基准</td>
+<td>用户说得出新旧两侧分别是什么，能解释同一行何时属于新增</td>
+<td>比较基准、版本标签、增删次序与上下文</td>
+</tr>
+<tr>
+<td>保留上一次输出并修改代码</td>
+<td>用户知道哪份输出是旧记录，需要时可以重新执行以确认当前版本</td>
+<td>记录来源、执行批次、是否跟随新输出滚动</td>
+</tr>
+<tr>
+<td>只用键盘或使用高对比主题完成上述任务</td>
+<td>仍能定位匹配与诊断、读取解释、退回原处并分清增删</td>
+<td>键盘入口、焦点可见性、非颜色线索和等价阅读路径</td>
+</tr>
+</tbody></table></div>
+<p>在上面的原型走查之外，参与者测试可以从普通编辑里的定位开始，再进入差异视图，最后返回原来的任务。单独演示每个界面，会让用户刚刚获得的信息人为保留在记忆中，弱化跨区切换的实际成本。把中间环节按顺序保留，比较容易发现哪一步让用户反复回头。检查时还有必要区分两项指标。首次找到相关位置需要多久，和用户是否能够解释找到的依据。后者能暴露看上去很顺、实则理解错了比较对象的情况。已有文章的截图只能支撑设计假设，现场验证适合用任务完成情况、错读类型与恢复路径来判断方案。</p>
+<p>最后的交付可以由两类材料组成。一类是带标记的界面状态，说明每个阶段文字、范围、位置和操作权怎样呈现。另一类是跨状态的验收说明，用于约定信号的开始、更新、交接和退场。设计评审先拿一个夹着多种反馈的真实步骤跑通，再补全那些容易漏掉的回程和失效条件。把这个步骤做清楚，产品就能在信息增加时仍让人找到这一刻需要处理的对象。</p>
+<p>最初两张截图里发生的事很小。一个词变长，底色移走，红线仍在。它足以把反馈设计的责任分开。搜索告诉人哪里匹配，诊断告诉人哪里值得查看原因，审阅告诉人两份文本怎样不同。工作台的注意力组织，就建立在每条反馈既能说清自己的依据，也能在当前任务完成后，把位置让给下一次判断的能力上。</p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
