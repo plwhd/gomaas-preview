@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="以长文件阅读中的一次远距离查证为例，设计定位、回程和原位置失效的交互，并提供可操作原型与流程图。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="favicon.ico?v=20261003-b-original" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="assets/pengfei-wing-32.png?v=20261003-b-original"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/pengfei-wing-original.svg?v=20261003-b-original"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-long-file-navigation.zh.md" download="长文件定位与回程：代码阅读工作台的交互设计.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>长文件定位与回程：代码阅读工作台的交互设计</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-07">2026.12.07</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：编辑器　·　交互设计　·　文件内导航　·　操作反馈　·　异常恢复</p></div><div class="article-content porter-article">
+<p>评审一份策略文件时，读者可能临时跳到后面查一条规则，再回来接着核对当前段落。第一次跳转只解决了「找到目标」。整段工作还取决于读者能否辨认落点，并带着原来的上下文继续读。文件在这段时间里若有更新，工作台还要说明原位置是否仍然可靠。</p>
+<p>这个案例从 <a href="vscode-minimap-layout.html">VS Code 小地图的布局实测</a> 出发，设计一套独立的桌面代码阅读工作台。方案把探索、精确定位和返回分开，规定每次操作改变哪项状态，怎样反馈，以及在原位置已变化时由谁决定下一步。</p>
+<p><a href="assets/article-prototypes/vscode-long-file-navigation.html">打开交互原型</a>。可以先滚到样例文件中段，点击「标记段首」，输入 <code>compactMode</code> 并按 Enter，再点「返回阅读位置」。如果想看异常分支，完成一次远距离跳转后展开「验证异常分支」，模拟移除原位置。</p>
+<h2 id="section-1">问题、证据与范围</h2>
+<p>方案将「探索」「精确定位」「返回」设计成三种意图。右侧全文概览承担按位置探索，行号和文件内查找承担精确定位，阅读历史承担回程。跳转可以改变视口，明确操作仍然控制用户主动设下的比对标记。</p>
+<p>主用户是在桌面查看长文件的开发者、设计工程师和代码评审者。案例任务是读到策略文件中段，临时查看紧凑布局或文件更新的规则，然后回来比对。此时真正需要恢复的是刚才正在看的那一段，以及它周围的参照行。用户即使记得函数名，也未必记得原来的视口或横向偏移。若回程只能靠再次搜索或拖动标尺，用户必须自己记住离开前的位置。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>证据级别</th>
+<th>已掌握的事实</th>
+<th>设计含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单样本实测</td>
+<td>前篇 VS Code 1.149.0 macOS 实测中，点击概览后第一条完整可见行由 1 变为 238，状态栏仍显示第 1 行第 1 列</td>
+<td>阅读视口与编辑定位具备独立状态，原型以视口和比对标记分别表达</td>
+</tr>
+<tr>
+<td>单样本实测</td>
+<td>同一长文件在 1,200 px 窗口下右置概览时可读宽 705 px，关闭后为 755 px。820 px 窗口对应 347 px 和 375 px</td>
+<td>全文概览有真实空间成本。窄窗保留直接定位路径，阈值通过候选方案验证</td>
+</tr>
+<tr>
+<td>公开产品行为</td>
+<td>VS Code 文档说明 Minimap 提供文件概览，支持点击及拖动浏览</td>
+<td>可作为入口类比。本文的历史、恢复和反馈规则是独立设计</td>
+</tr>
+<tr>
+<td>待验证假设</td>
+<td>用户会在中途跳转后需要恢复原上下文，显式回程能降低原地重找和错段续读</td>
+<td>用有回程要求的任务评估。当前没有可用性样本或线上行为数据</td>
+</tr>
+</tbody></table></div>
+<p>设计范围包含当前文件内概览、行号跳转、关键词匹配、文件内返回、窄窗降级和锚点失效。V1 以同一会话的桌面阅读为边界。跨文件时间线、窗口重启后的同步、真实代码编辑、折叠行和软换行映射属于后续产品接入议题。原型用两个合成文件支撑独立历史的验证。</p>
+<h2 id="section-2">布局与决策</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>布局决定</th>
+<th>主要依据与取舍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文件条</td>
+<td>当前文件和其他打开文件位于工作区顶部</td>
+<td>先回答「对哪个文件生效」。同一个名称的规则在两份文件出现时，切换文件需要显露范围变化</td>
+</tr>
+<tr>
+<td>定位工具条</td>
+<td>返回入口稳定放在首位，行号和查找相邻，两者有可见标签</td>
+<td>返回是完成比对任务的一环。它在用户离开上下文以后仍容易找到。左右方向图形辅以「返回阅读位置」，避免被误读成撤销改动</td>
+</tr>
+<tr>
+<td>代码阅读区</td>
+<td>最左侧行号，代码从固定阅读起点展开</td>
+<td>横向扫描通常由行号进入代码。右侧区域出现或收起时，左侧起点不横移</td>
+</tr>
+<tr>
+<td>概览</td>
+<td>紧贴代码阅读区右侧；工作区内容宽 ≥760 px 时按当前开关显示</td>
+<td>概览映射整文件，邻近代码明确其作用范围。右置还要承担横向移动与宽度成本。低于阈值优先给代码，行号、查找、返回仍可用</td>
+</tr>
+<tr>
+<td>上下文与反馈</td>
+<td>输入错误靠近相应输入；失效历史显示在视口上方；底部持续显示当前可见范围和最近操作反馈</td>
+<td>输入修正、需要选择的异常、可继续任务的反馈有不同注意力成本。短反馈用状态行，需明确选择的失效用持续提示和按钮</td>
+</tr>
+<tr>
+<td>比对标记</td>
+<td>底部「标记段首」明确设下或取消当前段首标记，行号旁显示符号</td>
+<td>比对地点由用户主动设定。地图、查找和返回的状态变化均遵守这个操作边界</td>
+</tr>
+</tbody></table></div>
+<p>考虑过把概览放在左侧、用工具条打开概览浮层、只保留精确定位。左置使概览接近行号，但增加扫描入口变动；浮层省常驻宽度，却会覆盖用户正依赖的上下文，且关闭后失去持续参照；只有精准入口会让不知道行号或关键词的探索只能通过滚动完成。本版选择右置加宽度降级。工作区 760 px 门槛和 122 px 概览列宽均为原型参数。后续用最长常用代码行、用户缩放和窄窗并排阅读任务校准。</p>
+<p>对位置感的支持来自可见范围、目标高亮和明确入口三者配合。右侧缩略内容只提供空间线索，精确行号和匹配状态在正文附近表达。文件切换保留各自会话状态，兼顾对象可见性与重新进入成本。</p>
+<h2 id="section-3">用户流程图</h2>
+<p>用户流程从「正在读」出发，以「恢复可继续阅读」为完成条件。定位成功后，用户还要决定是否回去继续比对。图内分支对应用户选择的信息线索和恢复决定。</p>
+<p><a href="assets/article-prototypes/vscode-long-file-navigation.html#user-flow">查看用户流程图</a>。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户判断</th>
+<th>采取的动作</th>
+<th>完成条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>知道要找哪一行或哪个词</td>
+<td>输行号，或用关键词定位</td>
+<td>看到匹配的段落，确认目标</td>
+</tr>
+<tr>
+<td>只记得大概位置</td>
+<td>用概览探索，再读正文</td>
+<td>由代码内容确认落点</td>
+</tr>
+<tr>
+<td>还要回原处比对</td>
+<td>点「返回阅读位置」</td>
+<td>回到原段并继续比对</td>
+</tr>
+<tr>
+<td>原段已变化</td>
+<td>看系统给出的邻近位置，选择查看附近或留在当前段</td>
+<td>明确知道系统恢复到了哪里</td>
+</tr>
+</tbody></table></div>
+<p>窄窗口收起概览后，仍可用行号或关键词定位。线索不足时可继续滚动浏览。滚动用于浏览当前上下文，所以不会淹没最近一次显式跳转的返回地址。</p>
+<h2 id="section-4">功能流程图</h2>
+<p>导航记录是视口变化的一次提交。系统先验证输入，再截取出发位置，最后根据是否真实移动决定写入历史。图中的返回分支独立处理，避免返回时自己再写入一条原路折返记录。</p>
+<p><a href="assets/article-prototypes/vscode-long-file-navigation.html#system-flow">查看功能流程图</a>。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>触发</th>
+<th>系统检查</th>
+<th>状态变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>行号、查找或概览提交</td>
+<td>目标有效且最终纵向位移至少一行</td>
+<td>移动视口，记录一次出发位置</td>
+</tr>
+<tr>
+<td>目标有效但位移不足一行</td>
+<td>未达到历史写入门槛</td>
+<td>确认目标，历史不增加</td>
+</tr>
+<tr>
+<td>输入无效或没有匹配</td>
+<td>目标不可定位</td>
+<td>原地反馈，保留视口和历史</td>
+</tr>
+<tr>
+<td>返回且可解析原锚点</td>
+<td>历史存在、原锚点在当前文件内仍有效</td>
+<td>恢复原段，消费一条历史</td>
+</tr>
+<tr>
+<td>返回但原锚点失效</td>
+<td>确定可解释的附近落点</td>
+<td>等待读者选择。确认后消费，取消时保留</td>
+</tr>
+</tbody></table></div>
+<p>概览拖动以按下时的视口为快照，移动时预览，松手时提交。Escape、指针取消、捕获中断和窄窗收起恢复快照，历史增量为零。切换文件会先结束未提交手势再切换作用对象。</p>
+<h2 id="section-5">页面状态与转移</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID / 页面状态</th>
+<th>进入条件</th>
+<th>页面表现与操作</th>
+<th>离开与保留</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>S01 默认阅读</td>
+<td>首次打开文件，或当前文件暂无历史</td>
+<td>阅读区在默认位置，概览依据宽度和开关显示。「返回阅读位置」禁用，显示「还没有可返回的位置」</td>
+<td>滚动只更新视口区间；切换至另一文件恢复那份文件的会话状态</td>
+</tr>
+<tr>
+<td>S02 概览预览</td>
+<td>在概览上按下并移动指针</td>
+<td>代码与概览选框同步预览。暂时撤下上一次目标行提示，保留用户标记与可返回数</td>
+<td>松手确认，取消恢复入场视口和此前目标提示</td>
+</tr>
+<tr>
+<td>S03 定位完成</td>
+<td>已提交可用的导航目标</td>
+<td>目标行保持高亮至下一次导航或返回，底部写明落点。首末屏受滚动边界约束，目标行须可见</td>
+<td>有效纵向移动达到一行才添加历史。返回时移除目标高亮并标明恢复行</td>
+</tr>
+<tr>
+<td>S04 查找结果</td>
+<td>输入非空关键词</td>
+<td>当前文件内按字面查找，忽略大小写，按命中行计数。输入更新匹配数字与高亮，首次明确触发从第一条命中开始，后续循环</td>
+<td>清空重置匹配，留在当前视口。切换文件恢复目标文件的关键词和匹配序号</td>
+</tr>
+<tr>
+<td>S05 恢复确认</td>
+<td>返回时原文件行锚点查找失败</td>
+<td>显示「原位置已变化」及预计邻近行，提供「查看附近 / 留在这里」。暂停行号、查找、概览定位与比对标记；文件选择和自然滚动可用</td>
+<td>查看附近消费一条历史；留在这里、Escape 或切换文件关闭确认并保留原条目</td>
+</tr>
+<tr>
+<td>S06 窄窗</td>
+<td>工作区宽度小于 760 px</td>
+<td>隐藏全文概览，显示明确原因。按钮显示未展开且不可用，行号、查找和返回继续可达</td>
+<td>恢复宽度后还原原先的概览偏好。只因尺寸变化时不增加历史</td>
+</tr>
+<tr>
+<td>S07 返回完成</td>
+<td>已恢复原锚点或用户选择查看附近</td>
+<td>状态区分别报告精确返回或附近定位。行边线强调恢复处；仍有历史时焦点回到返回键，条目耗尽时移至阅读区</td>
+<td>自然滚动可继续，新的显式定位可建立新记录</td>
+</tr>
+</tbody></table></div>
+<p>S06 是布局变体，可以与查找、恢复等状态组合。S05 优先显示可恢复动作。文件内查找按照匹配行导航，同一行只强调首个命中片段。代码区使用固定 24 px 行高和原生横向滚动。原型中目标居中以整行计算；文件边缘按合法滚动范围约束。</p>
+<h2 id="section-6">操作、反馈与焦点</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>操作合同</th>
+<th>反馈与持续时间</th>
+<th>键盘及焦点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>概览单击或拖动</td>
+<td>点击按比例定位，拖动实时预览，松手只结算一次</td>
+<td>拖动时视口和选框跟随，提交后「已在概览中定位到第 N 行附近」；无逐帧播报</td>
+<td>可用单击替代拖动，可用行号输入和按钮替代概览定位。Escape 取消本次预览</td>
+</tr>
+<tr>
+<td>输入并确认行号</td>
+<td>接受修剪首尾空格后的 ASCII 十进制正整数，目标为文件当前行号</td>
+<td>「已定位到第 N 行」；目标行高亮，当前可见范围同步</td>
+<td>Enter 和按钮等价。输入框提交时焦点留在输入框；鼠标点击按钮可保持按钮焦点</td>
+</tr>
+<tr>
+<td>查找关键词</td>
+<td>输入只改匹配，Enter 或「下一个」才导航。末条再继续则回到首条</td>
+<td>「第 i / n 个匹配行」常驻；提交后另报告定位行。无匹配时保持现场，修改查询即可重试</td>
+<td>输入和按钮都可操作。更新匹配数由礼貌状态区通知</td>
+</tr>
+<tr>
+<td>滚动、横向阅读</td>
+<td>改显示范围，不改变文件、历史或比对标记</td>
+<td>左侧行号、底部范围、概览选框提供视觉反馈；连续滚动不进入读屏直播区</td>
+<td>阅读区能经 Tab 聚焦，支持浏览器原生滚动</td>
+</tr>
+<tr>
+<td>返回阅读位置</td>
+<td>查看本文件最后一条有效的出发记录，成功才消费</td>
+<td>精确返回给行号；边界只能确保原处可见时说明边界；附近恢复使用不同文案</td>
+<td>成功后仍可继续返回则保持入口，否则聚焦阅读区。出现失效确认时聚焦「查看附近」</td>
+</tr>
+<tr>
+<td>标记段首</td>
+<td>给当前第一可见行设置比对标记；同一行再次操作移除。每文件最多一处</td>
+<td>行号旁符号与底部文本同时反馈。文件更新清除被移除行的标记</td>
+<td>标准按钮可鼠标及键盘触发。标记与返回、位置高亮是不同状态</td>
+</tr>
+<tr>
+<td>切换文件</td>
+<td>独立保存视口、历史、标记和查询，激活选中文件</td>
+<td>活跃文件入口标示当前状态，底部报告文件名，新文件显示自己的位置与历史</td>
+<td>文件按钮以 Tab 依次可达，激活后焦点保留在文件入口</td>
+</tr>
+</tbody></table></div>
+<p>反馈文本出现在用户会回看的区域。输入错误附着输入控件，使用 <code>aria-invalid</code> 和关联说明，且聚焦可修正的输入。定位完成属于可继续执行的非阻塞操作，使用持久状态行和 <code>role=status</code> 礼貌播报，避免使用会打断查找节奏的弹窗。原型提供肉眼可辨和可测的焦点轮廓，读屏语音与实际键位冲突留待产品验收。<a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html">WCAG 焦点顺序</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">WCAG 状态消息</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html">WCAG 拖动操作</a></p>
+<h2 id="section-7">异常状态与恢复</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID / 异常</th>
+<th>触发与用户所见</th>
+<th>恢复及约束</th>
+<th>原型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E01 行号非法</td>
+<td>空值、小数、超界或非数字。显示「请输入 1–N 之间的整数行号」</td>
+<td>保留输入与当前位置，改写后可重新提交。保留历史</td>
+<td>可操作</td>
+</tr>
+<tr>
+<td>E02 未找到</td>
+<td>当前文件有查询，匹配结果为零</td>
+<td>状态区「当前文件内无匹配」，禁用下一条。保留查询、视口和历史</td>
+<td>可操作</td>
+</tr>
+<tr>
+<td>E03 历史为空</td>
+<td>未离开过当前段，或已消费最后一条</td>
+<td>禁用返回，紧邻提示当前没有入口。完成一次有效跳转即可建立历史</td>
+<td>可操作</td>
+</tr>
+<tr>
+<td>E04 原锚点已删除</td>
+<td>原坐标上的行与历史锚点身份不符</td>
+<td>保持当前视口，提示可查看附近。后邻存在优先，其次前邻，最后使用限制后的历史行号。仅明确查看附近时消费</td>
+<td>可操作。展开「验证异常分支」模拟</td>
+</tr>
+<tr>
+<td>E05 低于窗口宽度门槛</td>
+<td>概览收起；拖动中收起时取消预览</td>
+<td>保留其他入口、用户开关偏好和历史；取消时先回到手势起点</td>
+<td>可操作</td>
+</tr>
+<tr>
+<td>E06 手势取消或失去捕获</td>
+<td>Escape 或浏览器撤销指针会话</td>
+<td>恢复视口和先前高亮，说明已取消，清空手势临时状态</td>
+<td>可操作</td>
+</tr>
+<tr>
+<td>E07 无内容或读取失败</td>
+<td>真实编辑器尚未加载、空文件或加载失败</td>
+<td>加载时禁用定位并让节奏稳定；空文件显示空态；失败保留原导航历史，提供重试。重试前后核对文档身份，防止旧记录跨文件复用</td>
+<td>接入要求</td>
+</tr>
+<tr>
+<td>E08 文件已关闭或权限改变</td>
+<td>当前地址无法再打开，或文档实例已换成另一文件</td>
+<td>消息说明原因。回程入口仅面向当前可访问文件；旧文件记录不可套入新文档。实际接入需明确重新打开/重新授权入口</td>
+<td>接入要求</td>
+</tr>
+</tbody></table></div>
+<p>「留在这里」用于保护正在查看的段落；用户可以稍后重新尝试该条记录。附近定位只给出较有可能恢复上下文的位置，使用可区分文案。表内 E07、E08 没有在合成工作台模拟，交由真实文件加载和权限模块验收。</p>
+<h2 id="section-8">工程交接要点</h2>
+<ul>
+<li><strong>优先级</strong>。P0 为直接定位、概览预览、单文件历史、焦点反馈、窄窗降级和失效确认。P1 产品接入时考虑分屏内同文件的历史是否按编辑器实例分开，以及恢复后保持视觉参照的策略。重启恢复和跨文件历史另行立项。</li>
+<li><strong>状态归属</strong>。当前激活文件、概览开关偏好属于工作台。阅读视口、比对标记、查询和历史堆栈属于当前会话中的文件。每个历史条目包含起始稳定行 ID、邻居 ID、原行序、行内偏移和横向偏移，随所属文件记录，最多 20 条，超限淘汰最早一条。</li>
+<li><strong>提交边界</strong>。移动前记录出发位置；输入无效、临时拖动、普通滚动、返回和小于一行的纵向移动均不加入历史。返回消费顶部记录时成功一次才移除。取消失效确认要保留记录。</li>
+<li><strong>版本安全</strong>。生产端解析历史须结合文档身份与实际版本。稳定行 ID 在样例中已具备，真实编辑器应优先评估编辑器内核的 tracked range 或等价锚点。大幅替换、重复片段、折叠和软换行、分屏、文本重排需要专门用例。无法确认原处时，应进入可选择的恢复分支。</li>
+<li><strong>滚动与可访问性</strong>。提交后按有效滚动范围恢复。若目标仍可见但无法放到原视口边界，就用受边界限制的文案。若真实渲染尚未完成，返回条目保留至定位成功。应保证操作控件的焦点不被阅读区覆盖，落点信息可被感知，并给拖动提供单击替代。若窄窗收起时焦点位于概览开关，将焦点移交给行号输入，恢复确认中则移交给「查看附近」。</li>
+<li><strong>性能和隐私</strong>。概览预览应合并为逐帧更新，拖动期间不请求索引，不发布逐帧事件。实际产品中避免采集代码、关键词、绝对路径和锚点标识。若用事件衡量，只记录入口类别、结果类别、宽度档、耗时分桶和匿名任务会话。</li>
+</ul>
+<h2 id="section-9">任务验收与研究方案</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>验收</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A01 一次往返</td>
+<td>正在长文件读中段，已设比对标记</td>
+<td>用行号跳至远处，然后返回</td>
+<td>原段首、行内偏移和可行的横向偏移恢复，标记保留，历史减少一条</td>
+</tr>
+<tr>
+<td>A02 拖动是单次事务</td>
+<td>已打开右侧概览，原地无历史</td>
+<td>拖经至少三个段落，松开后返回</td>
+<td>拖动过程不写历史，松开新增一条，返回到按下时视口</td>
+</tr>
+<tr>
+<td>A03 输入无效</td>
+<td>当前位置已知</td>
+<td>提交第 9,999 行或小数</td>
+<td>标明范围，焦点回输入，视口和历史不变</td>
+</tr>
+<tr>
+<td>A04 查询与提交分开</td>
+<td>当前段与命中结果相距较远</td>
+<td>输入查询，之后按 Enter</td>
+<td>输入阶段不滚动；提交后目标行可见且匹配序号更新</td>
+</tr>
+<tr>
+<td>A05 文件间隔离</td>
+<td>文件 A 有历史和查询</td>
+<td>打开文件 B，再回到 A</td>
+<td>B 使用自身记录，回 A 恢复 A 的视口、查询和历史</td>
+</tr>
+<tr>
+<td>A06 回程降级</td>
+<td>跳转后删除原锚点</td>
+<td>返回，先「留在这里」，再返回并「查看附近」</td>
+<td>第一次保持当前位置与历史；第二次显示可验证的附近落点并消费一条</td>
+</tr>
+<tr>
+<td>A07 窄窗连续性</td>
+<td>宽窗有一条历史记录</td>
+<td>缩小窗口，再使用返回与行号</td>
+<td>概览收起，工作条和三项主要操作仍可用，历史无额外变化</td>
+</tr>
+<tr>
+<td>A08 取消手势</td>
+<td>正拖动探索，未松手</td>
+<td>按 Escape</td>
+<td>回到按下时，旧目标高亮恢复，历史无变化</td>
+</tr>
+<tr>
+<td>A09 同处定位</td>
+<td>目标恰好处于同一视口位置</td>
+<td>再次搜索该目标或跳到同一行</td>
+<td>可确认目标，历史不重复写入</td>
+</tr>
+</tbody></table></div>
+<p><strong>可用性验证设计</strong>。先用 6–8 位有长文件阅读任务的参与者做形成性对照。准备两份难度接近的合成长文件，交叉轮换「概览和定位」对照版及加入回程的方案版，交替先后顺序。每次任务给具体的远处查证问题，要求回到原段接着解释下一条规则。另加入锚点已删除场景观察用户能否判断「查看附近」的含义。记录完成时间和重新定位路径，并在任务后追问如何确认回到原处。</p>
+<p>主要指标是准确回程率，用回到正确段落并能继续说明规则的会话数，除以要求回程的有效任务数。辅助指标为首次返回耗时、返回前额外定位次数、附近恢复误判率，以及用户在 820 px 与更窄容器下是否还能保留足够代码上下文。按任务类型和宽度分层看，避免把「已知行号」与「无定位线索」的差异误算为布局效果。V1 先收集基线与失败样本，再确定上线门槛。小样本用于发现机制和判断方向。</p>
+<p>当前原型在本机 Chrome 通过九项行为验收。真实用户任务、读屏语音和实际编辑器内核接入仍待验证。</p>
+<h2 id="section-10">参考资料</h2>
+<ul>
+<li><a href="vscode-minimap-layout.html">《Visual Studio Code 的编辑器小地图》</a>，可复核右置、左置和关闭时的实测数据与产品界面。</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-editor-feedback.html">《Visual Studio Code 的编辑反馈》</a>，用于理解搜索反馈与键盘焦点的关系。</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/workbench-operation-scope.html">《工作区里的操作范围》</a>，用于区分视口、对象和焦点的作用域。</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/userinterface#_minimap">VS Code 官方界面文档</a>，含 Minimap 的基础操作。</li>
+</ul>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>

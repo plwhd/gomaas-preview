@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>长文件定位与回程｜交互原型</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ydRJ+uxVESB4I83rpLhnxY9IKmwehg1pehjXB2GoCHs='; form-action 'none'; base-uri 'none'">
+<style>
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #162c2a; background: #eef2ec; color-scheme: light;
+  --paper: #fcfdfb; --border: #d7e0d8; --ink: #162c2a;
+  --muted: #50645d; --accent: #204f41; --focus: #16705a;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 1280px; padding: 28px clamp(14px, 4vw, 58px) 32px; margin: auto; }
+p { margin: 0; }
+a { color: var(--accent); text-underline-offset: 4px; }
+.backlink { font-size: 13px; font-weight: 620; }
+h1 { font-size: clamp(30px, 4vw, 45px); margin: 10px 0 6px; letter-spacing: -.05em; line-height: 1.1; }
+.intro p { color: var(--muted); line-height: 1.7; font-size: 14px; }
+.workspace { margin-top: 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.files, .toolbar, .context, .status, .recovery { padding-inline: clamp(10px, 2vw, 20px); }
+.files { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; border-bottom: 1px solid var(--border); min-height: 43px; }
+.files button { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 0 10px; height: 42px; }
+.files button[aria-current=true] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 730; }
+.readonly { margin-left: auto; color: var(--muted); font-size: 12px; }
+.toolbar { padding-block: 9px 7px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; }
+.toolbar form { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 0; }
+.toolbar label { font-size: 12px; color: var(--muted); }
+button, input, summary { font: inherit; }
+button, input { min-height: 34px; border: 1px solid #a9bcb0; border-radius: 5px; font-size: 13px; }
+button { padding: 4px 10px; color: var(--ink); background: var(--paper); cursor: pointer; font-weight: 580; }
+button:hover:not(:disabled) { background: #e6eee7; }
+button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+button.primary:hover:not(:disabled) { background: #163c31; }
+button[aria-pressed=true] { background: #e0ede4; color: var(--accent); }
+button:disabled { opacity: .52; cursor: default; }
+input { outline-offset: 2px; background: white; color: var(--ink); padding: 4px 8px; }
+#lineInput { width: 78px; }
+#findInput { width: min(132px, 33vw); }
+input[aria-invalid=true] { border-color: #a33129; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.context { min-height: 27px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 16px; padding-bottom: 7px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+#lineHint { color: #9b271e; }
+.recovery { background: #fff1da; border-top: 1px solid #dfc6a3; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 10px; color: #5b3a14; font-size: 13px; }
+.recovery p { margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.pane { height: clamp(310px, 56vh, 620px); display: grid; grid-template-columns: minmax(0, 1fr) 122px; background: #142522; color: #e4ece1; }
+.pane.without-map { grid-template-columns: minmax(0, 1fr); }
+.reader { overflow: auto; scrollbar-color: #688376 #233a31; overflow-anchor: none; }
+.reader:focus-visible { outline-color: #a5e2c2; outline-offset: -3px; }
+.code { --row: 24px; font: 13px/var(--row) ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: max-content; min-height: 100%; }
+.row { height: var(--row); min-width: 100%; display: flex; white-space: pre; padding-inline: 6px 18px; }
+.row .line-number { display: inline-block; flex: 0 0 54px; text-align: right; padding-right: 12px; color: #a5b6ad; font-variant-numeric: tabular-nums; user-select: none; }
+.row .statement { padding-left: 7px; }
+.row.comment .statement { color: #adbdac; }
+.row.declaration .statement { color: #a0dac9; }
+.row.active-target { background: #2b4339; }
+.row.marked .line-number::before { content: "◆ "; color: #f4ce78; }
+.row.return-target { box-shadow: inset 3px 0 #f4ce78; }
+mark { color: #1c2318; background: #f3da8d; border-radius: 2px; }
+.overview { border-left: 1px solid #456052; background: #1a2e29; padding: 10px 10px 8px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 7px; font-size: 11px; line-height: 1; color: #aabeb2; }
+.track { position: relative; min-height: 0; border-radius: 4px; background: #132620; overflow: hidden; cursor: crosshair; touch-action: none; user-select: none; }
+.track canvas { width: 100%; height: 100%; display: block; }
+#slider { position: absolute; left: 0; right: 0; border: 1.5px solid #aadac6; border-radius: 3px; background: #7eae9857; pointer-events: none; }
+.map-end { text-align: right; font-variant-numeric: tabular-nums; }
+.status { min-height: 38px; padding-block: 8px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+#viewportText, #markerText { font-variant-numeric: tabular-nums; }
+#feedback { flex: 1 1 220px; color: var(--ink); }
+.scenario { margin-top: 18px; color: var(--muted); font-size: 13px; }
+.scenario summary { width: fit-content; cursor: pointer; }
+.scenario p { margin: 8px 0; line-height: 1.7; }
+@media (max-width: 420px) {
+  main { padding-inline: 12px; }
+  .files button { padding-inline: 6px; }
+  .readonly { margin-left: 4px; }
+  .toolbar { gap: 6px 10px; }
+  .row .line-number { flex-basis: 40px; }
+}
+.diagram { margin: 18px 0 20px; border: 1px solid #dce4dc; padding: clamp(12px, 2.2vw, 24px); border-radius: 8px; background: #f7faf5; font-size: 14px; line-height: 1.5; }
+.diagram figcaption { color: #53665c; font-size: 12px; margin-bottom: 14px; }
+.node { background: #fff; border: 1px solid #cddbd0; border-radius: 6px; padding: 8px 11px; min-height: 36px; }
+.node.decision { font-weight: 670; background: #e5eee4; border-color: #b2cabb; }
+.node.finish { font-weight: 620; background: #e7f2e8; border-color: #c0d6c7; }
+.node.danger { background: #fff2dc; border-color: #ead7b6; }
+.node.center { text-align: center; margin-inline: auto; width: min(92%, 340px); }
+.arrow { text-align: center; display: block; min-height: 19px; line-height: 19px; color: #426b58; }
+.split { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px 0; }
+.path { min-width: 0; border: 1px solid #dae5da; padding: 9px; border-radius: 7px; background: #f0f5ee; }
+.path > h3 { margin: 0 0 7px; font-size: 13px; }
+.path .node:not(.center) { width: 100%; }
+.path .split .path { background: #f9fbf8; }
+.logic .node { font-size: 13px; }
+.logic .split { align-items: start; }
+.logic .split > .path { padding: 12px; }
+.logic .outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.logic .branch { margin-top: 3px; min-width: 0; }
+.logic .branch strong { display: block; color: #4b6258; font-size: 12px; font-weight: 620; margin: 0 0 4px 4px; }
+.logic .branch .node { min-height: 43px; padding: 7px 8px; }
+
+.flow-section { margin: 24px 0 0; scroll-margin-top: 16px; }
+.flow-section h2 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.035em; }
+.flow-section .diagram { margin: 10px 0 0; }
+.flow-section .path > h3 { color: #172f26; }
+.prototype-links { margin-top: 20px; font-size: 13px; color: var(--muted); }
+.prototype-links a + a { margin-left: 16px; }
+@media(max-width: 650px) { .logic > .split, .diagram .split .split { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <a href="../../vscode-long-file-navigation.html" class="backlink">‹ 返回文章</a>
+    <h1>长文件定位与回程</h1>
+    <p>试着在文件中查看远处的规则，再回到刚才阅读的那一段。</p>
+  </header>
+  <section class="workspace" id="workspace" aria-label="长文件阅读工作台">
+    <nav class="files" aria-label="示例文件">
+      <button type="button" data-file="policy" aria-current="true">layout-policy.ts</button>
+      <button type="button" data-file="tokens" aria-current="false">display-tokens.json</button>
+      <span class="readonly">只读样例</span>
+    </nav>
+    <div class="toolbar" aria-label="文件定位">
+      <button type="button" id="back" class="primary" aria-describedby="historyHint" disabled><span aria-hidden="true">↶</span> 返回阅读位置</button>
+      <form id="lineForm" novalidate>
+        <label for="lineInput">行号</label>
+        <input id="lineInput" inputmode="numeric" placeholder="1–320" aria-describedby="lineHint">
+        <button type="submit">跳转</button>
+      </form>
+      <form id="findForm">
+        <label for="findInput">关键词</label>
+        <input id="findInput" type="search" placeholder="文件内查找" aria-describedby="findCount" autocomplete="off">
+        <button type="submit" id="next" disabled>下一个</button>
+      </form>
+      <button type="button" id="toggle" aria-pressed="true">概览</button>
+    </div>
+    <div class="context">
+      <p id="historyHint">还没有可返回的位置</p>
+      <p id="lineHint" hidden></p>
+      <p id="findCount" role="status" aria-live="polite"></p>
+      <p id="modeHint" hidden></p>
+    </div>
+    <div class="recovery" id="recovery" role="group" aria-labelledby="recoveryTitle" hidden>
+      <div><strong id="recoveryTitle">原位置已变化</strong><p id="recoveryText"></p></div>
+      <div class="actions">
+        <button type="button" id="near" class="primary">查看附近</button>
+        <button type="button" id="stay">留在这里</button>
+      </div>
+    </div>
+    <div class="pane" id="pane">
+      <div class="reader" id="reader" tabindex="0" role="region" aria-label="代码阅读区">
+        <div id="code" class="code" role="list" aria-label="文件行"></div>
+      </div>
+      <aside class="overview" id="overview" aria-label="文件概览">
+        <p>全文概览</p>
+        <div class="track" id="track" aria-hidden="true">
+          <canvas id="map"></canvas>
+          <div id="slider"></div>
+        </div>
+        <span class="map-end" id="mapEnd"></span>
+      </aside>
+    </div>
+    <footer class="status">
+      <p id="viewportText">当前显示</p>
+      <p id="feedback" role="status" aria-live="polite" aria-atomic="true">可以按行号跳转，或在概览上定位。</p>
+      <p id="markerText">无比对标记</p>
+      <button type="button" id="markTop" aria-describedby="markerText">标记段首</button>
+    </footer>
+  </section>
+  <details class="scenario">
+    <summary>验证异常分支</summary>
+    <p>先完成一次跳转，再模拟移除历史中最靠后的出发位置。切换文件也可以检查历史是否独立。</p>
+    <button type="button" id="removeOrigin" disabled>模拟移除原位置</button>
+  </details>
+<nav class="prototype-links" aria-label="流程图"><a href="#user-flow">用户流程图</a><a href="#system-flow">功能流程图</a></nav><section class="flow-section" id="user-flow"><h2>用户流程图</h2>
+<figure class="diagram" aria-label="用户流程图"><figcaption>用户从原段出发，经不同线索找到目标，并按需要回到原段。</figcaption><div class="node center">正在阅读某个段落</div><span aria-hidden="true" class="arrow">↓</span><div class="node center decision">我知道要找什么吗？</div><div class="split"><div class="path"><h3>有明确线索 ↓</h3><div class="node ">输入行号或搜索片段</div></div><div class="path"><h3>只有大致位置 ↓</h3><div class="node ">用全文概览探索</div></div></div><span aria-hidden="true" class="arrow">↓</span><div class="node center">确认落点并阅读目标内容</div><span aria-hidden="true" class="arrow">↓</span><div class="node center decision">还要回去继续比对吗？</div><div class="split"><div class="path"><h3>继续当前任务 ↓</h3><div class="node finish">留在目标继续阅读</div></div><div class="path"><h3>回去比对 ↓</h3><div class="node ">点击返回阅读位置</div><span aria-hidden="true" class="arrow">↓</span><div class="node decision">原位置还可恢复吗？</div><div class="split"><div class="path"><h3>可以 ↓</h3><div class="node finish">回到原段，继续原任务</div></div><div class="path"><h3>已变化 ↓</h3><div class="node danger">选择查看附近或留在当前段</div></div></div></div></div></figure>
+</section>
+<section class="flow-section" id="system-flow"><h2>功能流程图</h2>
+<figure class="diagram logic" aria-label="功能流程图"><figcaption>显式定位的提交条件与返回时的历史解析。</figcaption><div class="node center decision">收到显式导航请求</div><span aria-hidden="true" class="arrow">↓</span><div class="split"><div class="path"><h3>概览提交、行号、查找</h3><div class="gate"><div class="node decision">目标可用且输入有效？</div><div class="outcomes"><div class="branch"><strong>无效</strong><div class="node danger">原地反馈，保留视口和历史</div></div><div class="branch"><strong>有效 ↓</strong><div class="node ">捕获出发位置</div></div></div></div><span aria-hidden="true" class="arrow">↓</span><div class="node ">移动视口，保留比对标记</div><span aria-hidden="true" class="arrow">↓</span><div class="gate"><div class="node decision">最终纵向移动达到一行？</div><div class="outcomes"><div class="branch"><strong>达到</strong><div class="node finish">加入本文件历史</div></div><div class="branch"><strong>未达到</strong><div class="node ">确认目标，历史不变</div></div></div></div></div><div class="path"><h3>返回</h3><div class="gate"><div class="node decision">历史顶部存在？</div><div class="outcomes"><div class="branch"><strong>没有</strong><div class="node ">入口禁用，提示暂无历史</div></div><div class="branch"><strong>有 ↓</strong><div class="node ">解析原位置锚点</div></div></div></div><span aria-hidden="true" class="arrow">↓</span><div class="gate"><div class="node decision">锚点可解析？</div><div class="outcomes"><div class="branch"><strong>可以</strong><div class="node finish">恢复视口并消费记录</div></div><div class="branch"><strong>已变化 ↓</strong><div class="node danger">提供附近落点，等待选择</div></div></div></div><span aria-hidden="true" class="arrow">↓</span><div class="gate"><div class="node decision">用户选择</div><div class="outcomes"><div class="branch"><strong>查看附近</strong><div class="node finish">定位附近并消费记录</div></div><div class="branch"><strong>留在这里</strong><div class="node ">不移动，保留记录</div></div></div></div></div></div></figure>
+</section>
+</main>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const workspace = byId("workspace");
+const pane = byId("pane");
+const reader = byId("reader");
+const code = byId("code");
+const map = byId("map");
+const track = byId("track");
+const overview = byId("overview");
+const slider = byId("slider");
+const back = byId("back");
+const near = byId("near");
+const stay = byId("stay");
+const toggle = byId("toggle");
+const lineInput = byId("lineInput");
+const lineHint = byId("lineHint");
+const findInput = byId("findInput");
+const findCount = byId("findCount");
+const next = byId("next");
+const feedback = byId("feedback");
+const removeOrigin = byId("removeOrigin");
+const tabs = Array.from(document.querySelectorAll("[data-file]"));
+const rowHeight = 24;
+const historyLimit = 20;
+const minimumMapWidth = 760;
+
+function makePolicy() {
+  const sections = [
+    ["editorBase", "编辑区基本布局"],
+    ["visibleRows", "稳定视口和代码行高"],
+    ["navigation", "显式导航和阅读历史"],
+    ["searchScope", "关键词匹配与当前文件范围"],
+    ["focusPolicy", "焦点分配与键盘操作"],
+    ["compactMode", "紧凑工作区与可用宽度"],
+    ["staleAnchor", "文档更新后的锚点恢复"],
+    ["review", "长文件评审参数"]
+  ];
+  const profiles = [
+    "wideWorkspace", "compactWorkspace", "sideBySide", "keyboardNavigation", "reviewSession", "readOnlyPreview"
+  ];
+  const fields = ["minWidth", "preferredWidth", "maxWidth", "visibleRows", "priority", "fallback"];
+  const content = [];
+  sections.forEach(([key, title], index) => {
+    content.push("// " + title, "export const " + key + " = {");
+    profiles.forEach((profile, group) => {
+      const width = 420 + group * 48 + index * 10;
+      const values = [
+        width, width + 120, width + 360, 16 + index + group, 6 - group,
+        '"restore the previous reading position when the destination is no longer available"'
+      ];
+      content.push("  // " + profile + " / " + title);
+      fields.slice(0, 4).forEach((field, fieldIndex) => {
+        content.push("  " + profile + "_" + field + ": " + values[fieldIndex] + ",");
+      });
+      content.push("  " + profile + "_rule: { priority: " + values[4] + ", fallback: " + values[5] + " },");
+    });
+    content.push("} as const;", "");
+  });
+  return content;
+}
+
+function makeTokens() {
+  return [
+    "{",
+    '  "collection": "阅读面板",',
+    ...Array.from({ length: 57 }, (_, index) =>
+      '  "space-' + String(index + 1).padStart(2, "0") + '": ' + ((index + 1) * 2) + ","
+    ),
+    '  "viewport-outline": "#aadac6"',
+    "}"
+  ];
+}
+
+function createFile(id, name, contents) {
+  const lines = contents.map((text, index) => ({ id: id + "-" + (index + 1), text }));
+  return {
+    name, lines, viewport: { top: 0, left: 0 }, history: [], marker: null,
+    target: null, returned: null, query: "", match: null, lineValue: ""
+  };
+}
+
+const files = {
+  policy: createFile("policy", "layout-policy.ts", makePolicy()),
+  tokens: createFile("tokens", "display-tokens.json", makeTokens())
+};
+
+let active = "policy";
+let state = files[active];
+let mapPreference = true;
+let mapFits = false;
+let matches = [];
+let pending = null;
+let gesture = null;
+
+function position() {
+  return { top: reader.scrollTop, left: reader.scrollLeft };
+}
+
+function setPosition({ top, left }) {
+  reader.scrollTop = top;
+  reader.scrollLeft = left;
+  state.viewport = position();
+  updateViewport();
+}
+
+function historyEntry() {
+  const { top, left } = position();
+  const index = Math.min(state.lines.length - 1, Math.floor(top / rowHeight));
+  return {
+    lineId: state.lines[index].id,
+    afterId: state.lines[index + 1]?.id,
+    beforeId: state.lines[index - 1]?.id,
+    index,
+    offset: top % rowHeight,
+    left
+  };
+}
+
+function indexOf(id) {
+  return state.lines.findIndex(line => line.id === id);
+}
+
+function visibleRange() {
+  const first = Math.floor(reader.scrollTop / rowHeight) + 1;
+  const last = Math.min(state.lines.length, Math.ceil((reader.scrollTop + reader.clientHeight) / rowHeight));
+  return [first, last];
+}
+
+function updateViewport() {
+  const [first, last] = visibleRange();
+  byId("viewportText").textContent = "当前显示 " + first + "–" + last + " 行";
+  state.viewport = position();
+  if (overview.hidden) return;
+  const totalHeight = state.lines.length * rowHeight;
+  const mapHeight = track.clientHeight;
+  const size = Math.min(mapHeight, Math.max(16, mapHeight * reader.clientHeight / totalHeight));
+  const maximumScroll = Math.max(0, totalHeight - reader.clientHeight);
+  const top = maximumScroll ? (mapHeight - size) * reader.scrollTop / maximumScroll : 0;
+  slider.style.top = top + "px";
+  slider.style.height = size + "px";
+}
+
+function announce(message) {
+  feedback.textContent = message;
+}
+
+function drawMap() {
+  if (overview.hidden) return;
+  const box = track.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  map.width = Math.round(box.width * ratio);
+  map.height = Math.round(box.height * ratio);
+  const ctx = map.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const yStep = box.height / state.lines.length;
+  state.lines.forEach(({ text }, index) => {
+    if (!text.trim()) return;
+    ctx.fillStyle = text.trimStart().startsWith("//") ? "#afc3a9" : text.startsWith("export") ? "#86c2af" : "#6e9e8c";
+    const indent = text.length - text.trimStart().length;
+    const width = Math.min(box.width - 20, 9 + text.trim().length * 1.47);
+    ctx.fillRect(5 + indent * 2, index * yStep, width, Math.max(yStep * .73, .55));
+  });
+}
+
+function render() {
+  const fragment = document.createDocumentFragment();
+  const query = state.query.trim();
+  const needle = query.toLowerCase();
+  matches = [];
+  state.lines.forEach((line, index) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.dataset.lineId = line.id;
+    row.setAttribute("role", "listitem");
+    if (line.text.trimStart().startsWith("//")) row.classList.add("comment");
+    if (line.text.startsWith("export")) row.classList.add("declaration");
+    if (state.target === line.id) row.classList.add("active-target");
+    if (state.returned === line.id) row.classList.add("return-target");
+    if (state.marker === line.id) row.classList.add("marked");
+    const number = document.createElement("span");
+    number.className = "line-number";
+    number.textContent = index + 1;
+    const statement = document.createElement("code");
+    statement.className = "statement";
+    const found = needle ? line.text.toLowerCase().indexOf(needle) : -1;
+    if (found < 0) {
+      statement.textContent = line.text;
+    } else {
+      matches.push(line.id);
+      statement.append(line.text.slice(0, found));
+      const mark = document.createElement("mark");
+      mark.textContent = line.text.slice(found, found + query.length);
+      statement.append(mark, line.text.slice(found + query.length));
+    }
+    row.append(number, statement);
+    fragment.append(row);
+  });
+  code.replaceChildren(fragment);
+  byId("mapEnd").textContent = state.lines.length + " 行";
+  lineInput.placeholder = "1–" + state.lines.length;
+  refreshLabels();
+}
+
+function refreshLabels() {
+  const entry = state.history.at(-1);
+  const currentMatch = matches.indexOf(state.match);
+  const query = state.query.trim();
+  findCount.textContent = query
+    ? matches.length
+      ? currentMatch >= 0
+        ? "第 " + (currentMatch + 1) + " / " + matches.length + " 个匹配行"
+        : matches.length + " 个匹配行"
+      : "当前文件内无匹配"
+    : "";
+  byId("markTop").disabled = Boolean(pending);
+  next.disabled = Boolean(pending) || !matches.length;
+  lineInput.disabled = Boolean(pending);
+  findInput.disabled = Boolean(pending);
+  byId("lineForm").querySelector("button").disabled = Boolean(pending);
+  back.disabled = Boolean(pending) || !entry;
+  removeOrigin.disabled = Boolean(pending) || !entry || indexOf(entry.lineId) < 0 || state.lines.length <= 1;
+  byId("historyHint").textContent = entry
+    ? indexOf(entry.lineId) >= 0
+      ? "可返回第 " + (indexOf(entry.lineId) + 1) + " 行附近"
+      : "有待确认的历史位置"
+    : "还没有可返回的位置";
+  const markerIndex = indexOf(state.marker);
+  byId("markerText").textContent = markerIndex >= 0 ? "比对标记在第 " + (markerIndex + 1) + " 行" : "无比对标记";
+}
+
+function pointTo(index, summary) {
+  state.target = state.lines[index].id;
+  state.returned = null;
+  render();
+  setPosition({
+    top: index * rowHeight - Math.floor(reader.clientHeight / rowHeight / 2) * rowHeight,
+    left: state.viewport.left
+  });
+  announce(summary);
+}
+
+function pushIfMoved(entry, start) {
+  if (Math.abs(start.top - reader.scrollTop) < rowHeight) return false;
+  state.history.push(entry);
+  if (state.history.length > historyLimit) state.history.shift();
+  refreshLabels();
+  return true;
+}
+
+function jump(index, summary) {
+  if (pending || gesture) return;
+  const origin = historyEntry();
+  const start = position();
+  pointTo(index, summary);
+  pushIfMoved(origin, start);
+}
+
+function clearLineError() {
+  lineInput.removeAttribute("aria-invalid");
+  lineHint.hidden = true;
+  lineHint.textContent = "";
+}
+
+byId("lineForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const value = lineInput.value.trim();
+  const index = Number(value) - 1;
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(index) || index < 0 || index >= state.lines.length) {
+    const message = "请输入 1–" + state.lines.length + " 之间的整数行号。";
+    lineInput.setAttribute("aria-invalid", "true");
+    lineHint.textContent = message;
+    lineHint.hidden = false;
+    announce(message);
+    lineInput.focus();
+    return;
+  }
+  clearLineError();
+  jump(index, "已定位到第 " + value + " 行。");
+});
+
+lineInput.addEventListener("input", () => {
+  state.lineValue = lineInput.value;
+  clearLineError();
+});
+
+findInput.addEventListener("input", () => {
+  state.query = findInput.value;
+  state.match = null;
+  const current = position();
+  render();
+  setPosition(current);
+});
+
+byId("findForm").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!matches.length || pending || gesture) return;
+  const nextIndex = (matches.indexOf(state.match) + 1) % matches.length;
+  state.match = matches[nextIndex];
+  const index = indexOf(state.match);
+  jump(index, "已定位到第 " + (index + 1) + " 行的匹配。");
+});
+
+function restore(entry, index, approximate) {
+  state.history.pop();
+  state.target = null;
+  state.returned = state.lines[index].id;
+  render();
+  setPosition({ top: index * rowHeight + (approximate ? 0 : entry.offset), left: entry.left });
+  const [first] = visibleRange();
+  const wording = approximate ? "已查看原位置附近" : first === index + 1 ? "已返回阅读位置" : "原位置已显示，受可视区边界限制";
+  announce(wording + "，第 " + (index + 1) + " 行。");
+  if (back.disabled) reader.focus({ preventScroll: true });
+  else back.focus({ preventScroll: true });
+}
+
+function approximateIndex(entry) {
+  const after = indexOf(entry.afterId);
+  if (after >= 0) return after;
+  const before = indexOf(entry.beforeId);
+  if (before >= 0) return before;
+  return Math.min(entry.index, state.lines.length - 1);
+}
+
+function closeRecovery() {
+  pending = null;
+  byId("recovery").hidden = true;
+  refreshLabels();
+}
+
+back.addEventListener("click", () => {
+  if (pending || gesture) return;
+  const entry = state.history.at(-1);
+  if (!entry) return;
+  const exact = indexOf(entry.lineId);
+  if (exact >= 0) {
+    restore(entry, exact, false);
+    return;
+  }
+  pending = entry;
+  const candidate = approximateIndex(entry);
+  byId("recoveryText").textContent = "可查看当前文件第 " + (candidate + 1) + " 行附近，或继续留在当前段落。";
+  byId("recovery").hidden = false;
+  refreshLabels();
+  redraw();
+  announce("原位置已变化。");
+  near.focus({ preventScroll: true });
+});
+
+near.addEventListener("click", () => {
+  if (!pending) return;
+  const entry = pending;
+  closeRecovery();
+  redraw();
+  restore(entry, approximateIndex(entry), true);
+});
+
+stay.addEventListener("click", () => {
+  if (!pending) return;
+  closeRecovery();
+  redraw();
+  announce("已留在当前段落，历史位置仍可查看。");
+  back.focus({ preventScroll: true });
+});
+
+function mapLine(y) {
+  const box = track.getBoundingClientRect();
+  const proportion = Math.max(0, Math.min(1, (y - box.top) / box.height));
+  return Math.min(state.lines.length - 1, Math.floor(proportion * state.lines.length));
+}
+
+function previewMap(y) {
+  const index = mapLine(y);
+  state.target = null;
+  state.returned = null;
+  code.querySelector(".active-target")?.classList.remove("active-target");
+  code.querySelector(".return-target")?.classList.remove("return-target");
+  const top = index * rowHeight - Math.floor(reader.clientHeight / rowHeight / 2) * rowHeight;
+  setPosition({ top, left: gesture.position.left });
+  return index;
+}
+
+function cancelGesture() {
+  if (!gesture) return;
+  const snapshot = gesture;
+  gesture = null;
+  if (track.hasPointerCapture(snapshot.pointer)) track.releasePointerCapture(snapshot.pointer);
+  state.target = snapshot.target;
+  state.returned = snapshot.returned;
+  render();
+  setPosition(snapshot.position);
+  announce("已取消概览定位，阅读位置已恢复。");
+}
+
+track.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0 || pending || gesture) return;
+  event.preventDefault();
+  track.setPointerCapture(event.pointerId);
+  gesture = { pointer: event.pointerId, origin: historyEntry(), position: position(), target: state.target, returned: state.returned };
+});
+
+track.addEventListener("pointermove", event => {
+  if (gesture?.pointer === event.pointerId) previewMap(event.clientY);
+});
+
+track.addEventListener("pointerup", event => {
+  if (gesture?.pointer !== event.pointerId) return;
+  const index = previewMap(event.clientY);
+  const snapshot = gesture;
+  gesture = null;
+  state.target = state.lines[index].id;
+  const current = position();
+  render();
+  setPosition(current);
+  pushIfMoved(snapshot.origin, snapshot.position);
+  announce("已在概览中定位到第 " + (index + 1) + " 行附近。");
+});
+
+function cancelOnPointerLoss(event) {
+  if (gesture?.pointer === event.pointerId) cancelGesture();
+}
+
+track.addEventListener("pointercancel", cancelOnPointerLoss);
+track.addEventListener("lostpointercapture", cancelOnPointerLoss);
+
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if (gesture) cancelGesture();
+  else if (pending) stay.click();
+});
+
+function redraw() {
+  drawMap();
+  updateViewport();
+}
+
+function layout() {
+  const fits = pane.clientWidth >= minimumMapWidth;
+  if (gesture && (!fits || !mapPreference)) cancelGesture();
+  const focusAtToggle = document.activeElement === toggle;
+  mapFits = fits;
+  overview.hidden = !mapFits || !mapPreference;
+  pane.classList.toggle("without-map", overview.hidden);
+  toggle.disabled = !mapFits;
+  if (focusAtToggle && !mapFits) (pending ? near : lineInput).focus({ preventScroll: true });
+  toggle.setAttribute("aria-pressed", String(!overview.hidden));
+  byId("modeHint").hidden = mapFits;
+  byId("modeHint").textContent = mapFits ? "" : "窗口较窄，仍可使用行号和关键词定位。";
+  redraw();
+}
+
+toggle.addEventListener("click", () => {
+  mapPreference = !mapPreference;
+  layout();
+  announce(mapPreference ? "全文概览已显示。" : "全文概览已隐藏。");
+});
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    if (tab.dataset.file === active) return;
+    if (gesture) cancelGesture();
+    if (pending) closeRecovery();
+    state.viewport = position();
+    active = tab.dataset.file;
+    state = files[active];
+    tabs.forEach(fileTab => fileTab.setAttribute("aria-current", String(tab === fileTab)));
+    lineInput.value = state.lineValue;
+    findInput.value = state.query;
+    clearLineError();
+    const saved = state.viewport;
+    render();
+    setPosition(saved);
+    redraw();
+    announce("已打开 " + state.name + "。");
+  });
+});
+
+byId("markTop").addEventListener("click", () => {
+  if (pending || gesture) return;
+  const first = visibleRange()[0];
+  const lineId = state.lines[first - 1].id;
+  state.marker = state.marker === lineId ? null : lineId;
+  const current = position();
+  render();
+  setPosition(current);
+  announce(state.marker ? "已标记第 " + first + " 行。" : "已清除比对标记。");
+});
+
+removeOrigin.addEventListener("click", () => {
+  const entry = state.history.at(-1);
+  const index = entry ? indexOf(entry.lineId) : -1;
+  if (index < 0 || pending || gesture) return;
+  const current = position();
+  const top = Math.floor(current.top / rowHeight);
+  const topLineId = state.lines[top].id;
+  state.lines.splice(index, 1);
+  if (state.marker === entry.lineId) state.marker = null;
+  if (state.match === entry.lineId) state.match = null;
+  render();
+  const nextTop = indexOf(topLineId);
+  setPosition({
+    top: (nextTop >= 0 ? nextTop : Math.min(top, state.lines.length - 1)) * rowHeight + current.top % rowHeight,
+    left: current.left
+  });
+  redraw();
+  announce("已模拟文件更新。请尝试返回阅读位置。");
+  back.focus({ preventScroll: true });
+});
+
+reader.addEventListener("scroll", updateViewport, { passive: true });
+new ResizeObserver(layout).observe(workspace);
+render();
+layout();
+</script>
+</body>
+</html>
