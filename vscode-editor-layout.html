@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从 VS Code 的顶部片段选择器、光标旁的补全和解释、格式化命令、阅读设置出发，分析各入口的作用对象、提交边界与位置取舍，并给出可用于评审的检验方法。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="favicon.ico?v=20261003-b-original" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="assets/pengfei-wing-32.png?v=20261003-b-original"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/pengfei-wing-original.svg?v=20261003-b-original"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-editor-layout.zh.md" download="Visual Studio Code 的编辑器布局：片段、命令和设置为什么放在不同位置.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的编辑器布局：片段、命令和设置为什么放在不同位置</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-08">2026.12.08</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　信息架构　·　编辑器布局　·　代码片段　·　操作作用域　·　阅读设置</p></div><div class="article-content porter-article">
+<p>在 VS Code 里，想插入一段循环模板，可以从命令面板挑选，也可以在光标处输入几个字符等候补全。想看某个函数的参数，鼠标停在函数名上便有解释。到了整理代码，编辑器右键菜单又提供格式化。调整字号时，用户进入的是另一个带搜索和作用域的设置页面。这些行为都发生在一次编辑工作里，有的入口贴着代码，有的出现在工作台上方，有的被放进独立页面。</p>
+<p>这组位置差异，首先解释了每个功能处理的对象。片段供人选择内容，插入要确定目标与落点；悬浮解释依附于一个具体符号；格式化需要知道要改一段还是整份文件；字号管理的是编辑器呈现，设置保存到哪里则决定谁会受到影响。决定入口放在哪一边、哪一层之前，可以先问用户此刻手里已有哪条线索，又有哪些判断仍需要界面帮助。</p>
+<p>前两篇分别研究了小地图为什么靠近代码右缘，以及一次长距离定位后怎样回到原段。本文继续考察编辑任务中更短的往返：暂时离开文字去找材料、查证、执行命令或调整阅读条件，再回到刚才想写的地方。小地图处理文件的空间位置，编辑辅助还需要保住文件身份、目标范围和继续输入的位置。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-minimap-layout.html">《Visual Studio Code 的编辑器小地图》</a> · <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-long-file-navigation.html">《长文件定位与回程》</a></p>
+<h2 id="section-1">研究问题与走查方法</h2>
+<p>使用一份合成的 TypeScript 素材索引文件，沿着一个连续任务走查。作者先读懂既有筛选函数，再复用一段代码模板，填写变量和集合名称，核对结果，最后整理代码并调整长行的阅读方式。素材、函数名和片段均为样例；截图来自 macOS 上实际运行的 VS Code 1.149.0，使用独立配置，未安装第三方扩展。版本、示例片段和操作记录见交稿附带材料。</p>
+<p>观察时分别记录三个时刻。触发前看用户能从哪里理解作用对象，操作中看界面展示了哪些可选项，操作后看用户如何知道下一步可以在哪里继续。再对照不同入口能否达到同一结果。例如，从命令面板选片段和在光标旁接受补全，都能产生代码，但两条路径要求用户提供的先验信息不同。这样才能判断入口为何可以共存，以及哪些界面重复会增加歧义。</p>
+<p>下面区分产品中的可见行为、基于界面的设计解释和后续验证计划。产品机制用现场界面或官方文档支持；关于更易发现、少走弯路等判断，写成可用性假设。研究聚焦入口分层与功能布局，保留几个能区分设计方案的场景，包含不知道片段名、只有光标上下文、需要暂时查证，以及需要切换文件再继续编辑。</p>
+<h2 id="section-2">一、工作台先交代对象，控件才有明确含义</h2>
+<p>试想同时打开两份 TypeScript 文件。一份是原始素材表，另一份是输出清单。两边都有类似的变量和函数。用户想插入一段处理列表的代码，关键问题是它进入哪份文件、哪一行，以及是否会替换已有文字。若界面只把按钮标成「插入」，执行结果可能由刚才的编辑器焦点决定。用户真正需要预测的是，移动手和眼睛以后，先前那个对象是否仍然是命令的目标。</p>
+<p>VS Code 用几种相邻的结构交代对象。打开的文件在标签上，编辑器顶部的面包屑可以显示文件路径和符号路径，文件内部的当前位置由光标、行号和选区表达。它们回答的尺度不同。标签让读者确认打开哪份文档，面包屑补充名称在目录或代码结构中的归属，光标和选区刻画写入点。需要向工作台添加一个命令时，先能说明它依赖其中哪一种参照，才可能给它找到合适的位置。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/userinterface#_breadcrumbs">VS Code 界面与面包屑</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/editingevolved">VS Code 代码导航</a></p>
+<p>同样是选择，文件树里的高亮、当前打开的编辑器标签、代码中的文字选区，分别表示资源定位、编辑组中的活动文档和可被命令读取的文本范围。用户曾点击一个文件，随后把光标移回另一份文档，这些状态就可能不同步。资深设计师做布局评审时会追问，按钮依赖的是视觉上「被选中的东西」，还是某个独立保存的编辑目标。命令被触发时，如果两者在图上同样醒目，用户需要从邻近的标签、文本或反馈认出真实目标。</p>
+<p>侧栏因此天然适合呈现可浏览的资源集合。它能为多个项目或文件提供入口，用户可以在里面比较名称、层级和分组。代价是侧栏与文本坐标分属两套参照。资源列表可以稳定告诉人「有哪些」，但若每次直接写入，还需要有一条关系把选中的资源和当前编辑位置接起来。列表项的高亮只能证明某项被浏览或被选中，写入位置还要由编辑器的目标或落点来解释。抽离这一中间关系，侧栏会同时背负组织、预览与编辑提交三个任务。</p>
+<p>命令面板有另一种优势。它可以在工作台较大范围内做统一入口，用词语检索用户要做的事。进入「插入片段」后，候选和结果依然由编辑器上下文约束。入口位置全局可达，结果作用域却可以非常局部，这两件事可以独立设计。实际审阅时值得将它们写成两个字段，一项记录用户从哪里找到命令，一项记录命令读取哪个编辑器的状态。否则把所有入口画成同一层，很容易推导出从全局入口打开的命令也应该影响所有文档。</p>
+<p>上一轮小地图文章把正文左侧视为行号、缩进和代码阅读的起点。这个起点之所以能稳定，还因为它附近的信息都在解释这份代码。若同一条边加入更多资源入口，需要先分辨它们属于外围工作台、当前活动文档，还是恰好在这一行附近。分屏后是最省事的检验。两个编辑器并列时，观察每条提示跟随哪一侧，用户能否预测一个工具会改动哪一份文件。若只能靠试一次才能知道，布局便缺少作用域线索。</p>
+<h2 id="section-3">二、主动浏览片段和就地补全解决两种不确定性</h2>
+<p>代码片段是一段可复用的结构，可以带默认值和填写顺序。自动补全是光标附近的候选入口，内容可以混合语言服务项、文本建议和片段。点开或键盘确认某条候选以后，界面才把它变成编辑动作。产品把片段的定义、出现的入口和写入位置拆开，它们分别承担材料管理、发现和执行。把所有可插入的东西命名为「API」，容易忽略究竟是在选择一个已有成员，还是在调用完整的模板来填空。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/userdefinedsnippets">VS Code 代码片段</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/intellisense">VS Code IntelliSense</a></p>
+<p>当人只知道要生成一列素材名称，可能还没想好写法，打算先看看手头有哪些模板。他可以主动打开 Insert Snippet 选择器再检索。大输入框放在工作台上方，列表和说明组成一个可搜索的临时工作区。它让人用名称、前缀或可理解的描述辨认候选，正文保留在背后。顶部留出的空间让列表容纳多条结果，视线会短暂从光标移到选择器，选完以后才回到正文。这条路线将搜寻和落地拆成两个阶段，适合需要多看一眼的选择。</p>
+<figure style="margin:1.5rem auto;max-width:1200px"><a href="assets/article-media/vscode-editor-layout/snippet-picker.png" target="_blank" rel="noopener" aria-label="放大图 1"><img src="assets/article-media/vscode-editor-layout/snippet-picker.png" width="1200" height="833" alt="VS Code 的 Insert Snippet 选择器显示工作区片段的前缀 collecttags 与用途说明" loading="eager" style="display:block;width:100%;height:auto"></a><figcaption>图 1。片段选择器在工作台上方打开，主标签是前缀 collecttags，下一行显示用途说明。背景仍能看到目标文件。本地实拍。</figcaption></figure>
+
+<p>另一位读者已经把问题收敛为「我在这一行需要插入处理列表的模板」，并且记得前缀的开头。图 2 输入了 collect。选中行左侧显示分类图标与前缀，右侧显示片段名，列表里同时还有其他类型的候选。此时成本主要落在中断输入和焦点切换上。光标旁的建议使用已经输入的内容来收窄候选，确认动作和编辑点相邻。就地反馈有一个明确前提：用户已走到一个足够具体的位置，并且输入可帮助系统判断何时出建议。若连方向都还没有，局部候选只能呈现当前字符附近的可能性。设一个全局快捷入口的意义，是让探索可以在用户尚未输入时开始。</p>
+<figure style="margin:1.5rem auto;max-width:1200px"><a href="assets/article-media/vscode-editor-layout/snippet-inline-completion.png" target="_blank" rel="noopener" aria-label="放大图 2"><img src="assets/article-media/vscode-editor-layout/snippet-inline-completion.png" width="1200" height="833" alt="VS Code 在编辑位置旁显示片段候选，光标仍处于样例 TypeScript 文件内" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 2。同一片段出现在光标旁的建议列表里。collecttags 与几个语言服务候选并列。本地实拍。</figcaption></figure>
+
+<p>这两类入口可以共用同一个片段集合和同一套插入语义。用户若从两个入口分别选中相同模板，目标一致时，应能形成相同的正文结果和填写顺序。需要分别设计的是检索何时开始、重复名称如何区分、候选信息显示多完整，以及确认前怎么退出。这给信息架构一个很具体的做法。可以将项目片段、语言内置片段和个人片段分别建模，前台按当前语言过滤，在同名项容易混淆时增加来源说明。用户点击的是候选在此刻的表现，系统提交的是稳定模板身份，命名冲突不必依赖列表排序来碰运气。官方文档对内置、用户、项目与扩展片段的介绍，提供了这种划分的事实基础。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/userdefinedsnippets">VS Code 片段来源与作用域</a></p>
+<p>常驻素材栏和临时选择器值得真正比较。常驻栏能展示未知选项、允许纵向比较，也可以承载分类和过滤。它更适合用户反复在发现材料与阅读内容之间来回。相应的空间开销发生在整段任务里，窄窗和并排阅读时尤其明显。临时选取器可以让正文恢复宽度，发现动作会多一个显式起点。若所有用户都能熟练记得前缀，局部补全很好用；而分类词表陌生的用户也许需要看见同组还有哪些条目。具体产品应按探索比例和重复写入间隔决定入口常驻程度，不能只数「少点了一次」。</p>
+<p>片段筛选尤其容易和命令搜索混在一起。按类别筛选是在缩小材料集合，保留一批可以并排阅读的对象；按前缀检索是辨认一个已半记住的项；在光标旁补全则以当前语境为条件收敛候选。查询为空也有不同含义。浏览集合时可以回到可理解的分组，命令搜索无结果可引导调整关键词，就地补全无匹配时用户还应能继续打字。假如三个位置都用一个没有说明的放大镜和「搜索」，用户可能预期输入的词能查到当前代码、片段标题或全局文档。明确搜索范围，比给所有入口统一图标更能提高可预测性。</p>
+<h2 id="section-4">三、确认插入之前，先让落点和文本变更可预测</h2>
+<p>选到片段以后，编辑工作仍有两道判断。第一道是落点，代码插入光标位置，还是替换选区或正在键入的前缀。第二道是插入后要继续做什么，接着填字段，还是恢复普通输入。这决定了为什么选片段的界面可以离开正文，而提交的反馈要贴近正文。上方的候选框能证明用户挑了什么，编辑器中的新文本和光标才证明它写到哪里。</p>
+<figure style="margin:1.5rem auto;max-width:1200px"><a href="assets/article-media/vscode-editor-layout/snippet-placeholder.png" target="_blank" rel="noopener" aria-label="放大图 3"><img src="assets/article-media/vscode-editor-layout/snippet-placeholder.png" width="1200" height="833" alt="插入片段后，VS Code 在新语句中高亮第一个变量名占位符" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 3。模板落入样例文件后，assetNames 成为当前选区，其他填写项仍有背景标记。状态栏显示选中了 10 个字符。本地实拍。</figcaption></figure>
+
+<p>片段的占位符有一个重要作用。它替用户保留了「写完这段代码之前，还需要补上哪些变量」的任务状态。Tab 停靠点约定先进入哪一项，镜像占位可以在几个位置复用同一个名称。可见选中范围说明接下来输入会替换哪部分，用完占位会话后，Tab 的语义再归还给常规编辑。若界面只出现一个写入成功的消息，用户仍需扫描整行来确认哪些名字是默认值。占位机制把下一步作为文件里的具体位置呈现，反馈与行动用的是同一个参照。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/userdefinedsnippets">VS Code 片段的 Tab 停靠点与占位符</a></p>
+<p>将这套关系放到鼠标和键盘路径，可看出点击与拖动各自提供的信号。通过列表点击某项并用当前光标作为目标，提交动作短，熟练用户可以沿用刚才的输入位置。可是用户把指针移出编辑区以后，屏幕上如果很难再找到光标，点击就像远程执行一次写入。若支持拖动，移动过程可以呈现明确的插入线、合法区域和目标文档，用户在松手前就知道手里的材料会去哪里。这是对同类交互的比较，本文走查的 VS Code 片段路径为主动选择与光标处接受建议。</p>
+<p>Hutchins、Hollan 与 Norman 对直接操纵的分析，把直接感与用户意图和系统表达之间的距离联系在一起。拖动让用户把「把这段放到这里」表达成一条有起点和落点的路径，只有落点可信时，移动轨迹才真正减少推断。如果悬停在缩进附近时既可以插在语句前又可以插进函数体，结果只有松手以后才知道，对表面手势而言很直接，对代码结构而言仍需要猜。键盘选择如果能保留明确的光标、选区和预览，也可以让意图离结果很近。对于网页编辑器，WCAG 的拖动条款还要求在适用情形下提供无需拖动的单指针替代路径。 <a target="_blank" rel="noopener noreferrer" href="https://www.tandfonline.com/doi/abs/10.1207/s15327051hci0104_2">Hutchins 等，Direct Manipulation Interfaces</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html">W3C，拖动操作</a></p>
+<p>这里的取舍也包括错误能否恢复。一份只读文件、另一个并排编辑区、已经被更换的活动文档，以及当前存在选区，都会改变插入的意义。可以用两组对照找出主要风险。第一组维持相同模板，只在插入点和多行选区之间切换，检查用户能否事先区分新增与替换。第二组维持相同选区，只让活动编辑器从 A 切到 B，观察原落点是否仍可辨认。预览、确认、写入和撤销的对象应围绕同一份文档识别。若系统无法确定目标，保持正文与选区，说明需要重新选择哪一份文档，会比先写到某个默认编辑器更容易找回工作。</p>
+<p>在这段任务里，真正需要记录的失败也有两类。一类是找错了模板，用户可返回列表重新识别。另一类是正确模板写到错误的位置，用户需要撤销内容变更并回到原有选区。两类都可以表现为「插入需要重来」，但一类暴露的是材料结构和标签有问题，另一类暴露的是目标归属和动作反馈不足。只测命令能否被找到，会漏掉往往需要修改最多的后半段。</p>
+<h2 id="section-5">四、悬浮解释靠近符号，位置线索留在工作台</h2>
+<p>读到 <code>filterByTag(assets, &quot;approved&quot;)</code> 时，读者可能只想确认第二个参数用什么类型、结果是否保持输入顺序。VS Code 在符号附近展示类型签名和文档注释。它把一次查证限制在当前阅读区，用户不用先打开另一张显示全局帮助的页面。解释直接出现在触发词附近，使人能把函数名、实参和说明放在同一段视线移动里。它的效用依赖于符号绑定清楚、信息足够短，以及看完以后原代码仍容易找回。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/intellisense">VS Code IntelliSense 的快速信息</a></p>
+<figure style="margin:1.5rem auto;max-width:1200px"><a href="assets/article-media/vscode-editor-layout/symbol-hover.png" target="_blank" rel="noopener" aria-label="放大图 4"><img src="assets/article-media/vscode-editor-layout/symbol-hover.png" width="1200" height="833" alt="VS Code 在 filterByTag 调用附近展开悬浮层，展示签名与样例注释" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 4。悬浮解释追随当前符号，可以读到函数签名与文件中的注释，面板覆盖上方附近的代码。此图通过 Show or Focus Hover 命令打开。本地实拍。</figcaption></figure>
+
+<p>这种界面首先降低的是把帮助内容和代码建立对应的成本。若解释被放到了一个固定的右栏，读者要先判断右边是否已更新为自己刚才指向的函数，还要在两边来回核对参数名。对于一行中出现两个调用的情况，右栏若没有明确标题，会进一步增加归因困难。就地提示能用相邻关系直接交代归属，代价是容易覆盖调用的下一行、另一个实参或待比较的返回结果。若说明需要并排读几分钟，持续可见的详情区域可能更合适，前提是它能显示锁定的对象以及解除锁定的方式。</p>
+<p>可以用三类持续时间来判断解释需要占多大空间。短查证只需要读一个类型或一句规则，锚定的浮层通常够用。稍长的查阅涉及一整段示例、多个重载，用户也许要从浮层进入可滚动或可固定的内容。跨文件追查则至少需要一个明确的导航动作以及回程，因为工作对象已经变化。把「查看说明」和「跳转到定义」放得近有理由，二者以同一个符号为起点；两种动作的视觉层级仍须能表达查看和离开当前上下文的差别。若还提供重命名等修改命令，就需要按变更范围与影响另作判断。屏幕上几颗按钮挨着，并不会让它们共享同一种风险。</p>
+<p>悬浮层的设计也不能只评审「出现时是什么样」。指针移向解释文字，可交互内容应有可达路径；键盘用户应能主动获取说明，需要时可以关闭，并继续原来的编辑任务。放大阅读时浮层更容易占据整个局部区域，关闭方式、持留条件和不会误触发其他动作都更加重要。WCAG 2.2 的 1.4.13 给网页界面规定了可关闭、可悬停和适当持留等要求。它适合用来检查实现条件。这次桌面 VS Code 走查考察了悬浮出现的位置和所显示的内容，读屏与放大组合仍需单独验证。 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html">W3C，悬停或聚焦产生的内容</a></p>
+<p>相较之下，活动文件名和位置路径具有更长的有效期。把鼠标从函数上移开，关于刚才函数的临时说明可以收起；当前编辑的文件身份还应该在。面包屑既可帮助辨认位置，也提供导航入口，这里借它说明持久上下文与短期解释可以由不同区域表达。另一个常见参照是状态栏的语言模式和行列信息。它们分别影响用户如何理解建议来自哪种语言，以及下一次输入从哪里开始。编辑器右侧也可以放有明确功能的辅助区，例如小地图。存在于同一边的不同组件，仍需分别回答它指的是哪个对象、能否操作、何时更新。</p>
+<figure style="margin:1.5rem auto;max-width:1200px"><a href="assets/article-media/vscode-editor-layout/editor-breadcrumb.png" target="_blank" rel="noopener" aria-label="放大图 5"><img src="assets/article-media/vscode-editor-layout/editor-breadcrumb.png" width="1200" height="833" alt="光标进入 filterByTag 函数体后，VS Code 的面包屑显示 AssetCatalog.ts 与 filterByTag" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 5。把光标放进筛选函数后，面包屑在文件名后加上 filterByTag，代码区与状态栏仍分别显示当前可见内容和光标位置。本地实拍。</figcaption></figure>
+
+<p>对于任何需要伴随编辑器显示的对象，首先区分标识和交互入口。标识帮助用户确认当前所见与哪个对象有关，点击以后如果会改变对象，控制的语义就有了第二层。可从 VS Code 比较两个例子。面包屑的地址会随位置更新，打开某一层能选择跳转目标；小地图的滑块与当前文件关联，拖动只改变视野。评审时把这类对象放进一个分屏或快速切换的任务里。若两个区域都显示相似的对象信息，一个跟随活动编辑器、另一个显示固定内容，界面应让读者知道哪边会随焦点变化。位置设计的目标是让归属长期可判断，不能要求读者靠看哪一侧更亮来猜。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/userinterface#_breadcrumbs">VS Code 面包屑</a> · <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-minimap-layout.html">VS Code 小地图布局实测</a></p>
+<h2 id="section-6">五、格式化是对文本的命令，入口要暴露影响范围</h2>
+<p>在样例中，素材数组的对象属性挤在一起，逗号后缺少统一间距。使用 VS Code 的 Format Document 后，格式化提供者调节这些文本的空白和组织方式。改变进入当前编辑缓冲区。示例仍是同一份数据，但对代码文件来说已经产生了实质文本变更。可能需要查看差异、撤销或保存，因此这个入口的设计重点是目标范围与提交结果。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/codebasics#_formatting">VS Code 基础编辑中的格式化</a></p>
+<figure style="margin:1.5rem auto;max-width:1200px"><a href="assets/article-media/vscode-editor-layout/format-menu.png" target="_blank" rel="noopener" aria-label="放大图 6"><img src="assets/article-media/vscode-editor-layout/format-menu.png" width="1200" height="833" alt="VS Code 命令面板把 Format Document 显示为当前匹配，代码区保留格式化前的数组" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 6。命令面板中可检索 Format Document，下方同一文件保留格式化前的数组。名称中的 Document 交代处理范围。本地实拍。</figcaption></figure>
+
+<p>右键菜单的合理性在于动作从对象表面发出。光标处所在的编辑器已经可见，菜单中的命令又写明 Document。若通过命令面板触发同一命令，入口虽然离文件更远，当前活动编辑器仍确定目标。界面可以让常用命令具备多条路径，只要最后都按相同规则解释目标。以全局工具条放一个「格式化」按钮为例，它发现成本较低，但会占据常驻位置。若工具条横跨两个并排编辑器，用户还需要判断按钮处理当前文件、选区还是两份文件。局部入口让归属更容易理解，常驻入口需要用标题位置、禁用状态或更具体的文案把这个关系补回来。</p>
+<p>只提供「格式化」两个字，还容易让人把「选区存在」理解成只会整理选区。VS Code 文档把 Format Document 和 Format Selection 分开，并说明后一项依赖格式化提供者支持。命令名称揭示了最重要的差异。对用户来说，能否先看到影响范围决定了是否敢在读取别人修改的文件时执行它。两条命令若在界面上彼此相邻，应让日常用得少的人也能根据文件和选区判断。若选区不支持所需格式化，说明原因并保留原选区会比自动扩大到整份文件更可恢复。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/codebasics#_formatting">VS Code Format Document 与 Format Selection</a></p>
+<figure style="margin:1.5rem auto;max-width:1200px"><a href="assets/article-media/vscode-editor-layout/format-result.png" target="_blank" rel="noopener" aria-label="放大图 7"><img src="assets/article-media/vscode-editor-layout/format-result.png" width="1200" height="833" alt="VS Code 对样例 TypeScript 执行文档格式化后，素材数组中的字段获得统一空格" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 7。执行格式化后的真实代码。可以对照图 6 背景中的同一数组查看空格变化。本地实拍。</figcaption></figure>
+
+<p>格式化完成的反馈也应围绕变更来决定。少量格式差异可以从正文直接看见，沉默执行的代价较低。若文件已经符合规则，屏幕上没有明显变化，用户可能误判命令没执行。若缺少提供者，处理方式和「文件无需改动」又不同。可把需求区分为无变化、成功修改、不可执行以及等待选择提供者几类，分别规定需不需要解释、焦点回到哪里、原有改动如何保存。这里的状态是产品设计检查项，图 7 现场只展示内置 TypeScript 提供者成功执行的情形。</p>
+<p>格式化还会揭示一个信息架构问题。同一名称的结果可能取决于工作区配置、当前语言和采用的格式化提供者。若主界面为每一种规则都放入口，用户会在整理文字前先阅读配置系统。把日常执行与选择默认提供者分开，可以让常用路径保持短，并在出现冲突时把用户引到必要的配置。共享仓库若用规则限制代码风格，设计还需要区分「这次对文件做什么」和「这个项目以后如何执行」。前者是命令，后者是政策。合并在一个没有层级的菜单里时，点击后即发生一次变更还是建立后续规则，会变得难以预测。</p>
+<p>评审这一类内容命令时，可以加一个容易被忽略的后置任务。让用户在未保存的改动上格式化，然后用现有的差异视图核对原始业务改动，或在撤销后接着修改。若最初的界面只提示「成功」，用户仍可能需要花时间找回原来的代码位置。将落点、范围、结果和撤销连起来以后，布局问题就从「按钮要不要放右上」转成「在第一次确认时能不能预测一次文本变更」。这个问题能在标注、原型和验收中使用同一组可验证的预期。</p>
+<h2 id="section-7">六、换行和字号属于阅读条件，设置的位置取决于要保留多久</h2>
+<p>把同一份编辑器窗口收窄后，样例里的长说明会伸出正文区域。直接调整为自动换行，剩余文本在界面中折到下一条视觉行。代码文件还是原来的逻辑行，屏幕上的排列发生了变化。这个区别对体验很具体。读者按行号和同事交流时仍需要看到同一处，滚动和选择却会跟着视觉布局改变。用屏幕上一行的长度去推断源文件内容已被拆分，可能误判保存和代码审查的结果。</p>
+<figure style="margin:1.5rem auto;max-width:950px"><a href="assets/article-media/vscode-editor-layout/wrap-off.png" target="_blank" rel="noopener" aria-label="放大图 8"><img src="assets/article-media/vscode-editor-layout/wrap-off.png" width="950" height="800" alt="自动换行关闭时，VS Code 的长字符串延伸到编辑区右缘之外" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 8。较窄窗口中，关闭自动换行后，长字符串需要横向阅读。本地实拍。</figcaption></figure>
+
+<figure style="margin:1.5rem auto;max-width:950px"><a href="assets/article-media/vscode-editor-layout/wrap-on.png" target="_blank" rel="noopener" aria-label="放大图 9"><img src="assets/article-media/vscode-editor-layout/wrap-on.png" width="950" height="800" alt="同一窗口和同一份文件开启自动换行，长字符串在视觉上折到下方" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 9。开启自动换行后，第 26 行的字符串显示为四条视觉行，接下来的源码行号仍从第 27 行开始。本地实拍。</figcaption></figure>
+
+<p>快捷切换换行适合正在阅读时调节眼前的呈现。它省去进入设置页、看见多个选项、选择后再回到文件的过程。字号也有类似的短期用途，例如在阅读长段落或演示时调整。短期控制的价值取决于当下能否感知结果，以及用户能否恢复原先的阅读状态。它如果每次都让读者再定位正在看的地方，入口虽然很近，整个任务依旧可能变长。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/codebasics">VS Code 基础编辑中的自动换行</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings">VS Code 设置</a></p>
+<figure style="margin:1.5rem auto;max-width:1200px"><a href="assets/article-media/vscode-editor-layout/editor-settings.png" target="_blank" rel="noopener" aria-label="放大图 10"><img src="assets/article-media/vscode-editor-layout/editor-settings.png" width="1200" height="833" alt="VS Code 的设置页显示 Editor Font Size 项与 User、Workspace 作用域" loading="lazy" style="display:block;width:100%;height:auto"></a><figcaption>图 10。设置界面用 Editor Font Size 标明参数，当前选中的 User 作用域显示 15 像素，Workspace 在旁。本地实拍。</figcaption></figure>
+
+<p>设定长期偏好时，用户需要知道生效范围。VS Code 区分用户设置、工作区设置等层次，并允许一部分设定按语言配置。设置页面用搜索缩小条目，用作用域语境说明当前在修改哪份配置。语言特定设置和更细的优先级需要查具体配置规则。对界面设计来说，关键是让「我以后都想这样看」与「这个项目现在这样看」在修改位置上有可区分的表达。假如只有一个编辑器右下设置菜单，字号变大以后看起来有效，等到下一份文件打开才发现前一项其实被保存为通用偏好，用户只能通过经验反推作用域。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings">VS Code 设置作用域与优先级</a></p>
+<p>临时控制和长期设置可以为同一个参数服务，二者需要约定状态如何解释。比如工作区的自动换行默认关闭，某次阅读打开换行，切换文件回来还能不能看到上一次临时状态，要由产品明确。局部调整旁宜显示当前结果，独立设置页宜展示默认值、可保存的级别和覆盖关系。重置也要给出可预测的目标。读者说恢复默认，可能指撤销刚才改到十八号字，恢复这个项目的配置，或清除个人覆盖值。若三个层级都支持改变却共用一个没有来源的「重置」，就很难在评审中写出一致的预期。</p>
+<p>格式化和自动换行的结果都表现为文字排布变化，把它们并在一组有表面上的便利。更好的比较方式是问后续行为。运行格式化后要考虑缓冲区和文件差异，修改阅读密度后要考虑视口和偏好。两者都可在编辑器附近提供入口，分组文案却适合分别指向「代码」和「视图」。这样即使用户初次见到图标，也能根据旁边的对象推测操作后果。字号项还容易与应用缩放混淆。编辑器字号聚焦于代码文本，工作台缩放会影响更广的界面。一种控制难以承担两种目标时，需要为各自的作用对象找到更准确的名称。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/custom-layout">VS Code 布局与缩放</a></p>
+<p>测试这类布局，可以带着两个日常任务走一遍。一次是在大屏做比较，需要缩小文字多看几行；一次是在并排窄窗读长注释，需要开启折行。调完以后要求切换到别的文件，再返回原文。观察参与者能否答出这次变化会影响什么，原先要读的语句是否仍可识别，在哪能恢复。记录需要重新找回起点的次数，会比单独比较设置入口的点击步数更接近真实工作的损耗。</p>
+<h2 id="section-8">七、把入口的位置落实为一组可评审的交互约定</h2>
+<p>在一次评审里，可以把所有功能先按工作对象排在一张表上，再把它们放回平面。这个顺序能发现一些传统页面地图表达不出的重合。比如片段选择和文件内查找都可能使用搜索，但一个查询材料目录，另一个查询现有文本；格式化和视图设置都影响正文区域，只有前者要处理文件差异。先把输入、提交和恢复写清楚，最后的摆放才比较容易用任务验证。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户想解决的问题</th>
+<th>要确认的作用对象</th>
+<th>VS Code 提供的例子</th>
+<th>布局评审看什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>探索有哪些可复用的材料</td>
+<td>当前语言和可用的片段集合</td>
+<td>Insert Snippet 选择器</td>
+<td>分类和搜索词是否支持发现，如何回到原编辑器</td>
+</tr>
+<tr>
+<td>将已知结构写到眼前</td>
+<td>光标、已有前缀或选区和目标文件</td>
+<td>建议列表、接受片段与占位符</td>
+<td>能否知道待替换范围和接下来的输入位置</td>
+</tr>
+<tr>
+<td>看懂一个符号</td>
+<td>这次指向的函数或变量</td>
+<td>类型签名和悬浮文档</td>
+<td>提示是否跟对对象，有没有遮蔽原参照</td>
+</tr>
+<tr>
+<td>统一文字组织</td>
+<td>文档或选区内的文本</td>
+<td>Format Document、Format Selection</td>
+<td>范围、实际变更、失败和撤销是否可区分</td>
+</tr>
+<tr>
+<td>调整阅读密度</td>
+<td>当前视图或可保存的偏好</td>
+<td>Toggle Word Wrap、Editor Font Size</td>
+<td>当下与未来如何生效，能否恢复阅读起点</td>
+</tr>
+<tr>
+<td>确认正在处理什么</td>
+<td>活动文档、路径及局部位置</td>
+<td>文件标签、面包屑、行列信息</td>
+<td>分屏、切换、返回时信息跟随哪个编辑器</td>
+</tr>
+</tbody></table></div>
+<p>设计文件可以进一步为这些入口表达三条约定。第一条是捕获目标的时机。打开片段选择器时捕获活动文件和落点，还是到点击时再根据最新焦点判断，影响候选是否会跨文档生效。若保留打开当时的目标，切换文件需要提示或关闭候选；若跟着当前编辑器变，候选与落点应重新计算并请求用户确认。将这个选择留到开发默认处理，容易出现外观看起来都对、操作却写到不同文档的原型。第二条是提交后的第一条反馈。新增文本用可见落点和占位承接，局部查证留在原阅读线，文档命令要能追溯文本影响，视图变化则应保护阅读位置。第三条是异常时用户保留什么。输入转换失败依旧保留源代码，筛选无命中保留查询可改，设置变更有范围和重置来源。把这些约定放在布局图旁，可以解释为什么控件挪动以后必须重新验收。</p>
+<p>常驻和临时的边界也需要证据。可以先保留两种可对照的布局。第一种给材料一个稳定浏览区，筛选和分类在位，正文中的插入反馈保持贴近光标。第二种主要用按需选择器和就地建议，共享原有的结果排序。两种布局使用同一份素材与同一编辑语义，方便把数据差异和布局代价分开。若常驻栏让人更容易发现陌生片段，但在窄窗里让代码反复横向滚动，就要判断产品主要任务哪种更常见。若使用人群一半有高频材料浏览、一半几乎只键入，允许收起栏位也可纳入对照。需要进一步检验收起后的找回入口，以及原有筛选条件是否值得保留。</p>
+<p>测试可以安排为一次真实的往返，而不是逐个功能点检查。参与者打开样例文件，先确认筛选函数是否会改变结果顺序，再选一个从未见过的模板，指定新代码应该落在哪一行。在第三步切换到另一个标签，核对系统中哪个编辑器会接收插入。随后要求格式化某一段，并开启换行协助读清长字符串。最后请参与者回到最初一行，说出代码有哪些真实改动、阅读设置影响何处。按首次使用和熟练用户分层，阻止对前缀的熟悉程度掩盖材料组织的问题。</p>
+<p>测量中可以分开记录正确的候选与正确的落点，分别统计。正确落点率以在指定文档和指定文本范围内完成写入的任务为分子，以要求写入的有效任务为分母。补充指标包括第一次找对片段的时间、误把选区内格式化当成整份文件范围的次数、调完视图后重新滚动定位的次数。对更轻的解释类任务，还可以询问读者依据哪几个字判断提示指向谁。快捷入口也许让接受指令更快，但如果出现更多误写和撤销，对同一任务的总耗时就未必更低。</p>
+<p>桌面双文件和窄窗口的验收尤为有价值。宽窗口可以容纳说明、标签和辅助栏，布局的作用域问题常被额外文字掩盖；窄窗会迫使一部分入口折叠或临时浮现。此时应该核对关键关系是否依然成立。无论工作区边缘还剩多少空间，用户都应能从一个可见信号判断当前操作目标，找到另一条可行路径，并知道执行后在哪里继续。对需要鼠标才能复现的状态，补一条仅键盘路径，再观察菜单关闭、候选取消和切换文件以后，原来的输入位置是否能重新获得。</p>
+<h2 id="section-9">结语</h2>
+<p>片段选择器放上方，是因为用户有一段独立的搜索与比较任务。就地补全和悬浮说明靠近文字，是因为写入落点和解释对象由光标附近决定。格式化的入口需要解释内容变更范围，阅读设置需要解释视图与保存范围。层次清楚以后，常驻工具条、右侧辅助区和独立设置页才成为可以比较的布置方案。判断一个位置有没有价值，可以让用户完成一次跨过这些层次的工作，再看他能否预测影响、识别结果并回到原来的编辑现场。</p>
+<h2 id="section-10">参考资料</h2>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/userinterface#_breadcrumbs">Visual Studio Code 的界面与面包屑</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/userdefinedsnippets">Visual Studio Code 的代码片段</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/intellisense">IntelliSense</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/editingevolved">代码导航</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/codebasics">Visual Studio Code 的基础编辑</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings">设置与作用域</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/custom-layout">自定义布局</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://www.tandfonline.com/doi/abs/10.1207/s15327051hci0104_2">Hutchins、Hollan 与 Norman，Direct Manipulation Interfaces，1985</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html">W3C WCAG 2.2，悬停或聚焦产生的内容</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html">拖动操作</a></li>
+</ul>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
