@@ -158,3 +158,5 @@ Hutchins、Hollan 与 Norman 对直接操纵的分析，把直接感与用户意
 - [Visual Studio Code 的基础编辑](https://code.visualstudio.com/docs/editing/codebasics) · [设置与作用域](https://code.visualstudio.com/docs/configure/settings) · [自定义布局](https://code.visualstudio.com/docs/configure/custom-layout)
 - [Hutchins、Hollan 与 Norman，Direct Manipulation Interfaces，1985](https://www.tandfonline.com/doi/abs/10.1207/s15327051hci0104_2)
 - [W3C WCAG 2.2，悬停或聚焦产生的内容](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html) · [拖动操作](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+
+相关阅读：[从 VS Code 学习功能布局：入口、对象与操作结果](https://lipengfei.top/vscode-layout-thinking-beginners.html)
