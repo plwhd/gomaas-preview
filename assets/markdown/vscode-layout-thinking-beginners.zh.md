@@ -92,3 +92,5 @@ VS Code 的代码片段提供了一个容易观察的例子。代码片段可以
 相关阅读：[Visual Studio Code 的编辑器布局：片段、命令和设置为什么放在不同位置](https://lipengfei.top/vscode-editor-layout.html)
 
 相关阅读：[创作平台代码编辑器的体验优化：从选中对象到写入代码](https://lipengfei.top/creative-platform-code-editor-ux.html)
+
+[阅读四档速读《VS Code 功能布局速读：入口、对象与操作结果》](vscode-layout-thinking-beginners-quick-read.html)

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="用四种长度概括 VS Code 的代码片段布局，快速学会判断入口、操作对象和下一步反馈。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-layout-thinking-beginners-quick-read.zh.md" download="VS Code 功能布局速读：入口、对象与操作结果.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>VS Code 功能布局速读：入口、对象与操作结果</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-10">2026.12.10</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　功能布局　·　代码片段　·　交互反馈　·　设计入门</p></div><div class="article-content porter-article">
+<h2 id="section-1">约 50 字</h2>
+<p>用 VS Code 的代码片段看布局。入口帮助找到模板，文件和光标说明会写到哪里，插入后的选区提示接下来填什么。</p>
+<h2 id="section-2">约 100 字</h2>
+<p>同一段代码模板可以从 VS Code 顶部选择器找到，也可以在光标旁补全。前者适合查看有哪些选项，后者适合已经知道要写在哪、记得部分名称的人。评审时让用户先指出目标文件和位置，插入后看他能否直接填写第一个待填项。</p>
+<h2 id="section-3">约 200 字</h2>
+<p>以插入代码片段为例，布局先回答三个问题。<strong>从哪里找，写到哪里，插入后怎么继续。</strong> 顶部选择器给比较陌生模板留出空间，光标旁补全借用已输入的文字和编辑位置。打开命令面板的地方与实际写入的地方可以分开，所以确认前要让用户认出目标文件、光标或选区。插入后选中第一处待填写的文字，用户可以马上继续。做一次两文件走查，分别记录用户选了哪个片段、预计写到哪里、实际写到哪里。找错片段时检查命名和搜索，写错位置时检查目标提示与提交规则。</p>
+<h2 id="section-4">约 400 字</h2>
+<p>想在素材清单中插入一段生成名称列表的代码，用户要先找对模板，再写进正确的文件和位置，最后填好需要改的变量。评审工具布局时，可以沿着这条任务逐步观察。</p>
+<p><strong>找入口。</strong> VS Code 的顶部选择器适合主动查看候选和说明。用户已经把光标放在目标行，并输入了部分前缀时，光标旁的列表能接续输入。常驻侧栏也适合反复浏览，但窄窗里会占用正文宽度。比较不同位置时，分别试一次查找陌生模板和编辑长代码。</p>
+<p><strong>确认对象。</strong> 命令可以在工作台上方找到，写入仍发生在某个文件的具体位置。并排打开 A 和 B，请用户提交前指出要写到哪里。若方案允许在选片段期间切换文件，设计说明要交代什么时候确认目标，以及切换后怎样重新确认。</p>
+<p><strong>接住下一步。</strong> 插入后让新代码和第一个待填项可见，用户才知道现在输入会改什么。可以画三张图，分别表现打开选择器前的文件与光标、选择中的候选与目标、提交后的新增文字与选区。走查时分别记「找对模板」和「写对位置」，再观察用户能否继续填写。这样能判断问题究竟出在列表、目标提示还是提交反馈。</p>
+<p><a href="vscode-layout-thinking-beginners.html">阅读原文《从 VS Code 学习功能布局：入口、对象与操作结果》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
