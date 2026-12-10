@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="用四个长度的摘要理解 Nuke 的节点图、Viewer 和 Write，以及编辑目标、画面来源与交付产物如何相互对应。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/nuke-information-architecture-quick-read.zh.md" download="Nuke 的信息架构速读：编辑、查看与交付.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>Nuke 的信息架构速读：编辑、查看与交付</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-10">2026.12.10</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Nuke　·　信息架构　·　节点式合成　·　Viewer　·　Write</p></div><div class="article-content porter-article">
+<h2 id="section-1">约 50 字</h2>
+<p>Nuke 用节点图追查处理过程，用 Viewer 检查画面，用 Write 输出文件。三者各有目标，界面要让用户随时知道自己在改哪儿、看哪儿、交付哪一版。</p>
+<h2 id="section-2">约 100 字</h2>
+<p>在 Nuke 里，合成师可以修改上游的人物遮罩，同时在 Viewer 观察下游的合成画面，并选择指定的 Write 输出送审文件。编辑、查看、交付可以分别指向不同节点，这让对照更灵活，也要求界面明确标出编辑目标、画面来源和输出去向。</p>
+<h2 id="section-3">约 200 字</h2>
+<p>以更换绿幕背景为例，合成师先顺着节点连线找到背景输入，再用 Viewer 检查人物边缘和新背景的合成效果，最后通过指定的 Write 输出并回读文件。理解这条流程，需要分清三种关系。<strong>窗格决定去哪里操作，节点连线决定数据怎么走，查看与输出设置决定眼前是什么、最终交付什么。</strong> 画布上的分区可以帮人找路，实际影响要沿连线查证。评审这类工具时，可以让用户接手一个陌生镜头，观察他能否找到正确的输入、回到原先的对照画面，并确认交付文件来自改好的分支。</p>
+<h2 id="section-4">约 400 字</h2>
+<p>Nuke 的信息架构可以沿着一个任务理解。审片要求换背景，合成师要找到背景从哪里进入，确认它在哪里与人物汇合，再检查边缘是否自然，最后核对送审文件是否来自修改后的分支。</p>
+<p>在这个过程中，工作区里有三种关系。<strong>第一是窗格布局。</strong> 节点图用来追查处理过程，属性面板用来修改参数，Viewer 用来观察结果。它们可以并排，让合成师一边改上游，一边看下游。<strong>第二是脚本结构。</strong> Backdrop 用名称和区域帮助阅读，Group 把一组节点收进有边界的容器，实际的处理关系还要看连线和引用。两个节点摆得很近，作用范围也可能不同。<strong>第三是结果的验证路径。</strong> Viewer 当前接入的节点、帧、通道和显示条件，共同决定眼前看到什么。Write 则决定从哪一路、向哪里、写出哪些帧。要确认交付，还得回读本次输出，核对版本和帧范围。</p>
+<p>这给复杂工具一个可以直接用在评审里的方法。让用户接手别人做了一半的任务，分别指出<strong>正在编辑的对象、当前观察的来源、实际交付的产物</strong>。如果他能找到其中一处，却无法追到另外两处，界面就还缺少把对象、过程和结果连起来的线索。</p>
+<p><a href="nuke-information-architecture.html">阅读原文《Nuke 的信息架构：从合成节点到可交付画面》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
