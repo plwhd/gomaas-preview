@@ -151,3 +151,5 @@ S06 是布局变体，可以与查找、恢复等状态组合。S05 优先显示
 - [《Visual Studio Code 的编辑反馈》](https://lipengfei.top/vscode-editor-feedback.html)，用于理解搜索反馈与键盘焦点的关系。
 - [《工作区里的操作范围》](https://lipengfei.top/workbench-operation-scope.html)，用于区分视口、对象和焦点的作用域。
 - [VS Code 官方界面文档](https://code.visualstudio.com/docs/editing/getting-started/userinterface#_minimap)，含 Minimap 的基础操作。
+
+[阅读《长文件定位与回程：400 字速读》](vscode-long-file-navigation-quick-read.html)
