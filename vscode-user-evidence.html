@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从同名文件定位出发，分析用户掌握的线索、项目熟悉度和操作条件，如何影响信息架构、结果列表、首次引导、焦点恢复和验收。结合 VS Code 实机界面说明，怎样用可观察的任务差异支持布局、交互和视觉设计。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-user-evidence.zh.md" download="Visual Studio Code 的用户群体分析：如何从任务证据推导界面决策.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的用户群体分析：如何从任务证据推导界面决策</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-12">2026.12.12</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：用户群体分析　·　使用情境　·　信息架构　·　交互设计　·　可用性测试　·　无障碍</p></div><div class="article-content porter-article">
+<p>一个人第一次接手一份代码项目，要找出「预览金额是在哪里算出来的」。项目里恰好有两个名为 <code>preview-total.js</code> 的文件，一个在 <code>calculation</code> 目录里，负责计算，一个在 <code>display</code> 目录里，负责展示。两份文件都能打开，内容也都与预览金额有关。如果这个人打开了负责展示的文件，并把它当成计算入口，产品所记录的「打开文件」事件完全正常，真正的任务却已经走偏。</p>
+<p>把这件事放进用户群体分析，问题就具体起来了。用户接手过多少类似项目？此刻知道精确文件名，还是只知道要找一个金额规则？能否根据目录和代码上下文核对目标？出现误判时，能不能意识到问题并找回刚才的位置？这些差异会改变入口、结果呈现、反馈和验证。只由身份标签推导视觉风格，无法解释两份同名文件应该怎样让人分辨。</p>
+<p><strong>本文的设计判断是，用户群体分析的产出应当是一组可验证的任务差异。</strong> 当差异足以改变一个人的选择、判断或恢复路径，才进一步讨论界面怎么呈现。VS Code 的 Explorer、Quick Open、命令面板、文件内符号导航、Welcome 和无障碍帮助提供了可走查的界面。文中的示例项目、研究任务及验收条件由本文设计，用于解释推导方法。产品行为以公开文档和桌面界面走查为依据，设计意图、使用频率和实际效果仍需对应证据。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/userinterface">VS Code 用户界面</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/tips-and-tricks">VS Code 使用技巧</a></p>
+<h2 id="section-1">一、用户群体分析需要解释什么</h2>
+<p>「新手」「熟手」「键盘用户」可以帮助组织招募，无法单独决定如何设计。一个熟悉 JavaScript、会使用快捷键的人，进入第一次接触的代码仓库，依然缺少项目的模块知识。一个使用编辑器时间较短的人，跟着团队成员反复处理同一个小项目之后，可能准确记得文件名，并且只想迅速回到那里。两个人在操作熟悉度上有差异，在某一次定位任务中却可能选同一条路。设计需要解释的是，何时以及因为什么条件，他们会需要不同的线索。</p>
+<p>至少要拆开三种熟悉度。第一种是对领域和语言的理解，决定用户能否读懂「金额规则」「格式化」和「函数符号」。第二种是对编辑器的熟悉，决定他是否知道可以按快捷键打开文件、切出命令面板以及返回上一个编辑位置。第三种是对当前项目的熟悉，决定他是否知道目标文件、所在目录及文件之间的分工。三者往往不同步。把它们合成一个「专业度」，最后既解释不了专业用户为什么会认错文件，也解释不了刚学习的人为何能重复完成已练过的任务。</p>
+<p>再加上此刻掌握的信息。有人已经从任务单拿到完整路径，有人只听到文件名，有人只有「为什么显示的价格变了」的自然语言描述。这是同一个人在不同任务中都可能变化的条件。知道完整路径的人会想核对路径并直达，知道文件名的人需要在候选中辨认，不知道名字的人需要目录、符号、搜索或团队文档提供线索。把这些条件纳入分析后，需求开始发生分化，同时仍然能围绕同一个任务目标验证。</p>
+<p>输入和感知条件会进一步改变产品的使用方式。有人主要依赖键盘，有人可以使用触控板但会在某些时刻倾向键盘，有人使用屏幕阅读器，有人在窄窗口中并排阅读材料。偏好、能力和临时情境需要分别了解，因为它们对应的设计责任不同。「习惯用键盘」能够支持研究快捷入口的效率。「在没有鼠标输入时必须完成定位与确认」涉及基础任务可达性。参与者是否主动提出诉求，与界面是否有障碍也没有必然关系。一个人已经借助外部工具绕开某个步骤，可能因此很少评价那个步骤。</p>
+<p>ISO 9241-11 把可用性放在使用结果和具体使用情境中理解。对于这个案例，可以用三个问题把抽象的「好用」落实下来。有效性关注能否找到正确的实现位置，效率关注从获得线索到正确确认花了多少时间与返工，满意度可以追问用户是否有把握改的是这一份。三个结果可能方向不一。一个人能很快选中第一条，但完全依赖排序猜测，确认把握不足。一个人主动对照了两份文件，时间长一些，完成质量却更稳定。方案评审应先明确哪些错误要优先避免，再讨论怎样缩短路径。 <a target="_blank" rel="noopener noreferrer" href="https://www.iso.org/standard/63500.html">ISO 9241-11:2018</a></p>
+<p>分析人口特征时，可以把它当作判断研究覆盖的一条线索。群体标签有时与阅读经验、资源权限或学习环境相关，这些关联需要在目标任务里核对。例如一组用户对英语命令名称不熟，另一组同样不熟，但能从常做的任务联想到应搜索哪个词。两组真正需要的支持可能不同，前者需要认得动作，后者需要在正确的范围里看到动作。只有进一步观察什么因素改变了任务，团队才有依据评估术语解释、入口位置或引导的取舍。</p>
+<p>用户所属群体也有真实的设计价值。它帮助团队确定研究覆盖、构造有代表性的场景、识别需要单独验证的可访问性条件，并发现任务如何随经验积累而改变。关键是把群体特征继续转成可观察的问题。某类受访者经常参与同一项目，下一步就要确认他们究竟记住了文件名、目录还是代码位置。某类用户对产品界面的词汇不熟悉，下一步是确认哪一个词在何时造成理解偏差。要是换成另一组参与者，只要出现相同阻碍，导致这一设计判断的证据也仍然成立。</p>
+<h2 id="section-2">二、把「两类用户」改写成几组可比较的条件</h2>
+<p>好的研究任务从结果出发。例如，请参与者打开项目，指出预览金额的计算规则，说明判断依据，并把光标定位到准备检查的位置。任务描述用业务意图，避免提前给出目录、功能入口或搜索关键词。完成任务需要找到正确的文件和位置，并给出足以区分计算文件与展示文件的判断依据。记录命令次数时应保留完成质量，因为同样四步，可以是有效核对，也可能是连续试开后恰好选对。</p>
+<p>任务可以给两种起始线索。一种是「调用金额预览时需要核对折扣是否参与计算」，只提供工作目标。另一种提供确切文件名，但保留同名候选。用两份复杂度相近、名称不同的样例轮换顺序，避免前一轮熟悉的目录带到后一轮。即便采用同一人分别完成两轮，也应记录他是否已经在测试中学到了命令或结构。研究关注的是线索差异引起的路径变化，因此不能把第一次摸索和第二次重复的用时直接归因给入口。</p>
+<p>招募可把工具熟悉度和项目熟悉度交叉起来。例如在熟悉工具的参与者中，同时纳入熟悉项目和初见项目的人。这样可以观察，熟练用户放慢速度究竟因为工具入口难找，还是因为项目本身缺少可理解的结构。另行覆盖实际使用的键盘导航、屏幕阅读器、放大界面等路径。人数有限时可以先做形成性研究，识别关键障碍和潜在机制，报告参与者构成、场景和所见行为。想要比较比例、频次或者给出整体改善幅度，需要更明确的采样与实验设计。所见个例可以提示故障模式，代表不了产品用户分布。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>要区分的条件</th>
+<th>给参与者的线索</th>
+<th>观察什么</th>
+<th>可能改变的设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初见项目，只知道任务</td>
+<td>描述预览金额与折扣的关系</td>
+<td>从哪里建立目录和模块的概念，误开时靠什么判断</td>
+<td>默认暴露的结构入口、模块标签、上下文</td>
+</tr>
+<tr>
+<td>知道文件名，项目里有重名</td>
+<td>提供 <code>preview-total.js</code></td>
+<td>何时看到目录，怎样分辨候选，是否提交后才察觉</td>
+<td>搜索结果的信息字段、排序和选中状态</td>
+</tr>
+<tr>
+<td>已在正确文件，知道想查的逻辑</td>
+<td>描述计算职责或给出符号名</td>
+<td>如何从文件切到函数，如何在错误运用时返回</td>
+<td>文件内导航入口、符号列表和位置恢复</td>
+</tr>
+<tr>
+<td>主要通过键盘或屏幕阅读器</td>
+<td>保持同一任务目标</td>
+<td>能否到达候选、获知选中项与目录，并在关闭后继续</td>
+<td>可聚焦的操作、结果朗读、退出后的焦点</td>
+</tr>
+</tbody></table></div>
+<p>设想一条只用于演示的记录。参与者有 VS Code 操作经验，拿到文件名后用 Quick Open，结果首项是展示文件。他提交首项，看到函数名之后主动返回。访谈若只问「搜索体验怎么样」，可能得到「挺顺畅」的答复。能转成设计信息的记录应该包含他在提交前看到什么、作出什么判断、提交后依赖哪条证据修正，以及这次修正造成的任务成本。随后再询问他是否看到了目录，是否理解两个路径分别代表什么。看到却不懂，可能是标签语义的问题。没看到，可能是呈现位置、对比、被截断或朗读方式的问题。两种解释导向不同改动。</p>
+<p>同一行为还可能有第三种解释。有人故意先看展示文件，通过调用关系找到计算位置。这条路线有意利用了项目结构，不能简单计为误选。可以把「打开哪个文件」和「把哪个文件当成修改目标」分开记录。前者是过程，后者是判断。访谈里用「你接下来准备验证哪里」来核对他的意图，有助于避免把探索写成错误。对于高风险任务，真正值得阻止的是用户在缺少分辨依据时提交了错误目标。</p>
+<p>可以把研究做成迭代过程，先摸清使用情境，再用原型验证设计假设。ISO 9241-210 将以人为中心的设计活动置于交互系统的生命周期中，这意味着发布后的使用结果也能成为修订需求的依据。可用性走查揭示用户如何选错，项目交接访谈说明错误会在哪里造成返工，匿名统计可以观察相关路径的出现条件，但记录打开或切回的次数无法单独说明原因。收集使用数据时，可记录候选数、是否出现同名、是否确认、是否短时间再次定位等事件。用样例路径、散列或分类只记录必要字段，避免把代码和真实目录内容变成研究数据。这里最重要的是保留能够排除不同解释的事实，再决定该修改哪一层。 <a target="_blank" rel="noopener noreferrer" href="https://www.iso.org/standard/77520.html">ISO 9241-210:2019</a></p>
+<h2 id="section-3">三、信息架构的推导，从知道什么到怎样定位</h2>
+<p>VS Code 的 Explorer 提供工作区的可见层级。它的价值首先出现在目标还不够精确的时候。文件在左侧树上隶属于目录，展开节点可以看到同层对象；进入某份文件后，编辑区上方的 Breadcrumbs 可继续提供其层级位置。以示例项目为例，文件名只说明内容与预览金额有关，目录表达计算和展示的分工。用户可以在打开之前借助树判断，也可以打开之后用路径和文件内容核对。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/userinterface">VS Code 用户界面</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/editingevolved">VS Code 代码导航</a></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-user-evidence/explorer-context.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-user-evidence/explorer-context.png" alt="VS Code Explorer 展开两个不同目录，编辑区显示负责计算的一份同名文件" width="1280" height="375" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1。左侧目录树暴露了同名文件的不同归属，编辑区的路径继续提供核对依据。 <a href="assets/article-media/vscode-user-evidence/explorer-context.png">查看原尺寸</a></figcaption></figure>
+
+<p>把文件树放在编辑区旁边，意味着用户可以一面查看内容，一面保留项目范围。这里能推导出一个具体的布局理由。需要反复用结构解释内容时，导航与内容共存有价值，用户无须记住一串路径才能比较当前文档和相邻文件。它的成本是占用横向空间，窄窗口里路径和代码都可能被截断。若合作项目本身使用缩写或混乱命名，树提供的关系依然真实，但解释力会下降。此时仅扩大侧栏不够，可能需要额外借助项目文档、链接说明或符号搜索，设计判断要跟随问题来源。</p>
+<p>Quick Open 对另一类情境更有效。用户知道文件名或片段，可以用输入缩小候选并直接进入目标。两个同名文件在这里成为同一列表内的相邻对象，互相区别的目录信息必须同时出现。当目录是唯一可见的判断根据，把它弱化到难以阅读，或者在宽度受限时刚好截掉 <code>calculation</code> 和 <code>display</code>，相当于把判断时点推迟到打开之后。虽然用户能够返回再选，频繁试开会减少检索带来的效率收益。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/tips-and-tricks">VS Code 使用技巧</a></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-user-evidence/quick-open-two-paths.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-user-evidence/quick-open-two-paths.png" alt="VS Code Quick Open 搜索 preview-total.js，展示同名结果及其不同目录" width="1280" height="375" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2。快速定位仍需要核对目标。两条结果的文件名相同，目录是提交前可用的区分信息。 <a href="assets/article-media/vscode-user-evidence/quick-open-two-paths.png">查看原尺寸</a></figcaption></figure>
+
+<p>Pirolli 和 Card 用「信息气味」（information scent）描述人如何通过眼前的线索判断下一处信息是否值得查找。应用在这组结果上，文件名越能呼应任务，用户越容易决定是否打开。重名让这项线索失去区分力，目录才在此时补上辨认依据。目录也可能缺乏解释力，例如团队用 <code>core</code> 和 <code>client</code> 区分两部分工作，初来者未必懂得两词的对应关系。研究要分别检验线索看不看得见、看见后能不能读懂。前一种问题可以改视觉层级或截断规则，后一种问题可能需要补充更有意义的名称或上下文。 <a target="_blank" rel="noopener noreferrer" href="https://attachments.are.na/29042871/7fad202b560b6594a885b275aded29f9.pdf?1719413654=#page=5">Pirolli 与 Card，Information Foraging，1999，第 646 页</a></p>
+<p>这两条路径的合理性来自不同的输入条件。树形结构可以用关系组织未知对象，检索可以压缩已知目标的访问距离。入口之间也应保持对象身份的一致性。在树上认识的是 <code>calculation</code> 目录里的文件，在搜索结果中应有足够的信息认出同一个对象，在打开后应继续能确认它。从信息架构的角度看，目录、结果和编辑区是同一对象在不同任务阶段的三种呈现。只优化单个入口，很容易把原来具备的辨认线索在途径之间丢掉。</p>
+<p>多入口有维护成本，需要对应不同的访问条件。如果同一对象在多个位置可以访问，只有每条路径都对应可靠的用户线索，维护成本才值得。假如文件集合很小、用户很少重复定位，增加一套全局搜索会给词条、排序、状态和键盘操作带来长期维护。反过来，几百份同类文件让树的查找成本增高，搜索提供明确收益。也可以先核对已有入口是否承载了全部需要，再决定继续丰富它，还是为高频任务给一条更短的访问路径。</p>
+<p>信息层级还要考虑错误后果。结果列表薄一点、干净一点，仅当删减的信息很少参与判断才成立。同名对象也许很少出现，但一旦误认就会修改错误文件。设计可以优先保留只有在歧义发生时才成为关键信息的字段，或为它留出稳定位置。至于路径始终显示、重名才强调、还是窄宽下优先保留区分片段，适合做原型对照。在截图上同样整齐的两种方案，在阅读和确认时可能表现不同。</p>
+<h2 id="section-4">四、同一个搜索形态，为什么要区分文件、命令和文件内符号</h2>
+<p>定位文件只解决了「在哪一份文档」的问题。文件打开之后，用户需要找到函数或其他代码结构，判断规则在哪里实现。VS Code 在这一步提供文件内符号导航，也把相关命令放进命令面板。命令面板的检索对象是动作，例如「Go to Symbol in Editor」。执行该动作后，文件内符号列表的检索对象才是当前编辑器里的代码符号。Quick Open、命令面板和文件内符号导航都借助键入和列表选择，承载的是三种不同的任务范围。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/editingevolved">VS Code 代码导航</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/reference/default-keybindings">默认快捷键</a></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-user-evidence/command-palette-symbol.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-user-evidence/command-palette-symbol.png" alt="VS Code 命令面板列出当前文件符号和整个工作区符号两种命令" width="1030" height="238" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3。命令面板分别列出编辑器和工作区两个作用域。使用者在此处选择接下来要执行的操作。 <a href="assets/article-media/vscode-user-evidence/command-palette-symbol.png">查看原尺寸</a></figcaption></figure>
+
+<p>这种区分关系到语义安全。假如把文件、命令和符号收进没有分区的列表，用户输入「预览」后，排在首位的可能是文件，也可能是某个可执行命令。业务词碰巧与命令相近时，回车的含义便取决于排序。把操作与对象分开，能够让用户在输入之前就形成较可靠的预期。统一入口在高频任务中有便利，实施时仍要明确结果类别、默认选中规则以及作用范围。当结果具有不同程度的副作用，类别信息应当在提交前就可读。</p>
+<p>命令命名也是一项信息架构工作。「前往符号」对于已经理解符号概念的人很精确。初次接触工具的人可能只会说「我要找这个文件里算价格的函数」。研究可以把这一类表达记录下来，验证用户会从哪里开始，何时理解「符号」，在哪个区域期待找到功能。可考虑的设计包括让相关菜单与编辑区语境一致、提供包含用户词汇的帮助，以及让指令中保留明确的范围词。精确术语与入口可发现性可以共同成立，评审时要看对象和任务是否清楚，不能仅按字数给标签打分。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-user-evidence/symbols-in-editor.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-user-evidence/symbols-in-editor.png" alt="VS Code 当前文件的符号列表中显示 calculatePreviewTotal 和其他符号" width="1030" height="238" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4。文件确定之后，符号列表把定位范围缩至当前文档，展示可用的具体落点。 <a href="assets/article-media/vscode-user-evidence/symbols-in-editor.png">查看原尺寸</a></figcaption></figure>
+
+<p>符号导航也有适用条件。不同语言及其支持方式会影响可用的导航能力。遇到只有纯文本、代码暂不能解析、支持尚未就绪或者用户记不得任何名字时，列表呈现和失败反馈需要另行判断。比如一次查询空了，原因可能是当前文档没有对应的符号，也可能是查询被限定在错误范围。提示文本只写「无结果」很省空间，用户却无法决定换关键词、换范围，还是去检查文件类型。对照实验可以给同样的空界面加上当前范围与下一步，看用户能否在没有主持人提示的情况下继续任务。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/editingevolved">VS Code 代码导航</a></p>
+<p>给入口加快捷键也需要验证。图 3 里快捷键随命令出现，帮已找到命令的人建立下一次的使用记忆。先选择可发现的菜单或命令面板，再逐渐记住快捷键，是可能出现的学习路径。如果首次任务必须先背下一组组合键，学习负担就跑到了定位任务之前。经验用户的需求通常是在已知目标时少走重复步骤，新用户需要足够线索形成下一步判断。一个界面能否同时支持这两件事，要检查入口何时出现、交流术语在哪里被解释，以及用户在误入或取消时可以返回哪里。</p>
+<h2 id="section-5">五、把学习当成任务阶段，设计引导的起点和终点</h2>
+<p>VS Code 可以从 Help 菜单打开 Welcome，Welcome 中提供 Walkthroughs。公开文档将 Walkthroughs 描述为帮助学习和配置 VS Code 的逐步引导，并支持显示进度。它让教程成为可再次访问的资源。用户在编辑时发现某个概念不懂，可以有意识地回到帮助入口，后续依然从工作区继续任务。欢迎页与主工作区承担不同职责，一个支持开始学习，另一个支持处理真实文档。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/tips-and-tricks">VS Code 使用技巧</a></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-user-evidence/welcome-walkthroughs.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-user-evidence/welcome-walkthroughs.png" alt="VS Code Welcome 页面显示开始操作和 Walkthroughs 教程入口" width="810" height="253" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5。Welcome 的 Start 和 Walkthroughs 区域，引导入口可从 Help 再次打开。 <a href="assets/article-media/vscode-user-evidence/welcome-walkthroughs.png">查看原尺寸</a></figcaption></figure>
+
+<p>首次体验的评审需要先明确第一个有用成果。有的人从空白状态开始，目标是把已有项目打开并找到正确的编辑区；有的人在项目中途接手，目标是让工具打开目标文件并判断在哪个目录。两种情境可能都发生在首次使用，但前者需要项目进入路径，后者需要方向感。用「是否完成欢迎页全部步骤」衡量两种人，容易把真正的任务完成漏掉。研究更适合分别观察，用户能否不借助主持人打开有内容的工作区，能否在进入之后正确解释自己当前看到的对象，以及下一次是否还需要完整引导。</p>
+<p>引导出现的时机决定它是否有帮助。假如用户已经通过外部文件管理器打开项目，强行拦住他介绍怎样再打开一个项目，会延长任务。相反，如果一个空白窗口没有明确告诉用户可以打开文件夹、从已有项目进入或开始练习，主动给一条可执行的下一步有价值。可以比较空窗口、已有项目、从教程回来及打开不受支持内容四种状态。观察各自需要哪一步提示，以及什么时候继续引导会打断用户。</p>
+<p>引导是否能退出也是流程的一部分。一个用户完成了前两步，切到工作区查看真实代码，之后又想查第三步。是否能够从帮助入口找回说明？切换之后能否定位回刚刚的文件和位置？在设计原型时，需要安排一次离开再返回的任务，确认帮助页消失后，人能继续工作。只让参与者阅读完整引导，无法检验中途退出，也无法知道教程能否在后续真实问题中被找回。</p>
+<p>从群体差异推导到学习设计时，可以保留两个层级。基本层先让任务可进行，例如在没有文件时知道从哪里开始，在找到文件后看得见当前上下文。进阶层帮助形成可复用的操作方法，例如用户通过命令菜单找到一次符号导航，自然看到快捷键，从而逐渐减少操作开销。基础任务是否可达应独立验收，进阶入口的目标才是减少重复步骤。功能随经验逐步可见也有反例。低频但关键的帮助、取消或恢复需要在问题发生时能找到，没必要等用户进入所谓的高级模式。</p>
+<h2 id="section-6">六、颜色、密度和无障碍应该由什么决定</h2>
+<p>把「界面配色」放回定位任务里，要先明确哪些对象、关联和状态需要被快速分清。在同名文件的结果里，文件名是查询匹配的对象，目录是区分候选的依据，选中指示说明按回车会发生什么。这三类信息具有不同层级，但每一项直接影响判断。设计师可以使用字号、间距、位置、背景和边框建立结构，还需要保证目录文字能被看见，选中项能被识别。要是路径颜色变淡后用户频繁依赖顺序猜测，说明目录的层级处理损伤了任务，结果列表再紧凑也需要回调。</p>
+<p>显示条件变化时，应优先保住对象与状态的含义。VS Code 提供高对比度主题，公开文档还介绍了缩放、屏幕阅读器支持和多种键盘操作。把同一份代码切到高对比度主题后，颜色、边界及视觉权重可以发生变化，目录名、代码文字和位置秩序依然提供基础判断。截图能够展示主题的实际呈现。是否适合某位具体用户，需要在他使用的显示与输入组合下完成任务，再看阅读、辨别和操作表现。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/accessibility/accessibility">VS Code 无障碍文档</a></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-user-evidence/high-contrast-editor.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-user-evidence/high-contrast-editor.png" alt="VS Code 使用深色高对比度主题显示同一份计算文件" width="1280" height="375" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6。切换主题后，边界和文字用不同的视觉方式呈现，文件路径与内容关系仍可对照。 <a href="assets/article-media/vscode-user-evidence/high-contrast-editor.png">查看原尺寸</a></figcaption></figure>
+
+<p>颜色有情绪和识别价值，也可以是界面有意表达的风格。要支持「这里增加更鲜明的强调色」这样的决定，需要先明确它服务的对象或效果。比如研究发现很多人找不到当前编辑位置，可以评估在活动文件或焦点边界加入更易辨认的标记。任务可以要求参与者从搜索列表退出后指出焦点位置，观察新增强调色是否只是抢眼，还是帮助他们准确继续操作。如果目标是品牌感受，就让用户在有代表性的真实页面和阅读时长下评价，再检查结果与可读性、疲劳或组织结构是否冲突。一个界面全局更鲜艳，与某个关键状态更清楚是两项不同的设计判断。</p>
+<p>对于路径、焦点、错误和状态变化，单靠色相传递含义会留下信息缺口。WCAG 2.2 关于颜色使用的要求适用于 Web 内容，也可作为桌面案例的参照。即便同样的高亮色难以区分，用户仍应能从文字、位置、形状或边界理解关键状态。对于使用辅助技术的路径，还应另查这些信息有没有被正确传递给辅助技术。两项检查针对不同问题，只做视觉对照无法确认程序语义和朗读。 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">W3C 关于颜色使用的说明</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/accessibility/accessibility">VS Code 无障碍文档</a></p>
+<p>「交互简单」同样应该转成操作条件。简化有时意味着合并重复步骤，有时意味着减少回忆，也可能要求容许更多必要的判断时间。例如同名候选出现后，用户需要核对目录，再用回车打开。去掉核对信息看起来更简单，实际上把确认移到了返工阶段。反过来，为每次打开普通文件都弹确认会打断高频动作。应把判断成本投入到真正发生歧义的地方，区分什么动作适合立即完成，什么需要可见的依据，什么要提供可撤回的过渡。</p>
+<h2 id="section-7">七、用键盘走完整条链路，才能看见焦点与恢复问题</h2>
+<p>VS Code 的 Accessibility Help 可以提供当前情境下的操作帮助。走查时，在代码编辑器获得焦点后打开了相应面板，帮助内容明确告知当前位置是代码编辑器，并给出与屏幕阅读器相关的配置说明。官方另有 Accessible View，用于以更适合阅读的方式访问某些悬停提示或内联内容。两者服务的任务不同。前者帮助了解当前位置和操作方法，后者让某些原本以其他方式出现的内容可以在辅助视图中进行阅读。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/accessibility/accessibility">VS Code 无障碍文档</a></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-user-evidence/accessibility-help.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-user-evidence/accessibility-help.png" alt="VS Code 在代码编辑器上下文中打开 Accessibility Help，显示当前环境和操作提示" width="923" height="207" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7。无障碍帮助以当前编辑器为语境，给出可查阅的操作提示。 <a href="assets/article-media/vscode-user-evidence/accessibility-help.png">查看原尺寸</a></figcaption></figure>
+
+<p>这个例子直接影响原型的范围。画出「输入框＋结果列表」之后，仍需要说明打开时焦点放哪，移动候选时什么内容被读取，用户如何感知当前结果范围，关闭后焦点移回哪里。以同名文件为例，如果视觉上能看到路径，辅助技术只读了两个完全相同的文件名，用户仍得用打开后试错来判断。验收应使用键盘和实际屏幕阅读器，检查用户在提交前是否可以得到足以区分的目录信息。截图提供界面证据，真实辅助技术反馈应在销项前补验。</p>
+<p>焦点恢复的必要性取决于进入前的任务。有人在代码中间查看实现，打开符号列表只是为了确认其他函数是否存在，按下 Escape 希望回到刚才的位置。有人从命令面板进入符号列表，取消后希望可以继续工作，也需要明确发生了什么。还有人正从侧栏核对两个目录，关闭弹层后应该能辨认自己回到了哪个区域。设计应写清楚最近的稳定焦点、清空状态与取消操作的预期效果，并把发起位置和回退目标作为不同路径的测试变量。</p>
+<p>浏览和提交也需要独立定义。上下键移动列表选择属于浏览，回车通常代表确认。若选择移动时编辑区会预览代码，用户可能把背景变化误解为已经提交。可以在原型上确认预览时哪个区域保持控制权，是否继续读得见当前候选，退出预览后应还原什么。对于纯导航，及时预览有助于判断。对于真正写入数据的动作，浏览阶段应避免留下修改。这类区分通常只在原型能运行、研究任务要求中途取消时才会暴露，正常路径的静态界面图很少触及它。</p>
+<p>还要考虑焦点来源变化。一名只用键盘操作的人，由于滚动列表的途中进入别的窗口，再切回来时，可能需要重新辨认焦点。一名使用放大界面的用户，屏幕容纳的行数减少，候选与搜索范围可能需要滚动才能同时看到。此时有意义的设计讨论是，关键上下文是否与焦点一起可见，是否能顺序回到输入区，是否会因变化丢失路径。用这类真实使用方式做任务，能把「键盘用户也能用」改写成一组明确的交付条件。</p>
+<h2 id="section-8">八、全链路交付怎样从一句用户观察展开</h2>
+<p>把假设写完整，可以形成这样一段评审材料。</p>
+<blockquote>
+<p>在项目结构陌生且已知文件名的任务中，用户可能遇到同名候选。若列表在确认前缺少可辨认的目录，用户容易靠排序猜测，打开后才判断文件职责。先让目录出现在可核对的位置，再验证误认和返工是否降低。</p>
+</blockquote>
+<p>这段话包含适用情境、受影响的判断、候选方案和验证方式。它仍是一项需要研究的假设，所以可以被反证，例如测试发现目录一直可见，真正误导用户的是名称不表达职责。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>交付环节</th>
+<th>从同名文件场景推导的产出</th>
+<th>验收时追问</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>场景与研究</td>
+<td>已知线索、项目熟悉度、输入条件、错误后果</td>
+<td>用户何时把打开的对象认定为修改目标？</td>
+</tr>
+<tr>
+<td>需求与优先级</td>
+<td>在确认前可辨认同名目标，并支持取消和恢复</td>
+<td>区分依据对视觉使用和辅助技术是否都可获得？</td>
+</tr>
+<tr>
+<td>信息架构</td>
+<td>结果字段包含名称与归属，打开后的路径可核对</td>
+<td>同一个对象跨越树、检索结果和内容区时能否被认出？</td>
+</tr>
+<tr>
+<td>交互流程与原型</td>
+<td>输入、移动选择、确认、取消及候选失效</td>
+<td>光标、焦点与任务结果在每次状态转换后在哪？</td>
+</tr>
+<tr>
+<td>界面与验收</td>
+<td>路径层级、选中样式、窄宽布局、辅助技术测试</td>
+<td>选择更少视觉元素之后，是否仍能正确作出判断？</td>
+</tr>
+</tbody></table></div>
+<p>在需求层，把「允许区分同名文件」写成「当查询返回同名文件时，用户在确认前能够通过路径区分候选，且用键盘移动选中项时能够获知当下即将打开的对象」。这里暂时保留路径作为现有原型的字段。要是参与者看得见路径却仍理解不了职责，需求可以上移到「给出辨认职责的有效线索」，再研究显示项目语义、显示片段或联动文件预览是否更有效。需求仍然围绕候选辨认，评审可以比较多种实现方式。</p>
+<p>在信息架构层，定义结果对象的身份。名称服务检索，路径服务区分，完整位置服务复核，在编辑区中使用一致的词汇。明确路径作用的是当前工作区还是工作区内的某个根目录，因为不同根目录也可能拥有同样的相对路径。如果这个条件确实出现在支持范围中，给出根目录标签或者能够查询完整位置的办法。对根目录下同名路径从未发生的项目，可以先验证目录就足够，减少日常列表上不必要的信息。</p>
+<p>在交互原型层，至少做三条路径。第一条是在已知文件名的条件下选中正确的候选并定位函数。第二条在看到候选之后取消，检查有没有回到发起前的位置。第三条使候选在确认时已失效，例如测试中模拟文件被移动，检查用户是否明白发生了什么，以及查询条件是否还在。它们分别暴露判断、恢复和异常反馈的问题。为避免反过来让实现细节主导设计，可以先用能切换状态的原型测试信息，再与研发确定哪些状态需要真实数据和异步处理才能覆盖。</p>
+<p>在界面交付层，说明标题、路径及状态在宽屏和窄屏中的表现。优先保留差异片段的方案，需要规定差异片段如何确定，以及什么时候能读到完整路径。针对多语言、双向文字或较长文件名，可以拿真实长度的样本检查。至少把桌面双栏、半屏窗口、放大显示、键盘、使用屏幕阅读器列为需要选择测试的场景，并根据产品支持范围排序。视觉稿难以表达的字段，例如朗读名称和读出顺序，应写入交互说明，便于研发实现和测试复查。</p>
+<p>在验收层，正确率、首次确认时间、误认后的恢复成本应分别定义。正确率的分母是进入该任务并已有确认机会的人次，跳过或放弃需另记。计时从给出场景线索开始，终点是用户确认了正确文件和位置。恢复成本可记误开次数、从察觉到回到正轨的时间、是否依赖主持人提示。常规无重名任务也要复测，用来检查新增路径信息是否拖慢既有访问。低频但高损失的错误可以设为独立的发布验收项，避免被综合平均时间盖过去。验收阈值应在比较前依据基线、承受的错误成本和样本规划确定。</p>
+<h2 id="section-9">九、评审时，怎样判断一项推导是否需要改写</h2>
+<p>可以先追问「最早在哪一步出现偏差」。如果用户不知道项目从哪里进，问题出在启动或引导。已经打开项目但不知道如何利用目录，问题可能出在概念解释或项目组织。已经用搜索找到了候选却认错，优先检查结果判断。知道正确目标但无法通过键盘到达，需要检查交互可达性。都归为「找不到文件」会得到一个含糊结论，团队很容易把侧栏重画一遍，却没碰到真正发生错误的地方。</p>
+<p>第二个问题是「哪种新证据会推翻这项判断」。假如目录提高了误选后的恢复速度，但对首次确认完全没影响，说明它的主要价值可能在打开后的复核，而非搜索结果本身。若用户从未看候选，因为他相信回车一定打开最近那一份，设计还应检验默认选中、最近记录的提示或快捷动作的预期。若陌生项目和熟悉项目都出现同样的问题，原先围绕项目经验定义的群体差异就需要重新审视。写明反证能减少评审用自己的使用习惯替代他人的情境。</p>
+<p>第三个问题是「用最小改动，怎样判断困难是否被解决」。可比较两个都允许搜索的方案，一种保持目录作为低层级辅助文字，另一种在出现重名时显著展示可区分的目录部分。给相同难度的匹配任务，观察首次确认、误认、理解和键盘路径。若视觉误认减少但屏幕阅读器仍只报文件名，至少能知道视觉方案处理了一部分问题，辅助技术的字段还需要验证。若两个方案都不改善，先返回访谈和行为记录，找出用户在作判断时真正需要的信息。减少一次改版的范围，有时比交付看起来完整的稿件更有利于验证。</p>
+<p>第四个问题是「哪批需求互相冲突，以及谁承担代价」。给所有项目显示更多路径，可能让大项目中重名对象更易辨认，也可能在窄窗口中让简单任务变得拥挤。把引导做成首次必经步骤，可能提高教程打开率，也可能让已有目标的人推迟进入工作区。选择时需要明确，哪种错误必须避免，哪些人可以通过设置或次级入口获得支持，哪些改善应随证据分阶段交付。出现在样本里的问题频次小，依然可能有很高的错误代价。用户提出偏好很频繁，也未必代表它足以支配主要流程。</p>
+<p>回到案例，群体分析最终需要交代的是使用者当时知道什么、想确认什么、受什么条件约束。Explorer 让目录关系随手可见，Quick Open 把文件名和归属变成提交前的线索，符号导航让判断继续落到具体实现，帮助入口和焦点设计让人可以学习、退出和恢复。每一种界面安排都可以追溯到用户在流程中的一次判断。评审拿着这条链路去看配色、布局和交互时，就能具体问出「改了哪个判断条件」「何时有效」和「怎样知道真的改善了」。</p>
+<h2 id="section-10">相关延伸阅读</h2>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-information-architecture.html">Visual Studio Code 的信息架构：工作台如何组织文件、任务与项目边界</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-long-file-navigation.html">VS Code 长文件导航分析</a></li>
+</ul>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
