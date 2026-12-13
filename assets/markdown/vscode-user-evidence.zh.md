@@ -169,3 +169,4 @@ VS Code 的 Accessibility Help 可以提供当前情境下的操作帮助。走�
 
 - [Visual Studio Code 的信息架构：工作台如何组织文件、任务与项目边界](https://lipengfei.top/vscode-information-architecture.html)
 - [VS Code 长文件导航分析](https://lipengfei.top/vscode-long-file-navigation.html)
+- [Visual Studio Code 的视觉风格定义：从设计方向到界面规则](https://lipengfei.top/vscode-visual-direction.html)
