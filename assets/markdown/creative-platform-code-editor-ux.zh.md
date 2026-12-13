@@ -77,3 +77,7 @@ AI 辅助：Codex
 这个模块最有价值的优化，是让创作者在写入之前能确认对象和落点，在写入之后能继续填写、回看或撤销。先把这条任务走通，再判断哪些控件值得常驻、哪些只应在当前操作时出现，布局就有了清楚的依据。
 
 相关阅读：[从 VS Code 学习功能布局：入口、对象与操作结果](https://lipengfei.top/vscode-layout-thinking-beginners.html)
+
+## 相关延伸阅读
+
+- [预览窗口的交互设计：从 Godot 与 VS Code 看运行控制、全屏与对象操作](https://lipengfei.top/preview-window-controls.html)

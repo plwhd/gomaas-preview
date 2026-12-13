@@ -146,3 +146,7 @@ Sellen、Kurtenbach 和 Buxton 在一项文字编辑实验中研究过模式错�
 - [VS Code 调试](https://code.visualstudio.com/docs/debugtest/debugging) · [自定义布局](https://code.visualstudio.com/docs/configure/custom-layout) · [Zen Mode](https://code.visualstudio.com/docs/editing/getting-started/userinterface#_zen-mode)
 - [Sellen、Kurtenbach 与 Buxton 关于模式错误与感知反馈的研究](https://doi.org/10.1207/s15327051hci0702_1)
 - [W3C 标签页模式](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) · [单选组模式](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) · [用色](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
+
+## 相关延伸阅读
+
+- [预览窗口的交互设计：从 Godot 与 VS Code 看运行控制、全屏与对象操作](https://lipengfei.top/preview-window-controls.html)
