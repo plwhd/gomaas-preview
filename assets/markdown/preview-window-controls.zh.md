@@ -233,3 +233,4 @@ Godot 在这件事上给了一个很清楚的例子。通过运行中的嵌入�
 
 - [Visual Studio Code 的工作台切换：功能定义如何决定入口、状态和图标](https://lipengfei.top/vscode-workbench-switching.html)
 - [创作平台代码编辑器的体验优化：从选中对象到写入代码](https://lipengfei.top/creative-platform-code-editor-ux.html)
+- [预览窗口的产品定义：从查看结果到验证改动](https://lipengfei.top/preview-definition.html)
