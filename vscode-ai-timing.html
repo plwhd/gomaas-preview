@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="同一次停顿，用户可能在等补全，也可能正在核实规则。结合 VS Code 的行内建议、选区入口和远距离编辑，分析 AI 何时应主动出现、何时应等待调用，以及如何验证介入后的任务体验。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-ai-timing.zh.md" download="AI 辅助交互的介入时机：从 VS Code 看用户任务、认知负荷与注意力分配.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI 辅助交互的介入时机：从 VS Code 看用户任务、认知负荷与注意力分配</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-15">2026.12.15</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：人机交互　·　AI 辅助　·　Visual Studio Code　·　认知负荷　·　注意力分配　·　交互时机</p></div><div class="article-content porter-article">
+<p>晚上十一点五十分取车，第二天零点十分还车。租了几天？</p>
+<p>如果每二十四小时计一天，不足一天也收一天的钱，答案是一天。如果统计这辆车在哪几个自然日被使用过，答案是两天。如果只统计已经过去的完整二十四小时，答案是零天。</p>
+<p>带着这三个答案，看一眼 Visual Studio Code 里的这段灰字。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/js-suggest.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/js-suggest.png" alt="VS Code 中用户写下计算日期间隔的函数名，光标后的灰色建议把时间差除以一天的毫秒数并四舍五入" width="1000" height="302" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1。GitHub Copilot 的行内补全。第一行是已经写下的函数声明，下面的灰字是候选内容。先看最长一行里的 Math.round。来源为 VS Code 官方文档。 <a href="assets/article-media/vscode-ai-timing/js-suggest.png">查看原尺寸</a></figcaption></figure>
+
+<p>第一行的函数名可以读成「计算两个日期之间相差的天数」。光标停在左花括号后面，Copilot 已经给出了下面几行。它把两个时刻相减，除以一天的毫秒数，再四舍五入。假设输入包含前面那两个具体时刻，时区相同，中间只过了二十分钟，这段建议会给出零。</p>
+<p>看起来它答对了第三个问题。把还车时间推迟到第二天下午两点十分，再算一次。过去了十四小时二十分钟，仍然没满二十四小时，四舍五入却已经得到一。第一次恰好相同的结果，掩盖了两条不同的规则。</p>
+<p>这张官方截图演示的是日期计算。租车情境是为了读懂它而加的一道题。对 UI/UX 设计师来说，最值得停下来的地方在第一行末尾。假如写代码的人已经决定按四舍五入计算，那几行灰字来得正好。如果他停下来，正准备向同事确认「一天」的含义，眼前却先出现了一份完整答案，他现在多了一件事要做，判断这份答案里悄悄替他作了哪些决定。</p>
+<p><strong>同一段建议、同一个位置，甚至同样长的一次停顿，可能对应两种截然不同的介入时机。</strong> 设计师要判断的是，此刻让人读一遍这段建议，能帮他接着完成原来的工作，还是会让他提早开始检查一件尚未想清楚的事。</p>
+<h2 id="section-1">一、先找出用户正在做的那一步</h2>
+<p>把图 1 放进界面评审，大家很容易围绕灰字讨论。颜色够不够明显，字号要不要小一点，是否应该补一个接受按钮。这些细节确实会改变阅读体验。要判断朝哪个方向改，得先把截图发生前的几十秒补回来。</p>
+<p>设想第一种经过。一位开发者刚读完一份明确的统计说明，报表允许按最近的整天取值。他已经在旁边一列用过相同算法，正在补齐最后一列。写完函数名，他接下来要做的主要是把两次日期转换、一次减法和取整写出来。看到灰字，他可能只需要核对起止顺序、换算单位和取整方法。几个关键位置都在眼前，按一下键就可以接着写测试。</p>
+<p>再设想第二种经过。开发者刚收到一句「麻烦把租用天数加上」，正试着用函数名给这个需求留个位置。他想起跨午夜会有歧义，准备回到需求记录找例子。此时出现完整实现，即使没有弹窗，也改变了眼前最自然的下一步。原本要去找依据，现在低头就能审阅一份看起来已经可以用的解法。</p>
+<p>两种情况都可能发生在熟练的开发者身上。差别在于，接下来这一步的做法，他心里有没有数。</p>
+<p>Shraddha Barke、Michael B. James 和 Nadia Polikarpova 在<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2206.15000">《Grounded Copilot》</a>中观察了二十名参与者使用 Copilot 完成编程任务的过程。他们将交互归纳为两种模式。处于加速模式时，人已经知道下一步要做什么，借助建议更快完成。处于探索模式时，人还在寻找可行的方向，会借助生成结果了解有哪些可能。</p>
+<p>对界面设计很有用的一点，是这两种模式可以在同一个任务里交替出现。刚开始写日期转换时，开发者很确定。读到取整方法时，他意识到业务规则有缺口，转入探索。等同事确认口径以后，他又可以很快补完剩余逻辑。给用户贴一个「新手」或「专家」的标签，很难据此决定这一秒该不该出现整段代码。</p>
+<h3 id="section-2">用户知道下一步时，为什么还要 AI</h3>
+<p>假如团队已经有一个专门计算租期的公共函数，用户只是忘了它叫什么，最省心的帮助可能是从项目符号中找到原有函数，顺便展示参数说明。重新生成一段公式会引入一个新的维护位置。以后计费规则变化，两处都得改。若反复出现的是格式完全相同的测试骨架，固定代码片段也能保留团队习惯，使用者知道每次展开会得到什么。</p>
+<p>AI 更值得尝试的情形是，任务有一部分可以顺着已有内容推断，又有一部分每次都会变化。比如前面已经写了两组日期测试，接下来想按相同结构补一个跨午夜的例子。复制旧例子要逐个改掉名称、输入和预期值。行内建议若能顺着当前上下文把它们列齐，人就可以把精力放在核对这几个差异上。这个优势成立的条件，是读一遍候选、发现并修正差错的成本，确实低于自己改那几处。后面的体验验证就要把两种做法放到一起比较。</p>
+<h3 id="section-3">探索时也可能很需要一份完整的建议</h3>
+<p>这里有一个值得保留的反例。一个人从没写过日期计算，连该查哪个词都不知道。一份具体实现能让他第一次看见需要处理的几个步骤。他可以指着取整这一行继续问，为什么在这里要这么做。对他来说，完整建议提供了一个可以讨论的对象。</p>
+<p>所以，不能简单规定用户越不确定，系统就越应该安静。更好的区分是，用户此刻想不想先看一种解法，以及他是否知道还有别的解法。如果他主动问「给我看一种实现」，完整例子很有用。如果他正在确定什么才算一天，把某一种实现放到即将写入的位置，就要格外在意它是否容易被当成已经选定的规则。</p>
+<p>设计稿里可以给同一张界面各写一行任务说明。一行写「我知道方法，帮我把它写完」，另一行写「我还没选方法，想知道差别」。只改这两行，接下来有关界面布局的讨论就变得具体了。前者最好贴近输入点，后者可能需要同时看到两种算法、一个跨午夜的例子和原来的需求文字。</p>
+<h2 id="section-4">二、光标停了，人的工作还在继续</h2>
+<p>在代码编辑器里，输入速度是很容易观察的信号。连续敲击、短暂停顿、删除再输入、选中一段文字，系统可以记录这些事件。困难在于，键盘空闲的那段时间，恰好可能是人最忙的时候。</p>
+<p>回到租车例子。开发者先在脑子里留住取车和还车两个时刻，又要记住原来报表是按自然日汇总，最后还要分清「跨过几个零点」和「接触了几个日期」。他没有输入任何东西，眼睛可能正在函数名和需求说明之间移动。此时一段灰字铺满下方区域，哪怕最后决定忽略，也要先辨认屏幕上多出来的是什么。</p>
+<p>另一种停顿发生在一组动作刚刚结束时。开发者已经写完三个用来区分规则的测试例子，读了一次预期值，把光标移回空着的函数体。此时看一份实现，他手边有现成的标准，可以拿具体例子逐项核对。两次停顿的长度可以完全相同，接受下一条信息需要付出的精力却不同。</p>
+<p>Piotr Adamczyk 和 Brian Bailey 在<a target="_blank" rel="noopener noreferrer" href="https://interruptions.net/literature/Adamczyk-CHI04-p271-adamczyk.pdf">关于任务中断时机的实验</a>中，让参与者执行编辑、搜索和媒体任务，并在不同的时刻插入新闻提示。研究者发现，中断发生的时点会影响人感到多么烦躁、受挫和匆忙。新闻提醒与代码建议有一个重要区别，后者可能直接服务于眼前的工作。这项研究提供了一个值得带到编辑器里的问题，同样的信息放到一段操作的不同位置，人接住它的代价有多大？</p>
+<p>微软的<a target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/en-us/research/uploads/prod/2019/03/AI_Guidelines_Poster_PrintQuality.pdf">人机交互设计指南</a>把选择服务时机和展示与当前情境相关的信息分别列出。放在图 1 中，两项判断可以分开打分。建议谈的确实是日期差，内容相关。用户正忙着核实计费口径，眼下未必愿意审查一段实现。只检查相关性，会漏掉后一半。</p>
+<h3 id="section-5">延迟设置能解决什么</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/delay.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/delay.png" alt="VS Code 设置中的 Editor Inline Suggest Min Show Delay，说明以毫秒控制输入后显示行内建议的最短延迟，当前值为零" width="1000" height="521" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2。VS Code 1.149.1 设置界面实拍。Min Show Delay 控制输入后显示行内建议的最短等待时间。此处为 0。 <a href="assets/article-media/vscode-ai-timing/delay.png">查看原尺寸</a></figcaption></figure>
+
+<p>VS Code 在<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_104">1.104 版本说明</a>中介绍了这个设置。输入之后，行内建议最早可以什么时候显示，用户可以自己调整。图里的零表示这项配置没有额外要求等待一段时间。模型生成、网络往返和界面显示仍然需要时间。</p>
+<p>从设计上看，至少有三个时刻需要分别记录。用户最后一次输入发生在什么时候，候选内容在什么时候准备好，界面又在什么时候把它展示出来。三者混在一起，团队很容易把「总在我刚开始写下一行时冒出来」笼统归为响应慢，随后只去优化生成速度。</p>
+<p>假如用户在连续输入一个很长的名称，候选内容来得很快，每写几个字就变一次。稍微延后显示，可以让一些很快就会失效的建议根本不进入视野。若用户已经写下清楚的条件，特意停住等一句补全，同样的延迟又可能让他决定自己继续写。等他写过一半，迟到的建议才和自己的文字撞在一起。</p>
+<p>因此我会请团队分别回放三段过程。第一段一直打字，观察候选内容反复出现多少次。第二段写完一条明确注释后等结果，观察人会等到什么时候才接着动手。第三段故意在等待中改掉一个条件，观察旧建议有没有继续占着新位置。只有第一段表现差，可以先比较不同的显示延迟。第三段出了问题，调快或调慢都没有解决旧内容还适不适用的判断。</p>
+<p>设计师可以请研发拿同一份文件，在输入、请求返回和实际显示三个时刻分别对齐光标和选区。若用户已经把「四舍五入」改成「仅计完整天数」，先前那份实现即便刚刚算好，也应该重新检查。<strong>界面显示之前，需要再问一次，这条建议还在回答眼前的问题吗？</strong></p>
+<h2 id="section-6">三、灰字就在手边，为什么仍然可能打断思考</h2>
+<p>图 1 里没有多开一个窗口，也没有弹出一排按钮。候选内容沿着用户已经在读的方向排列，缩进和代码一致。熟悉这段逻辑的人可以顺着第一行往下扫，确认最后返回的是刚才算出来的天数。行内呈现省掉了从另一处找到答案、复制、返回并重新定位插入点的几步。</p>
+<p>但也正因为它贴得近，用户原先准备写字的地方，现在有了另一份文字。把眼睛从左边移到右边是一次切换，从「我要写什么」转到「它写得对不对」同样是一次切换。后一种在录屏里没有明显的鼠标轨迹，设计评审很容易漏掉。</p>
+<h3 id="section-7">认知负荷究竟增加在哪里</h3>
+<p>在<a target="_blank" rel="noopener noreferrer" href="https://link.springer.com/article/10.1007/s10648-019-09465-5">认知负荷理论的回顾文章</a>中，John Sweller 等人讨论了处理陌生信息时工作记忆的限制，以及已有知识怎样改变信息处理的难度。工作记忆可以先理解成此刻为了完成一件事，需要暂时留在脑中、随时拿来比较和处理的内容。这个概念用在界面分析里，最好能指出用户到底要同时记住什么。</p>
+<p>读图 1 的长公式时，熟悉日期计算的人可能一眼就认出括号里那串乘法是一天的毫秒数。他需要仔细看的只有取整方式。刚开始写代码的人得先弄清时间相减得到什么、为什么要除以这些数字、括号从哪里开始，最后还得记得原来的租车问题。相同的四行字，交给两个人，核对的工作量差别很大。</p>
+<p>把灰字再调淡一点，能改变它和已写内容的视觉层级，却不会减少理解公式需要同时处理的条件。过淡时，用户为了辨认关键的运算符反而需要凑近读。颜色在这里适合表达「这部分还没有写入」，至于「这部分值不值得我现在读」，还得从显示的内容和时机入手。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/ts-suggest-code-comment.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/ts-suggest-code-comment.png" alt="VS Code 中两行注释下面出现一整段 Student 类的候选代码，包含属性、构造函数、添加课程和移除课程" width="1000" height="506" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3。上方两行注释说明要为学生记录姓名、编号和课程，下面出现了整段候选实现。来源为 VS Code 官方文档。 <a href="assets/article-media/vscode-ai-timing/ts-suggest-code-comment.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 3 比日期计算更容易看清这笔代价。注释要求能够添加和移除课程。灰字中的添加方法直接把课程放到末尾，移除方法则筛掉所有与指定名称相同的项。假设同一门课被加了两次，移除一次会剩几条？对照画面里的写法，一条也不剩。</p>
+<p>这个例子里，系统完成了很多重复输入，也在很短的时间里把数据如何存、能否重复、移除一次指什么等问题一起送到用户面前。若此刻只想写出姓名和编号字段，剩余十几行就要求他提前浏览下一阶段的工作。若他已在注释里把重复规则交代清楚，一次检查整段又可能比逐行盯着候选文字变化轻松。</p>
+<p>这给界面设计一个更有用的长度单位。除了统计灰字有几行，还可以数一数，<strong>读完这段建议，用户要另外作几个彼此独立的决定。</strong> 五行重复赋值有时只需要判断一次映射是否正确。一行涉及收费取整的表达式，可能要求人先去查一份规则。按显示行数统一裁切，未必能切在合适的位置。</p>
+<h2 id="section-8">四、同样是在光标旁边，什么时候只给一个入口</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/copilot-hover-highlight.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/copilot-hover-highlight.png" alt="鼠标悬停后，VS Code 在候选代码上方展示前后切换、1/3、接受整段和接受一个词的工具栏" width="1002" height="257" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4。另一个日期计算示例。红框为官方文档原有标注。工具栏里有候选序号、前后切换和两种接受方式。 <a href="assets/article-media/vscode-ai-timing/copilot-hover-highlight.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 4 中，用户看到的是三份候选里的第一份。如果把三份都铺开，让人立刻比较，看起来给了更多选择。但对于已经知道下一句怎么写的人，新增的选择并没有新增价值。他先得从三份内容里找出哪一份值得看，还要记得自己原本打算怎么写。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/ai-powered-suggestions">VS Code 的行内建议说明</a>介绍了另一种安排。候选内容先进入视野，鼠标停到建议上以后，工具栏才提供切换选项的办法。使用键盘也可以整段接受、只取下一个词、接受下一行或关闭建议。这里有两个不同的时机，第一次让人看到内容，第二次才让他接触更多操作。</p>
+<p>这种安排可以用渐进披露来理解。用户最初要回答的是「眼前这段能用吗」，对当前建议不满意，又认为换一种可能有用，才需要回答「还有哪些选择」。第二个问题晚出现，能让第一眼需要辨认的东西少一些。代价也能在图里直接找到。工具栏展开后，恰好遮住了上方函数声明的一部分。倘若用户要比较的是两份建议有没有颠倒起止参数，他想回看的依据就在被遮挡的地方。</p>
+<p>这正是评审浮层位置时容易忽略的事。很多标注明确写了距离光标几像素、碰到窗口边缘如何翻转，却没有标出用户在做决定时要同时看到的两块内容。评审图 4，可以先圈出函数声明，再圈出计算表达式，然后移动工具栏。只要遮住其中一块，用户就得先移开鼠标，记住参数顺序，再回来比较。浮层离手很近，判断却多了一次来回。</p>
+<p>再看「接受一个词」。日期计算的前两行只是把参数转成日期对象，后面的取整仍有争议。若能先拿走已经确定的部分，用户就可以继续按原来的思路往下写。这里有一个实际限制，按词或按行截断，未必正好落在语义完整的位置。中间停在半个表达式上，用户还得决定如何补齐。交互是否有用，需要看停下以后能不能自然地续写。</p>
+<h3 id="section-9">选中代码，是说「我指这里」，还是说「请帮我改」</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/inline-chat-control.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/inline-chat-control.png" alt="VS Code 选中了计算阶乘的一段循环，旁边提供描述修改、加入聊天、解释与审查入口" width="1490" height="614" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5。选区只覆盖第 18 至 22 行。红框里的几个动作共用同一块选区。来源为 VS Code 官方文档。 <a href="assets/article-media/vscode-ai-timing/inline-chat-control.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 5 的上半段在检查输入是否合法，下半段在做一串乘法。用户只选择了计算部分。他可能想换种写法，可能只是想复制给同事，也可能想问为什么从二开始乘。选区提供了很强的对象线索，动作意图仍然很弱。</p>
+<p>这时直接给出一段替换代码要冒两个风险。倘若他只是复制，任何占用选区附近空间的变化都可能碍手。倘若他想理解原来的计算，新的写法又会抢在解释之前出现，迫使他先分辨哪一段才是要读的原文。</p>
+<p>一个可供调用的入口把这两件事拆开。用户已经用选择动作回答了「哪一段」，可以再用「解释」「审查」或一条具体指令回答「做什么」。当不同动作的后果相差很大时，多这一次明确表达，可能比提前猜测更省精力。相反，若一个人每隔几秒就复制一次日志，连入口本身都可能太多。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/affordance.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/affordance.png" alt="本机 VS Code 的 Inline Chat Affordance 设置，带有 Experimental 标记，当前值为 off" width="1000" height="521" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6。VS Code 1.149.1 实拍。这个控制项标有 Experimental，当前环境的值为 off。图 5 展示的是可提供的入口，并非所有人选中文字后都会看到的状态。 <a href="assets/article-media/vscode-ai-timing/affordance.png">查看原尺寸</a></figcaption></figure>
+
+<p>把这两张图放在一起，能避免一个常见的竞品分析错误。文档为了说明功能，往往把最完整、最容易识别的状态拍下来。设计师若只收集这些截图，很容易推断「这个功能很重要，所以用户每次选中内容都应该看到它」。真实的产品还要处理另一半时间，人不想用这个功能的时候。</p>
+<p>如果要决定一个选区入口是否值得每次都出现，我会先观察选中之后紧接着发生什么。复制、继续扩大选区、直接输入覆盖、打开解释，这几种动作对浮层的要求各不相同。尤其要试从左到右和从右到左的选择。两次选中的文字一模一样，鼠标停住的一端却互换了。原先离指针恰到好处的入口，换个方向可能正好挡住下一次拖动。</p>
+<h2 id="section-10">五、建议指向另一处，先让人决定值不值得过去</h2>
+<p>行内补全有一个便利条件，插入点已经给出了候选文字应该出现的位置。下一处编辑建议（Next Edit Suggestions，简称 NES）面对的情况更复杂。用户改了这里，系统判断还需要改那里。此时系统给出的其实包含两个提议，一个是「去看另一个地方」，再一个是「在那里这样改」。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/nes-point.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/nes-point.png" alt="VS Code 的 Point3D 类中新增了 z 坐标，第九行的距离公式旁出现蓝色箭头，公式内标出涉及 z 的建议" width="1470" height="397" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7。第 5 行有了第三个坐标 z，第 9 行的距离计算也可能需要它。左侧蓝色箭头和公式内的高亮分别提供位置和内容线索。来源为 VS Code 官方文档。 <a href="assets/article-media/vscode-ai-timing/nes-point.png">查看原尺寸</a></figcaption></figure>
+
+<p>读这张图不用记住距离公式。上面列出了三个方向的坐标，下面的计算也应该考虑第三个方向。第 5 行和第 9 行同时出现在屏幕上，读者只需要把目光从上挪到下，就有机会看懂两处修改的关系。</p>
+<p>再看另一处建议。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/nes-rename.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/nes-rename.png" alt="第十三行函数名为 farewell，下一行的默认问候语 Hello 被标出，候选替换为 Goodbye" width="1469" height="178" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8。函数名表达告别，下一行的默认文字还是 Hello。建议把它替换成 Goodbye。来源为 VS Code 官方文档。 <a href="assets/article-media/vscode-ai-timing/nes-rename.png">查看原尺寸</a></figcaption></figure>
+
+<p>这一次只改一个词，判断却不一定更简单。函数名和默认文字确实不协调。可如果开发者正在写一个用来复现旧问题的测试，必须先保留原有的问候语，建议就与任务相反。图 7 和图 8 的共同点在于，人可以同时看到引发建议的那一处变化和被建议修改的内容，有机会在原处作出初步判断。</p>
+<p>现在让两处相隔两百行。左边只剩一个箭头，用户知道远处有事，却不知道值不值得把当前读到一半的逻辑放下。直接把整段远处的代码搬到光标附近，又可能把本地上下文遮住。设计的难点落在两者之间，提供多少信息，能让人决定要不要离开？</p>
+<h3 id="section-11">VS Code 团队实际遇到过什么</h3>
+<p>VS Code 团队在<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/blogs/2026/02/26/long-distance-nes/">远距离编辑建议的设计与验证记录</a>里，讲到了这个选择。可以直接看文中的<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/assets/blogs/2026/02/26/rename_NES.mp4">官方界面演示</a>，留意窗口变窄时，预览如何利用代码之间的空白。</p>
+<p>团队把一小段带有差异标记的内容放到光标附近，优先寻找空白区域，随可用宽度调整。这里最有价值的是节制地决定第一步要展示什么。在原处，用户只需要有足够信息决定这件事是否相关。到了目标位置，再结合周围的代码检查完整修改。</p>
+<p>假如预览只剩下一个新名字，读者可能不知道改的是函数调用、注释，还是一段同名文字。若保留少量能辨认调用关系的上下文，他就更容易判断这次提示和刚才的工作有没有关系。空间不足时，优先保住能辨认对象的几个词，可能比尽量塞进更多字符有用。哪几个词值得保留，可以通过遮掉预览的不同部分，观察人还能不能说出跳过去大概会看到什么。</p>
+<p>比控件造型更值得读的是后面的测试记录。团队内部试用时发现，模型过于热衷于建议跳转。有些位置大体预测对了，提示仍然频繁到令人分心。团队检查训练数据，发现应该留在当前行的例子不足，后来补入了这类样本，其中就包括一个名字还没打完的情形。</p>
+<p>在团队披露的一轮 A/B 测试中，与常规 NES 相比，通过 NES 写入的代码量增加了 23%，远处的建议同时更常被拒绝。团队继续收紧提出跳转建议的条件。这两个结果放在一起很有启发。用户获得了更多可用内容，也遇见了更多不值得响应的远处提议。仅从代码量的增长，推不出工作效率提高了 23%，更推不出用户受打扰的程度降低了。</p>
+<p>对 UI/UX 设计师而言，这个案例还有一个工作方法上的启发。评审候选截图时，应当把「这个时候原地继续写」也作为一个完整方案。只让人比较三种跳转提示，团队最后总能选出一种最顺眼的。加入没有提示的条件，才可能发现此刻最大的帮助是让这个名字先写完。</p>
+<h3 id="section-12">去看一眼，和同意修改之间隔着什么</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/gutter-menu-highlighted-updated.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/gutter-menu-highlighted-updated.png" alt="VS Code 行号旁展开的下一处编辑建议菜单，包含 Go To / Accept、Reject、Show Collapsed 和 Settings" width="1701" height="564" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9。行号旁的菜单把前往和接受并列写在同一个键旁，还提供折叠选项。来源为 VS Code 官方文档。 <a href="assets/article-media/vscode-ai-timing/gutter-menu-highlighted-updated.png">查看原尺寸</a></figcaption></figure>
+
+<p>按照官方说明，当建议位于另一处时，可以先按 Tab 前往，检查后再按 Tab 接受，或按 Escape 放弃。手指做了两次很相似的动作，两次需要的依据却不同。第一次，预览已足以让人愿意过去。第二次，用户需要看清将要被替换的原文和修改后的内容。</p>
+<p>同一个按键减少了记忆操作的负担，也使两次动作之间的反馈更加重要。焦点已经到了哪里，目标行是否稳定可见，此刻再按一次键会继续前往还是应用修改，这些状态需要在用户准备下一次按键时就能辨认。若两次按键之间缺少能辨认的变化，第二次按下时，用户可能根本没有读完新位置的内容。</p>
+<p>评审这样的交互，我会故意在第一次按键后停住，让一个刚接手的人只看当前画面，回答下一次按键会发生什么。再试一次快速连续输入，检查焦点变化和内容刷新能否跟上操作。前一个检查可理解性，后一个检查熟练操作下有没有容易误触的间隙。</p>
+<h2 id="section-13">六、同一个问题，什么时候该离开光标</h2>
+<p>回到日期计算。现在用户已经意识到四舍五入不能解决全部情况，主动选中了公式。接下来他可能有三种请求。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>此刻想问的话</th>
+<th>为回答它，最好同时看到什么</th>
+<th>适合优先考虑的交互位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>把这里改成只计完整的二十四小时</td>
+<td>选中的表达式与改动前后的差别</td>
+<td>编辑器里的行内聊天</td>
+</tr>
+<tr>
+<td>这里的 round 和 floor 对正数有什么区别</td>
+<td>简短解释和当前公式</td>
+<td>临时问答区域</td>
+</tr>
+<tr>
+<td>计费、报表和测试各自用了哪条规则</td>
+<td>多份文件、几个算例和先前讨论</td>
+<td>可保留对话的聊天视图</td>
+</tr>
+</tbody></table></div>
+<p>这里的分法有一个比字数更稳定的依据。接下来的工作里，答案需要和什么东西待在一起，需要待多久？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/inline-chat-recursion.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/inline-chat-recursion.png" alt="VS Code 行内聊天修改结果显示原先的循环和替换后的递归表达式，右上角有 Keep 和 Undo" width="1528" height="502" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 10。官方阶乘示例的修改结果。红底是原来的循环，绿底是新的递归写法，右上角提供保留与撤销操作。来源为 VS Code 官方文档。 <a href="assets/article-media/vscode-ai-timing/inline-chat-recursion.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 10 中，用户要核对的是一段局部替换。原来几行循环改成了一行会再次调用自身的表达式。上面针对零和一的判断决定了这种调用什么时候能停下来。如果把新写法单独摘进另一个窗口，最关键的检查依据就可能被留在原处。把差异放回文件，读者可以同时看到上面的条件和下面的修改。</p>
+<p>这也解释了为什么行内界面有时值得占据垂直空间。占据的区域如果正好放着需要比较的两份内容，就省去了来回寻找。可若用户只是想查明一个词的意思，回答结束后还要连续读完下面三段，把长对话一直插在两段代码之间，就会破坏原文的连续性。</p>
+<p>VS Code 的<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/inline-chat">行内聊天与快速聊天文档</a>还介绍了 Quick Chat。它从编辑器上方打开临时问答区域，需要时可以把对话继续放到完整聊天视图里。这个转移时机值得留意。第一句「两个取整方法有什么区别」只要一段简短答复。第二句「请分别用两个跨午夜的例子解释」，第三句「把项目里的测试也拿来对照」，答案逐渐变成了一份要反复翻看的参考材料。</p>
+<p>此时，在一侧保留聊天记录有两个实际收益。打开另一份文件后，前面问过的问题仍有地方可看。回到原文件，也不需要靠记忆复述那三个例子。代价是编辑区变窄，日期公式可能从一行变成两行，或需要横向滚动。设计师要拿真实长度的表达式、真实大小的字体看两边还剩多少有效内容。把空面板拖成漂亮的比例，很难评估这个代价。</p>
+<p>还有一个细节会改变熟练用户的预期。按 VS Code 文档描述，文件属于一个仍在进行的聊天编辑会话时，默认情况下，原本唤起行内聊天的快捷键会把请求带到已有聊天里。保留对话上下文很有用，动作的落点却依赖文件当前的状态。第一次遇到这种变化的人，可能只看见焦点从正文去了侧边。</p>
+<p>这类设计需要给人一条可以追溯的线索。触发之前，菜单名称能否表明将在哪儿继续？触发之后，输入区域能否让人确认刚才选中的那一段是否已经带过来？如果用户想就地改一个词，能否方便地回到原处？一个习惯动作有了两个可能的结果，界面就要承担解释这次为什么走向其中一处的责任。</p>
+<h2 id="section-14">七、建议消失以后，用户还能接上刚才那句话吗</h2>
+<p>把时间再往后推一点。开发者正在写第二个跨午夜的例子，收到一条修改远处计算公式的建议。他过去看了，发现那里处理的是报表，眼下要改的却是计费，于是放弃建议。整个过程里，他没有写错任何一行，也没有留下需要撤销的改动。可回到测试文件，他还记得自己刚刚准备填的是二十分钟，还是十四小时二十分钟吗？</p>
+<p>在<a target="_blank" rel="noopener noreferrer" href="https://escholarship.org/uc/item/18b4r661">关于任务中断和恢复线索的研究</a>里，Erik Altmann 和 Gregory Trafton 讨论了恢复延迟（resumption lag）。一项插进来的任务结束后，到重新开始原来那项工作的动作之间，会有一段值得单独观察的时间。对编辑器设计来说，这个概念提醒我们，把观察范围往关闭提示以后再延长一点。</p>
+<p>回到原来的文件，只解决了「在哪儿」。回到刚才那一行，进一步解决了「看哪儿」。重新知道自己要用这条测试排除哪种错误，才接近「接下来做什么」。文件名、滚动位置、插入点、选区和未完成的输入分别保存了不同线索。只恢复其中一项，剩下的部分就得由人重新拼起来。</p>
+<p>例如，开发者选中取整表达式去查两种写法。答案看完，文件还在原处，但选区消失了。他必须重新找到左括号和右括号，确认要替换的是整条公式还是外面那层取整函数。对一行短代码，这也许只是多点一下。换成嵌套几层的表达式，重新划定范围就要再读一遍结构。若在提问期间原文已经变化，机械地选回原先的字符位置又有选错的风险。验收时既要试原文不变，也要试原文已经被改写。</p>
+<h3 id="section-15">不同的「先别打扰我」</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/collapsed.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/collapsed.png" alt="VS Code 设置页里 Show Collapsed 的说明指出可以把下一处编辑建议保持折叠，直到跳转过去" width="1000" height="521" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 11。VS Code 1.149.1 设置界面实拍。Show Collapsed 让详细修改等到用户前往时再展开。 <a href="assets/article-media/vscode-ai-timing/collapsed.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 9 的菜单里有一个容易跳过的选项，Show Collapsed。对愿意知道还有关联修改、却暂时不想读差异的人，保留位置线索和展开完整内容可以相隔一段时间。图 11 的设置把这种选择保留下来。代价是，只看到箭头的人更难在原处判断值不值得过去。它适合拿来比较的场景，是关联修改频繁出现、用户又希望先写完眼前这一块的时候。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/snooze-code-completions.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/snooze-code-completions.png" alt="VS Code 状态栏的 Copilot 菜单中分别列出所有文件、当前语言、下一处编辑建议，以及暂停五分钟" width="1369" height="323" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 12。菜单里的 Snooze 旁边写着隐藏补全五分钟。红框是官方文档原有标注，指向状态栏入口。 <a href="assets/article-media/vscode-ai-timing/snooze-code-completions.png">查看原尺寸</a></figcaption></figure>
+
+<p>按一次 Escape 表达的可能只是「这条用不上」。折叠详细内容表达的是「告诉我有事，等我过去再看」。状态栏里的 Snooze 则可以让接下来一段时间的行内建议安静下来。VS Code 的行内建议文档说明，每次点击可以把暂停时间增加五分钟，也可以提前恢复。</p>
+<p>这三种处理对应三段不同长度的需要。若只提供永久关闭，一个正在专心核对测试的人要么反复拒绝，要么承担之后记得重新打开的责任。若只提供单条拒绝，用户每次拒绝时都得从原来的工作里分一点注意力出来。允许暂时安静的价值，恰恰在于人可以只作一次决定，然后把注意力交还给原任务。</p>
+<p>这里还有一条值得设计师保留的解释。一个人刚刚拒绝补全，下一秒又主动调用建议，可能只是想先写完自己确定的那个词，再让系统帮忙。把每一次拒绝都理解成「不喜欢这类内容」，就会错过他对时机的偏好。研究这类记录时，要把拒绝之后紧接着发生的那一步一起读。</p>
+<h2 id="section-16">八、怎样把介入时机写进交互设计文档</h2>
+<p>如果交付稿只有正常输入、出现建议和接受结果三张图，最重要的那段判断仍然留给了实现者。用户刚开始删除，上一条建议晚到，光标移到别处，正在展开另一个菜单，这些变化发生时，界面还应不应该出现？同一个组件可以在静态稿里完全正确，在真实操作中却次次错过时机。</p>
+<p>我会先给设计稿补一张表。下面沿用日期计算，写的是可以拿去验证的设计假设。每行都包含允许出现的理由，以及应该收回这个判断的条件。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>此刻可以观察到的动作</th>
+<th>值得先试的处理</th>
+<th>哪种变化发生后要重新判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正在连续输入函数名</td>
+<td>暂缓展示需要跨行阅读的内容</td>
+<td>用户写完名称、换行或主动请求补全</td>
+</tr>
+<tr>
+<td>写下「只计完整的二十四小时」并在函数内另起一行</td>
+<td>在输入点提供与条件相符的短建议</td>
+<td>注释、函数参数或输入位置发生改变</td>
+</tr>
+<tr>
+<td>选中取整表达式</td>
+<td>允许就地提问，保留选区和周围条件</td>
+<td>开始扩大选区、复制或直接输入替换</td>
+</tr>
+<tr>
+<td>修改了日期参数，远处还有关联计算</td>
+<td>给一小段可辨认的预览，让人决定是否过去</td>
+<td>继续在本行输入、目标位置变化或已拒绝本次建议</td>
+</tr>
+<tr>
+<td>主动比较计费和报表两套口径</td>
+<td>保留对话和引用，便于跨文件核对</td>
+<td>用户转回局部修改，或明确收起讨论</td>
+</tr>
+</tbody></table></div>
+<p>这张表刻意没有写「用户正在深度思考时不提示」。它听起来符合体验目标，工程上却没人能从光标停住这个动作可靠地识别深度思考。设计文档可以写明希望保护哪种体验，同时列出系统确实可以辨认的条件，以及猜错以后怎样让用户继续原来的动作。</p>
+<h3 id="section-17">两条提示撞在一起，谁应该等</h3>
+<p>设想用户已经主动打开一个候选列表，用方向键选到了第三项。此时 AI 返回了一条跨越几行的补全。贸然关掉列表，可能丢失用户刚才选到的位置。两份内容同时留着，又需要解释按下确认键究竟采用哪一份。若列表里的高亮没有改变，按键结果却换了对象，损失的还有用户对下一次键盘操作的把握。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-ai-timing/screen.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-ai-timing/screen.png" alt="VS Code 中 Suppress Suggestions 的设置说明，启用时如有行内建议，普通建议列表不会自动显示" width="1000" height="521" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 13。VS Code 1.149.1 实拍。这里控制的是有行内建议时，普通建议列表会不会自动出现。 <a href="assets/article-media/vscode-ai-timing/screen.png">查看原尺寸</a></figcaption></figure>
+
+<p>读图 13 时要留意「自动」两个字。阻止另一份列表自动弹出，和挤掉用户已经主动打开、正在挑选的列表，后果不一样。前者处理的是两条系统提示之间的竞争，后者打断了一个已经开始的动作。截图里的设置说明只回答了前一种情形。</p>
+<p>对后一种冲突，我会先提出一条可以测试的优先规则。用户已经开始操作的控件保持原有焦点、选中项和按键含义。后来返回的候选可以暂缓显示，在列表关闭时根据新内容重新判断。若用户刚刚主动请求了另一项 AI 服务，就跟随这个新动作，把接下来接收输入的位置表达清楚。</p>
+<p>这条规则也有代价。两种建议可能恰好互补，用户先从列表选对函数，随后希望自动补齐参数。如果为了避免冲突，在列表关闭后机械地屏蔽好几秒，就会错过很有价值的一次补全。评审时应当连着做完选择函数、输入括号、填写参数三个动作，看看前一个冲突有没有解决，后一个机会有没有保住。</p>
+<h3 id="section-18">给一条迟到的建议写验收条件</h3>
+<p>接下来只验一件事。用户先写下「按最近的整天计算」，随后改成「只计已经过去的完整二十四小时」。第一条建议在第二次修改后才返回。测试时可以用受控延迟重现这个顺序，录下界面和按键，不必依赖网络恰好变慢。</p>
+<p>合格的表现至少要保护三件事。已经改掉的条件不能再以当前建议的身份呈现。用户继续输入时，插入点和刚写的文字保持原样。若旧提示已经画出来又过期了，用户下一次按键不能悄悄应用旧版本。系统能否立即给出新建议，是另外一项表现，可以分开记录。</p>
+<p>把验收条件写到这里，设计师就能和研发讨论需要保留哪一版文档、如何识别请求所对应的选区、列表关闭前谁接收键盘输入。这些问题都来自同一个界面承诺，用户眼前刚刚做出的改动应该算数。</p>
+<h2 id="section-19">九、建议被接受得更多，体验就一定更好吗</h2>
+<p>假设旧版界面在一组任务中展示了一百条建议，其中二十条被接受。换成新版，同等数量的任务里展示了四十条，仍有二十条被接受。接受率从 20% 变成了 50%。光看这个比例，分不清团队是减少了真正造成干扰的提示，还是恰好隐藏了一些本来可以帮助探索的内容。更不知道那二十条被接受的建议最后有几条需要重写。</p>
+<p>这组数是算术示例。实际产品里，JetBrains 在<a target="_blank" rel="noopener noreferrer" href="https://blog.jetbrains.com/ai/2025/03/ai-code-completion-less-is-more/">关于减少不必要补全的技术文章</a>中介绍过一项做法，把输入速度、上一次输入距今多久、光标所处环境等信息用于筛选候选。团队报告的早期体验计划 A/B 测试中，建议接受率相对提高约一半，明确取消率相对下降约四成，同时自动补全贡献的代码占比保持稳定。把第三个数一起看，才比较有把握说，减少展示的同时，原本通过补全写入的代码占比保住了。</p>
+<p>Hussein Mozannar 等人的<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2306.04930">《When to Show a Suggestion?》</a>也把是否展示作为单独的问题，讨论怎样利用过往接受和拒绝的信号，减少等待以及程序员验证候选内容所花的时间。对设计评审来说，最值得带走的是「验证也要花时间」。建议没有写进文件，用户可能已经花了几秒钟读完它。建议顺利写进文件，用户也可能过了一分钟才发现取整口径错了。</p>
+<h3 id="section-20">一次可以落地的体验比较</h3>
+<p>如果想知道图 1 那种整段灰字在什么时候更有帮助，我会准备两类任务。第一类明确给出计算规则和例子，请参与者把方法写完。第二类只给一条有歧义的需求，同时提供可以查阅的业务说明，观察他何时意识到需要核实。两类都允许查资料，记录最后判断依据是什么。</p>
+<p>先保留一组可以正常使用搜索、复制和固定片段的任务，看看人不用生成建议时，原来怎样完成。这个对照能回答多出来的帮助值不值得。若两种 AI 方案都比复制改写更慢，优先讨论在哪些任务上关闭自动介入。</p>
+<p>接着比较自动出现和主动调用两种方式。把建议内容固定下来，使同一题在两种条件下提供同样的候选。用难度相近的不同题目轮换顺序，避免刚刚做过一道题的人仅凭记忆答对。若还要比较整段与短句，就单独安排下一轮。第一轮同时换掉位置、内容和触发方式，即使得到明显差异，也很难知道应该保留哪个变化。</p>
+<p>为了看清注意力怎样被重新分配，可以把一段任务拆成几个可回看的片段。每个片段留下一项主要记录，同时写下这个记录容易被怎样误读。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>观察时刻</th>
+<th>可以记录什么</th>
+<th>解释时的限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建议出现前</td>
+<td>正在输入、回看说明、选取内容或主动等待</td>
+<td>键盘停顿本身无法说明用户在等 AI</td>
+</tr>
+<tr>
+<td>建议刚出现</td>
+<td>接着写、改走别处、展开候选、立即关闭</td>
+<td>没有鼠标移动，也可能已经在读建议</td>
+</tr>
+<tr>
+<td>作出选择时</td>
+<td>使用了哪部分，是否核对取整规则</td>
+<td>接受只能说明采用过，无法代表最终正确</td>
+</tr>
+<tr>
+<td>提示消失或从远处返回</td>
+<td>到第一次继续原任务的有效操作经历多久，有无重新定位</td>
+<td>停下来也可能是在认真核实，需要回看情境</td>
+</tr>
+<tr>
+<td>完成整项任务</td>
+<td>总用时、边界例子的结果、改写和遗漏</td>
+<td>单项速度要结合正确性和任务类型一起看</td>
+</tr>
+</tbody></table></div>
+<p>「第一次继续原任务的有效操作」需要在测试前说得更具体。如果先前正在填写跨午夜的测试，返回后滚了三次屏、重新打开需求文件，直到写下预期天数才真正接上输入，就分别记下定位、核对和填写。若他此行本来就为了核实口径，打开需求文件恰好已经是在推进任务。两个动作顺序相同，目标不同，计时终点也跟着变。</p>
+<p>研究者可以在任务结束后回放几个关键时刻，问「这时你原来准备做什么」「看到建议以后，你接着检查了哪里」。若为了了解每次停顿都当场插话，研究者自己就成了另一个持续打断任务的人。回放也有记忆偏差，最好把当事人的解释和当时屏幕上确实发生的事分开记录。</p>
+<p>我会在评审前写下什么结果能改变设计决定。规则明确时，自动补全若缩短完成时间，边界检查也没有变差，就有理由在这类动作中保留主动帮助。规则含糊时，若人更快接受，却更少回看说明，最后在跨午夜的例子上犯错，就该比较更短的建议或由用户主动调用。若两种方式的错因都在于需求文档根本没说清楚如何计费，应该先把那条规则补上。</p>
+<h2 id="section-21">十、把那二十分钟再算一次</h2>
+<p>现在回头看开头的图。一位开发者写下函数名，手停在左花括号旁边。只看这一帧，我们依然无法确定他是在等代码，还是在想一天究竟该怎么算。</p>
+<p>但设计已经可以做出一些有依据的选择。让正在输入的人能沿原来的方向继续写。给只想核对一个词的人留一个就地提问的地方。远处有相关改动，先让人看清为什么值得过去。允许暂时安静，也让用户准备好以后随时能把帮助叫回来。</p>
+<p>对我来说，这个例子里最值得保留的设计细节，是第二个还车时间。</p>
+<p>只试晚上十一点五十分到零点十分，错误的规则碰巧也能得到零。把结束时间换到第二天下午两点十分，四舍五入和完整天数之间的分歧才显出来。一个好的辅助体验，应当给写代码的人留下机会，想到这个例子，写下它，然后带着自己的判断回来看那几行灰字。</p>
+<h3 id="section-22">配图与材料</h3>
+<p>图 2、6、11、13 为 macOS 上 Visual Studio Code 1.149.1 独立配置窗口实拍，用于核对设置项。图 1、3、4、7、8、9、12 来自 Microsoft 的 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/ai-powered-suggestions">VS Code 行内建议文档</a>，图 5、10 来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/inline-chat">VS Code 行内聊天文档</a>。原图和官方标注均保留，参见<a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md">文档许可</a>与 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>。各图取自不同示例和环境。</p>
+<p>租车计时是解释日期算法的分析情境。文中标明来源的研究与产品测试结果归各自作者，交互说明、验收条件和体验比较是供评审使用的推演，尚未开展新的参与者测试。</p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
