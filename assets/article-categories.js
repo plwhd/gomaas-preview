@@ -15,6 +15,7 @@
     ['fashion', 'other'],
     ['photography', 'other'],
     ['practice', 'other'],
+    ['reading', 'other'],
   ]);
   let current = defaultCategory;
   const normalize = value => valid.has(value) ? value : defaultCategory;
