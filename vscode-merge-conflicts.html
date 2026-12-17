@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="同一个账号能不能分两笔预约？两份修订稿可以合成一句通顺的话，答案却还不确定。借 VS Code 的三方合并编辑器，分析界面怎样呈现修改依据、支持试选与修正，并让用户看清冲突清零后还要检查什么。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-merge-conflicts.zh.md" download="Visual Studio Code 的冲突解决设计：当系统无法替用户决定时，界面应该提供什么.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的冲突解决设计：当系统无法替用户决定时，界面应该提供什么</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-17">2026.12.17</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Visual Studio Code　·　冲突解决　·　三方合并　·　交互反馈　·　决策支持　·　可用性测试</p></div><div class="article-content porter-article">
+<p>同一个账号，上午给两位家人约了周六的亲子场，下午想再给另外两位家人约同一个场次。还能下一笔单吗？</p>
+<p>负责整理预约须知的人手里有两份修订稿。一份写着「每个账号每天最多预约 2 人」，另一份写着「每笔订单最多预约 4 人」。在 Visual Studio Code 里，有一个选项能把它们合成一句相当通顺的话。</p>
+<blockquote>
+<p>每个账号每天最多预约 4 人。</p>
+</blockquote>
+<p>第一笔只用了两个名额，读到这里，你可能已经准备回答「能」。再仔细看一遍，这句话哪里提到了可以分几笔预约？</p>
+<p>这就是冲突解决界面最值得研究的地方。工具有能力把两份修订拼在一起，用户却还缺一条决定该怎么写的依据。<strong>好的界面要帮人找到分歧从哪里来，看清一次选择会留下什么，还要让人分得清，哪些事情已经办完，哪些判断仍然由自己负责。</strong></p>
+<p>下文用一个专门编写的预约示例，在 VS Code 里实际合并同一份文件的两个版本。截图来自桌面软件。读懂这次合并只需要会看两份修改稿。至于那条没写在任何一份稿子里的预约条件，我们先留着，等界面给出结果以后再用它检验。</p>
+<h2 id="section-1">一、两份都想保留，为什么点完反而更难判断</h2>
+<p>打开这份须知，先看左边的文件列表。<code>Merge Changes</code> 下只有一个文件，右侧正文却有两处成组出现的绿色和蓝色。第一处是预约人数，第二处在「补充说明」下面，一边写了取消以后怎样返还名额，另一边写了儿童也要占一个名额。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/inline.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/inline.png" alt="VS Code 左边的 Merge Changes 下有一个 booking.md 文件，右边预约人数和补充说明两处都出现了上下排列的不同版本" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1。左边的 1 按文件计数。右边相隔几行的两组修改，各自有一排操作。 <a href="assets/article-media/vscode-merge-conflicts/inline.png">查看原尺寸</a></figcaption></figure>
+
+<p>如果你是负责整合文案的设计师，可能会先处理补充说明。儿童是否计入人数，和取消后名额怎么处理，看起来可以同时成立。保留两句，稍后整理顺序，很合理。</p>
+<p>再看上面。你认可一家四口可以一起预约，也认可限制应该落到账号上。两位同事的意见都有价值。沿着刚才的思路，这里也很容易选择 <code>Accept Both Changes</code>，接受双方的更改。</p>
+<p>下面是单独对第一处执行这个命令的结果。先读两行正文，再试着替一家四口填一张预约单。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/both.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/both.png" alt="行内接受双方更改后，第 3 行说每个账号每天最多预约 2 人，第 4 行说每笔订单最多预约 4 人" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2。原来互为候选的两句话，现在成了读者需要同时遵守的两条规定。 <a href="assets/article-media/vscode-merge-conflicts/both.png">查看原尺寸</a></figcaption></figure>
+
+<p>同一账号当天总共只能约两个人，即使订单表单允许填四人，这个家庭也用不上后两个名额。两条限制可以同时执行，恰好让扩大单笔人数这次修改失去了原本期待的效果。文字一条也没丢，想为一家四口解决的困难依然存在。</p>
+<p>这里有个很容易漏掉的变化。操作前，两句话分属两个版本，读者会把它们当成备选。操作后，两句话连续排在同一页，读者自然会把它们理解成共同生效的条件。<strong>界面移走分隔标记的同时，也改变了两段文字之间的关系。</strong> 这个变化没有一个字需要高亮。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts">VS Code 的冲突处理说明</a>写得很明确，行内这个命令会依次保留两个版本。熟悉工具的人可以把它当作起草手段，先把材料集中到一处，再删改。第一次使用的人从「双方都接受」读出「两边的意见都能落实」，也有语言上的理由。一个人说的是保留原句，另一个人想的是保留用意。</p>
+<p>这给界面文案提供了一个相当具体的检验办法。把结果遮起来，请使用者在操作前写出他预计出现的文字。倘若有人写出两行，有人写出一句四人上限，他们可能都知道这个按钮在哪儿，也能毫不犹豫地点中它。只看查找时间和点击成功率，团队很容易错过这处分歧。</p>
+<p>一种值得测试的写法是「依次插入两段」。这几个字把结果的形状交代了出来。它也有代价，熟悉现有术语的人需要重新辨认，而且短短一行上还挤着另外三个命令。是否值得改，可以看另一件事。用户点完看见两行以后，有没有停下来读它们共同生效的后果？如果大家本来就把这一步当草稿，改名的收益可能很小。如果大家把两行当成系统认可的答案，光把按钮写得更短就解决不了问题。</p>
+<h2 id="section-2">二、只多看一份原稿，问题就变了</h2>
+<p>只给两份新稿，很容易把争论说成「两个人对人数上限有不同意见」。一方主张两人，另一方主张四人。于是接下来要找谁确认，也似乎很明确，去问写下两人的同事为什么反对四人。</p>
+<p>但那位同事可能从头到尾都没动过数字。</p>
+<p>在 VS Code 的合并编辑器中，可以把每一边分别与共同的起点作比较。这个起点叫 <code>Base</code>。想象两个人各复制了一份同样的文件再开始工作。把原稿拿回来，就能区分一句话里哪些字是这一次特意改的，哪些字只是沿用。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/family.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/family.png" alt="与共同原稿对照，左边是每笔订单最多预约 2 人，右边把数字改成 4，并增加儿童计入预约人数" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3。先读第 3 行被加深的一个数字，再读右下角新增的儿童说明。两处一起看，才知道这份稿子怎样计算四口之家。 <a href="assets/article-media/vscode-merge-conflicts/family.png">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/account.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/account.png" alt="另一份稿子与同一原稿对照，第 3 行把每笔订单改成每个账号每天，人数仍为 2，并在下方补充取消成功后名额退回当日额度" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4。两边都有 2。右边这次改动的是限制按什么单位计算。 <a href="assets/article-media/vscode-merge-conflicts/account.png">查看原尺寸</a></figcaption></figure>
+
+<p>现在试着重写刚才准备发给同事的消息。「你为什么反对四人」可以改成「你把限制从订单移到了账号上。同一个账号已经有一笔两人的预约，还能再约两个人吗？」</p>
+<p>第二个问题更容易得到有用的答复。它没有把沿用旧数字解释成一次明确表态，也没有要求同事先替自己辩解。它把「账号」这个抽象词还原成了一次具体的第二笔操作。对方即使不懂版本管理，也知道你还缺哪条规定。</p>
+<p>这就是比较基准对协作体验的影响。设计师很容易把「查看原稿」排在导出、复制路径一类的辅助功能旁边。倘若眼下的任务是追查谁改了数字，这个入口决定了用户有没有机会纠正一次错误归因。遇到「双方都从旧稿继承了很多内容」的材料，原稿比一张更醒目的作者头像更有解释力。</p>
+<p>原稿也有解释不了的事。数字没有变，可能是沿用，可能是作者重新核对后决定维持，也可能是他根本没有拿到最新通知。界面有证据说「这次没有修改数字」。至于「这位作者赞成几个人」，需要再查讨论记录或问本人。设计师若把前者直接写成后者，即使每个数字都来自真实文件，也会替人多表一次态。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>眼前的材料</th>
+<th>可以据此判断</th>
+<th>还要向谁或什么材料核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两份新稿</td>
+<td>人数与计算单位都不同</td>
+<td>原稿能说明各自改了哪里</td>
+</tr>
+<tr>
+<td>原稿与家庭人数稿</td>
+<td>单笔人数从 2 变成 4，新增儿童说明</td>
+<td>预约规则能说明是否允许拆单</td>
+</tr>
+<tr>
+<td>原稿与账号限制稿</td>
+<td>限制改按账号和日期计算</td>
+<td>规则制定者能说明日期指下单日还是参观日</td>
+</tr>
+<tr>
+<td>合并后的须知</td>
+<td>读者最终会同时看到哪些条件</td>
+<td>用具体预约情形核对这些条件的共同后果</td>
+</tr>
+</tbody></table></div>
+<p>还有一个细节会影响人对来源的判断。图 1 里，上方叫 <code>Current</code>，下方叫 <code>Incoming</code>。在这次普通合并里，我打开的是按账号限额的分支，准备把调整家庭人数的分支合进来。因此前者是当前一侧，后者是传入一侧。假如同一位编辑先后处理了两份稿子，两边都可能是他自己写的。</p>
+<p>有人会建议把它们翻译成「我的」和「对方的」，这样读起来亲切。把操作换成变基，即把自己的一系列修改移到新的起点上逐次重放，问题就出来了。这时传入的一侧可能恰恰是自己正在重放的那次修改。用人物关系给操作中的角色命名，遇到这种情况会把方向说反。</p>
+<p>对初次接触这类界面的人，最有帮助的一步是顺着标签往旁边看，读出分支名，再回到正文核实内容。对设计师，这里有一个取舍。短标签适合在同一轮操作里反复辨认位置，具体的文件、分支和变化内容能帮助人在切换任务以后重新认出来源。把两种线索放在一起，就不必让一个代词承担整段来历。</p>
+<h2 id="section-3">三、已经能逐行处理，还需要一个专门的合并编辑器吗</h2>
+<p>回到两份稿子还没有作任何选择的时刻。图 1 里的行内操作有个很实在的便利。视线停在「最多预约」这几个字附近，抬高一行就能找到采纳命令。只要已经知道哪一份是定稿，读完、选择、接着往下看，动作很连贯。</p>
+<p>困难出现在你还没想好怎么改的时候。想试试四人版本，看看它和下面的取消说明合不合拍。接受以后，原来那组上下对照的文字就从这里消失了。想找回刚才另一个版本里究竟有没有「每天」，现在得依赖记忆，或者再把那份材料找出来。</p>
+<p>换到专门的合并编辑器，先别点任何按钮，沿着图里三个第 3 行读一遍。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/panes.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/panes.png" alt="合并编辑器上半部左边是 Incoming 的每笔订单 4 人，右边是 Current 的每个账号每天 2 人，底部 Result 仍写着每笔订单 2 人，结果区右上角显示还剩两处冲突" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5。上面两行都在提议修改。下面那句完整的话来自共同原稿，此时两边的改动都还没有被采纳。 <a href="assets/article-media/vscode-merge-conflicts/panes.png">查看原尺寸</a></figcaption></figure>
+
+<p>第一次看这张图，最令人费解的可能是下方为什么已经有字了。既然还没选，留空岂不是更诚实？看看同一张图的底部就明白了。原稿有预约人数，所以第一处能读到一句完整的话。原稿在补充说明下没有这两条新增内容，所以第二处暂时空着。两处同样标有 <code>No Changes Accepted</code>，都还等着人处理。</p>
+<p>假设把所有待定位置统一挖空。好处是空缺很刺眼，没人会把两人当成系统推荐。代价是你没法顺着原稿读下去。倘若待处理的只是一句长话中的一个限定词，挖掉整句，连「提前十分钟到场」在承接什么都需要往上找。把旧文留在结果里，可以边读边改，却也会让一份未决的文件看起来像成稿。</p>
+<p>这里有两个相互牵制的视觉目标。通读时，希望段落连续，正文保持正常对比度。找漏项时，又希望那些语法完整、意思通顺、仍然需要检查的句子跳出来。图里的边框、文字标签和右侧计数各管一部分。边框落在具体行上，说明哪里要看。标签解释这里还没采纳什么。计数让滚动到别处的人知道文件里还有多少处待办。</p>
+<p>可以试着遮掉其中一种提示。只看结果区右上角的 2，知道事情还没完，找不到是哪一句。只看下方那句「每笔订单最多预约 2 人」，又很容易顺着读过去。再去看第二处空白，它至少还会打断阅读。<strong>同样的未处理状态，填着旧内容的一处反而更容易被当作完成。</strong> 这是可以拿去做可用性测试的预测。</p>
+<p>这张图里还有一个常被面板数量掩盖的问题。原稿、两份提案、正在写的结果，一共四份信息。屏幕上主要摆着三块。开始时，原稿与结果里的某些字相同。采纳一次之后，它们就分开了。此后想追查某个字的来历，可以重新调出原稿作比较。想知道交出去的文件长什么样，要读下方的结果。</p>
+<p>如果在评审会上有人建议把四份信息永远平铺，我会请他先拿一条足够长的预约规定放进去。把「同一参观日」「同一账号」「最多一笔有效预约」「包括儿童」都写全，观察四个窄栏里的换行点。同一个「最多」落在不同的行上，读者要先找对应位置，才能比较它后面接的是人数还是笔数。多看见一份材料，也可能多花几次寻找对应词的工夫。</p>
+<p>在这份短文件里，上方并排适合寻找两条提案之间的区别，下方通栏适合读最后会交给家长的整句话。如果任务换成追查大量继承内容，原稿会反复用到，让它持续可见的收益就更高。要决定一块区域是否常驻，可以记录人反复回看哪两处，以及每次回看要重新找多久。窗口里能容纳几栏，只回答了排版问题的一半。</p>
+<h2 id="section-4">四、移除刚才的选择，回到了哪一步</h2>
+<p>接下来只处理人数，先把家庭人数稿放进结果里。请留意图 6 中间靠左的一行小字。它紧挨着刚刚写入的句子，后面跟着 <code>Remove Incoming</code>，可以移除刚采纳的这一侧。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/taken.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/taken.png" alt="选择 Accept Incoming 之后，结果变为每笔订单最多预约 4 人，句子上方出现 Incoming 与 Remove Incoming，剩余冲突为 1" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6。上方两个来源都还在。下方的人数变成 4，单位仍是每笔订单，右侧还剩 1 处冲突。 <a href="assets/article-media/vscode-merge-conflicts/taken.png">查看原尺寸</a></figcaption></figure>
+
+<p>现在问题很具体。四人是想要的，但按账号计算的要求没了。幸好两份候选还留在上面，对照几眼就能发现。下方的移除操作也离这句话很近，尝试另一个选择之前，不必先去弄清整个工作区的撤销历史。</p>
+<p>执行一次 <code>Remove Incoming</code>。如果你准备去处理下一处，先看清右边的数字。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/removed.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/removed.png" alt="移除传入改动后第一处回到每笔订单 2 人并标示 No Changes Accepted，第一处边框为灰色，第二处为橙色，计数仍然是 1" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7。与图 5 对读。正文和两处标签看起来又一样了，右侧计数却从最初的 2 变成了 1。 <a href="assets/article-media/vscode-merge-conflicts/removed.png">查看原尺寸</a></figcaption></figure>
+
+<p>这个差别在相同示例的重复操作中也出现了。下面记的是这个桌面版本里，依次使用这两个行内命令时的观察。它不涉及用键盘撤销，也不能据此推断所有恢复命令都遵循同一规则。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作到哪一步</th>
+<th>结果区第一句</th>
+<th>这句上方的标记</th>
+<th>文件剩余冲突</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>刚打开</td>
+<td>每笔订单最多预约 2 人</td>
+<td>No Changes Accepted</td>
+<td>2</td>
+</tr>
+<tr>
+<td>接受传入稿</td>
+<td>每笔订单最多预约 4 人</td>
+<td>Incoming</td>
+<td>1</td>
+</tr>
+<tr>
+<td>移除刚才的传入修改</td>
+<td>每笔订单最多预约 2 人</td>
+<td>No Changes Accepted</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<p>同一个动作，可能出于两种截然不同的打算。</p>
+<p>第一种是「我仔细核对过了，这两份修改都不能要，继续沿用原稿」。保留两人就是最后的决定。如果每次回到原文，工具都把这条重新塞回待办，用户还要想办法告诉系统，我的确决定一个字也不改。</p>
+<p>第二种是「这条先别定，我还得问一下运营」。他同样希望把试写的四人拿掉，免得临时方案混进文件。但他还希望稍后回来时，这一处跟其他没想好的地方一起被提醒。现在只剩一个待办。如果他完全依靠数字安排接下来的工作，处理完补充说明，就可能带着两人原稿离开。</p>
+<p>这两种打算都能解释图 7 的文字。差别在未来要不要再回来。仅凭最后留下的那句话，没有办法推断这一点。这也是为什么看到一次反直觉的计数变化，还不能立刻下结论说「数字应该自动加回去」。自动加回去会照顾第二个人，也会给第一个人制造重复工作。</p>
+<p>在交互设计里，<a target="_blank" rel="noopener noreferrer" href="https://www.nngroup.com/articles/two-ux-gulfs-evaluation-execution/">执行鸿沟与评估鸿沟</a>可以帮助我们把这两类困难分开。执行鸿沟出现在有了目标、还不知道该用什么动作表达的时候。前面想保留两边的用意，却找不到能准确表达这种想法的命令，就有这种困难。评估鸿沟出现在动作已经做完、还要根据反馈判断目标是否实现的时候。这里能看到旧句子回来了，能不能据此认定稍后还会提醒？得再看边框与计数，还要懂得把它们联系起来。</p>
+<p>这个区分会改变设计评审中的建议。给「移除」换一枚更好认的图标，可能有助于找到入口。对已经点过移除、以为这条会再出现的人，更有帮助的反馈应该落在操作之后，说明它现在是否还计入待处理。</p>
+<p>值得比较的两种改法，一种是让本来就有的行旁文字带上处理结果，另一种是允许用户显式地把某处留待复核。前一种占用很少的操作空间，适合偶尔误读反馈的情形。后一种会增加一套需要保存和恢复的状态。用户关掉文件再打开时，标记还在吗？同事接手时也能看到吗？复核没做完能不能提交？这些问题要一起回答。</p>
+<p>如果观察发现，大家只是刚点完时迟疑几秒，看一眼计数便能继续，清楚的局部反馈可能已经足够。若经常有人离开去等答复，回来之后漏掉自己试过的地方，才有更强的理由让「稍后再看」独立存在。两个方案画在稿子上只差几个字，背后承接的任务时长却可能从几秒跨到第二天。</p>
+<h2 id="section-5">五、两种「都要」，最后留下的内容相差多远</h2>
+<p>刚才试过单独接受一边。现在仍在合并编辑器中，回到第一处的候选上方，选择 <code>Accept Combination</code>。看下面整句里，主语来自哪一边，数字又来自哪一边。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/combined.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/combined.png" alt="第一处接受组合后，结果为每个账号每天最多预约 4 人，上方两份原始候选仍各自保留，结果行上方可以分别移除两侧改动" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8。左上角给了数字 4，右上角给了按账号每天计算的条件。下方只出现一句话。 <a href="assets/article-media/vscode-merge-conflicts/combined.png">查看原尺寸</a></figcaption></figure>
+
+<p>拿它和图 2 对照。行内的 <code>Accept Both Changes</code> 让两个整句上下相邻。这里的组合把同一条原文里不同位置的修改放在了一起。两种结果都能如实地说「用了双方的内容」，拿去给家长读，允许预约的人数却变了。</p>
+<p>为什么这一句能合在一起？可以在纸上把原稿里的「每笔订单」圈起来，再把「2」圈起来。把第一个圈换成「每个账号每天」，把第二个圈换成「4」。两次替换没有争用同一段字。用这个方法可以解释本例出现的结果。若两边分别把同一个 2 改为 3 和 4，照搬这个办法就无从下手。界面上这次出现的组合选项，不能当作每一处冲突都有的承诺。</p>
+<p>再看图 8 上半部的最后一段。刚刚用过的组合命令，在第二处多了一截括号。左边写着 <code>Incoming First</code>，右边写着 <code>Current First</code>。补充说明原来是空的。两边想在同一个位置放进两段新文字，这时有一个必须交代的选择，谁排在前面。</p>
+<p>这份须知可以先说儿童也算人数，再谈取消。家长判断一家人能否约进去时，先知道孩子占不占名额更有用。要是同一段文字出现在取消订单后的确认页，优先要读的可能就是还能不能重新预约。顺序有时需要依照读者到达此处的原因来排。软件能提供先后次序的选择，无法从插入位置推断家长此刻在办哪件事。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/zero.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/zero.png" alt="两处完成组合，结果区显示每个账号每天最多预约 4 人，下面依次是儿童计入人数和取消退回额度，结果区右上角为 0 Conflicts Remaining" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9。第二处选择传入内容在前。两处都标着 Incoming + Current，第一处组成一句，第二处保留两句。 <a href="assets/article-media/vscode-merge-conflicts/zero.png">查看原尺寸</a></figcaption></figure>
+
+<p>仔细看图 9，同样的来源标签分别出现在两种形状的结果上。假如设计时为了清爽，把下方实际文字默认收起，只留两行「已合并双方修改」，这两次操作从摘要上看几乎没有区别。恰恰是被收起来的内容，才让人看得出哪一次重写了限制，哪一次保留了两段。</p>
+<p>在比较结果的界面里，何时可以用摘要替代全文？可以从错误最可能藏在哪里考虑。查看几十个文件还有哪些没有动过，文件名和进度已经足以支持下一步选择。判断两条限制会不会相互抵消，必须看到它们共同生效时的读法。一个摘要再准确，也只能对它涵盖的那部分问题负责。</p>
+<p>我会优先保留图 9 这种从头读到底的机会。合并时注意力经常停在左右两边的小差异上，工作结束前需要有一次机会，让人抛开这些来源，以读者的顺序重新阅读。此时最好检查那些没有跟着变化的词。比如「每天」，从图 4 到图 9 一直都在，视觉上已经很熟悉。它指的是哪一天，依然没有交代。</p>
+<h2 id="section-6">六、用两笔预约，检验一份已经清零的文件</h2>
+<p>假设运营同事只发来一句答复，「一家四口当然可以一起约」。现在可以放心使用图 9 的结果了吗？</p>
+<p>试着分别按下面两种规则来理解这句答复。第一种按同一账号、同一参观日累计人数，只要合计不超过四人就可以分开下单。第二种允许一笔预约带四人，同一账号对同一参观日只能保留一笔有效预约。其他条件相同，名额充足。</p>
+<p>两种规则都允许一家四口一起约。再举十个家庭，每家都一次约四个人，还是分不出它们。<strong>要让两种解释分开，最有效的做法是让总人数保持不变，只把一次提交改成两次。</strong></p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>要核对的情形</th>
+<th>只限制累计人数</th>
+<th>还限制有效预约笔数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一次约两名成人、两名儿童</td>
+<td>可以</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>已约两人，保留原单，再为同一参观日约两人</td>
+<td>可以</td>
+<td>不可以</td>
+</tr>
+<tr>
+<td>原单已取消成功，再为同一参观日约四人</td>
+<td>可以，原名额已释放</td>
+<td>可以，原单已失效</td>
+</tr>
+<tr>
+<td>一次约四名成人和一名儿童</td>
+<td>不可以</td>
+<td>不可以</td>
+</tr>
+</tbody></table></div>
+<p>这张表中第二行最值钱。只看第一行，团队可能把「支持四口之家」写成验收通过。加入第二行，就要做一个明确决定，遇到已有预约的账号，人数仍有余量时，第二笔到底让不让下。这个决定还会影响读者怎样理解剩余人数。对一个已有两人预约的账号说「还可预约 2 人」，可能是在邀请他执行一个注定做不成的操作。</p>
+<p>如果你参与的是这份须知和预约界面的设计，拿着第二行去讨论，比把「规则不清晰」写进问题清单更能推动工作。现在可以请业务负责人确认允许哪种行为，请工程师核对实际校验的条件，请负责内容的人判断现有文案会让家长预期什么。三个人的答复有机会逐条对照。若现网允许第二笔，规则负责人却说不允许，单独修正文案仍然留着一个会让人困惑的差异。</p>
+<p>还有两组值得顺手核对的日期。周一就约好周六的两人，周二再约这同一个周六。两次下单跨了天，参观日没变。反过来，周一同时约周六和周日的场次，下单发生在同一天，参观日却不同。两个问题一并问，能让「每天」这个词背后的限制对象显出来。</p>
+<p>为了把示例做完，下面明确采用第二种规则。限制按参观日计算，每个账号对同一参观日只能有一笔有效预约，每笔最多四人，儿童也计入。取消成功后可以重新预约，能否约到仍要看余量。这几条是本文为检验文案设定的条件，无法从两份修改稿中完整读出，也不代表某家场馆的实际政策。</p>
+<p>先写一版短的。「每个账号每天限约 1 笔，每笔最多 4 人。」它回答了能不能拆单，取消之后却又遇到麻烦。已经约过一笔，这个动作确实发生过，取消以后也发生过。「限约一笔」有可能被读成一天只有一次机会。补上「有效」两个字，就把读者的注意力从曾经做过几次，移到了现在还留着几笔。</p>
+<p>这点区别解释了为什么下方的结果区需要允许手动修改。原稿和两份候选里都没有「有效预约」这四个字。即使把左右两边的选择拆细到每一个字，给用户再多精确挑选的能力，也写不出后来确认的规则。到这一步，最有价值的交互是能直接把光标放进要修改的句子，继续写下去。</p>
+<h3 id="section-7">一次实际改错，留下了什么证据</h3>
+<p>在准备截图的一轮操作里，我用自动化操作编辑器，准备把末尾的取消说明改得更直白。选中的是上一行。结果如下。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/omission.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/omission.png" alt="手动编辑后的错误稿中，第 9 行和第 10 行都在解释取消，原有的儿童计入预约人数已丢失，剩余冲突依然为 0" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 10。第 3 行已经写清了有效预约。第 9 行和第 10 行请连起来读，两句都在说取消。 <a href="assets/article-media/vscode-merge-conflicts/omission.png">查看原尺寸</a></figcaption></figure>
+
+<p>错在第九行，却很容易在第十行才察觉。单读第九行，「取消成功后，可重新预约同一参观日」完全通顺。看到下一句又说「取消成功后」，才会怀疑是不是覆盖了原来的某段文字。回看图 9，少的是整句「儿童计入预约人数」。</p>
+<p>这次误选由截图操作造成，不能拿它说明真人容易点错，也不能据此判断行距有问题。它的价值在于留下了一个可以核实的结果。系统确实把这段记成了手动处理，结果区右上角仍然显示零处冲突。仅看那两个标志，分辨不出儿童说明是否还在。</p>
+<p>更棘手的情况是两句完全重复，编辑者随手删掉一句，通读时连重复的线索都没了。读结果擅长发现上下文之间的不协调，查遗漏还需要换一个方向。从每份来源出发，分别问一句，刚才有意保留的那件事，在结果里还能找到吗？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/reviewed.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/reviewed.png" alt="重新核对后，结果区第 3 行写明同一参观日每个账号只能有一笔有效预约，每笔最多四人，第 9 行恢复儿童计入人数，第 10 行解释取消后可重新预约" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 11。在相同材料上重新执行并核对的版本。两个区域仍标着 Manual Resolution，结果区右上角也仍然是 0。 <a href="assets/article-media/vscode-merge-conflicts/reviewed.png">查看原尺寸</a></figcaption></figure>
+
+<p>从家庭人数稿出发，到第 3 行找四人，再到第 9 行找儿童。从账号限制稿出发，到第 3 行找账号和参观日，再到第 10 行找取消后能否重约。最后把两份来源都没提到、后来确认的一笔有效预约单独查一遍。读者看到的是一份很短的须知，核对的人实际上沿着三条不同的来路找过证据。</p>
+<p>这也是我会保留来源对照、同时给结果留出整段阅读空间的原因。把全文从头读一遍，容易发现写重了什么。沿着来源一条条找去处，更容易发现写漏了什么。只让用户反复读同一份结果，两次检查很可能有相同的盲点。</p>
+<h2 id="section-8">七、点了「完成合并」，为什么还有一个「继续」</h2>
+<p>图 11 右下角有一个蓝色按钮 <code>Complete Merge</code>。这一次，读完全文，确认两条补充说明都在，点下去。专门的合并编辑器关闭了。原先有感叹号的文件，现在回到了普通编辑器里。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-merge-conflicts/staged.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-merge-conflicts/staged.png" alt="完成单个文件的合并后，booking.md 移到左侧 Staged Changes 分组，Continue 变为蓝色，右边显示已核对的预约须知" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 12。与图 1 对照，左侧分组从 Merge Changes 变成了 Staged Changes。两个分组旁边的 1 都指一个文件，所处阶段却不同。 <a href="assets/article-media/vscode-merge-conflicts/staged.png">查看原尺寸</a></figcaption></figure>
+
+<p>若只看右侧，这件事已经有了很圆满的结尾。红色感叹号消失，正文干干净净，两个备选版本已经收起。再看左边，<code>Continue</code> 恰恰在这时候变得醒目。还要继续什么？</p>
+<p>把刚才的工作想成准备一批要一起交出去的修改。暂存就是选定某份文件的当前内容，准备纳入下一次提交。一次合并可能涉及许多文件，每个文件里又可能有多段冲突。刚才在右下角完成的是这一个文件的处理，它进入了准备提交的那一组。整批合并还需要收尾。这个例子恰好只有一份文件，所以两件事尤其容易被看成同一件。</p>
+<p>为了弄清楚按钮到底做到了哪一步，截图后又在示例仓库里核对了两件事。第一，读取准备提交的那份文件，里面确实保留了儿童说明，也有「同一参观日」和「有效预约」。第二，查看仓库状态，Git 明确提示所有冲突均已处理，合并仍在进行。示例停在这里，没有继续提交。普通合并遇到冲突以后如何完成，可以对照 <a target="_blank" rel="noopener noreferrer" href="https://git-scm.com/docs/git-merge">Git 的合并说明</a>。</p>
+<p>把这一刻放回一整天的工作里。刚点完蓝色按钮，有同事打来电话。半小时后回来，右侧已经是普通正文。人很难靠回想刚才点过哪个按钮判断还剩什么事。现在能利用的是持续留在左侧的分组、文件名和下一步动作。哪怕先前出现过一条十分准确的短提示，等到人回来时，提示也可能早就消失了。</p>
+<p>这给操作反馈提出了两个时间尺度上的要求。刚点击时，最好能看见自己处理的对象去了哪里。隔了一段时间，还需要从当前画面重新判断工作停在哪里。前者可以靠变化本身传达，后者依赖变化结束以后留下的线索。</p>
+<p>图 12 有一个值得肯定的地方。文件从一组移到另一组，名字还在，用户可以顺着名字找过去。也有一个值得验证的薄弱处。合并编辑器里最显眼的动作说「完成」，回到主界面以后最显眼的动作说「继续」。如果使用者不熟悉暂存的含义，就要自己补上两个省略的宾语。</p>
+<p>在中文界面评审中，我会拿「完成此文件并暂存」和「继续合并」做一次文案对照测试。前一句明确了范围和去处，后一句补上了正在进行的工作。局限也很明显，初次使用的人仍然可能不懂暂存。可以追问他「现在同事能从提交历史里找到这份新稿吗」。如果回答仍然含糊，就要去看分组说明和提交历史之间有没有足够的线索。继续拉长按钮文案，未必能补足对整个流程的理解。</p>
+<h2 id="section-9">八、评审冲突解决界面，怎样看出用户真的作了决定</h2>
+<p>把两份须知放进一次设计评审里，最容易演示的流程是打开文件、接受组合、把剩余数降到零、点击完成。熟悉工具的人很快就能做完。要考察界面究竟帮了多少忙，可以从这条流程里抽走一条信息。</p>
+<p>第一轮只给两份修改稿和原稿，告诉参与者要让一家四口能一起预约，请他整理一份可以交给家长看的须知。等他读完，问开头那个问题，已经给两个人约好了，还能再下第二笔吗？观察他回到哪里寻找依据。有人会回看原稿，有人会重新读两条补充说明，也可能有人直接指出，手上的材料还没有交代笔数。</p>
+<p>这一轮不宜用「可以」或「不可以」判对错。两种业务规则都还说得通。更有辨别力的是请他指出支持答案的那一句话。若他能清楚地说出「我知道总人数没超，但不知道能不能保留两笔订单」，已经准确找到了缺口。一个愿意停下来核对的人，在完成时长统计里可能显得很慢。</p>
+<p>第二轮再给明确的有效预约规定，请他继续修改。在任务中途安排一次短暂中断，回来后让他自己决定从哪里接着做。此时已经有可核对的结果。既要能一次约四人，也要能判断第二笔受限，取消后可以再约，儿童仍计入人数。观察他能否在不丢掉另一处修改的情况下补全新条件。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>观察时刻</th>
+<th>可以问参与者的话</th>
+<th>设计师记录什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>准备保留双方修改</td>
+<td>点完以后，这里会是几句话？</td>
+<td>对结果的预期与实际文字是否相符</td>
+</tr>
+<tr>
+<td>比较两份稿子</td>
+<td>哪一边这次真的改了数字？</td>
+<td>是否找到共同原稿，能否区分沿用和改写</td>
+</tr>
+<tr>
+<td>试过又移除</td>
+<td>等会儿回来，你打算怎样找到这条？</td>
+<td>是否把恢复文字当成恢复待办</td>
+</tr>
+<tr>
+<td>看到剩余数为零</td>
+<td>现在一家四口怎么约，孩子算几个人？</td>
+<td>是否仍会通读结果并查找遗漏</td>
+</tr>
+<tr>
+<td>合并编辑器关闭</td>
+<td>如果现在离开，还有哪一步没做？</td>
+<td>能否根据分组说清文件和整批工作的状态</td>
+</tr>
+</tbody></table></div>
+<p>做这类测试还得防一个偏差。刚刚亲眼见过「保留两段」的人，再做第二种布局的同一道题，已经知道应该提防哪儿。若要比较两种命令文案，可以让不同的人先接触不同版本，或用条件相当的另一组材料轮换顺序。操作前的预测最好单独记录，事后再听解释。看完正确答案以后，人很容易觉得自己原来就是这么想的。</p>
+<p>分析记录时，也要留意任务本身的难度。Vale、Hunsen、Figueiredo 和 Apel 的<a target="_blank" rel="noopener noreferrer" href="https://www.se.cs.uni-saarland.de/publications/docs/VHF%2B22.pdf">合并冲突研究</a>分析了 66 个项目约八万一千次合并情形，并调查了 140 名开发者。研究讨论了修改规模、涉及的文件和冲突片段、代码复杂度等因素与解决时间的关系。它没有比较本文的按钮文案。对这次评审有用的提醒是，不能只看两组任务都写着「剩余两处」，就认定两组人面对的工作量相当。</p>
+<p>就拿这份短文件来说，补充说明的两句调换顺序，家长通常还能读到相同的条件。把「每笔」换成「每天」，每个字都认得，能不能下第二笔单却需要另找依据。若团队把这两处分别分给两套界面测试，耗时差异里就混进了查证规则的时间。应该把找入口、读材料、等待答复、修正误选分开记。只有知道时间花在哪里，才能决定该改入口、补充来源，还是给等待中的决定留下一个能找回来的位置。</p>
+<p>回到开头那位家长。按照后来补充的约定，只要原来那笔预约仍然有效，同一账号就不能再为同一参观日下第二笔。若只拿到最早的两份修订稿，最负责任的答复反而短得多。</p>
+<blockquote>
+<p>家庭人数稿把每笔上限改到了四人。能不能分两笔，还要核对同一账号可以同时保留几笔有效预约。</p>
+</blockquote>
+<p>设计冲突解决界面时，我希望用户在按下「完成」之前有机会说出这样一句话。前半句能在材料里找到依据，后半句能指出还缺什么。等答复回来，他能找回刚才那一行，写进新条件，再确认没有顺手删掉儿童说明。到了这一步，那枚完成按钮才有了清楚的含义。</p>
+<h3 id="section-10">配图与材料</h3>
+<p>图 1 至图 12 均为 macOS 上 Visual Studio Code 1.149.1 英文界面的本地实机截图，使用浅色主题并调整了编辑器字号，保留完整应用窗口。为比较不同选择，在独立的本地 Git 仓库中重复使用同一组示例稿。图 2 是行内操作的单独试验，图 10 和图 11 来自不同轮次。文中预约规则为教学设定，评审方法尚未用于真人测试。</p>
+<p>产品行为可对照 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts">VS Code 官方冲突处理指南</a>。截图中出现的软件界面及标识归相应权利人所有。</p>
+<p>截图依据<a target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions">微软截图使用条款</a>使用。Used with permission from Microsoft.</p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
