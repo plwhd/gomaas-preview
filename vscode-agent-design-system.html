@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从 VS Code 的“允许”和“全部允许”出发，分析基础控件、单条请求、批量操作与业务服务各自承担的职责。通过订单核查和跨设备行程案例，演示怎样把共用行为、可配置项和业务特例落实到 Figma 组件、主题变量和验收用例中。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-design-system.zh.md" download="AI Agent 的设计系统与组件抽象.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的设计系统与组件抽象</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-19">2026.12.19</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Visual Studio Code　·　AI Agent　·　设计系统　·　组件抽象　·　Design Token　·　交互设计　·　设计验收</p></div><div class="article-content porter-article">
+<p>Visual Studio Code 的这张卡片里有两个蓝色按钮。左下角是 Allow，右上角是 Allow All。请先想一想，如果把这张卡片交给另一个团队复用，你愿意让他们在属性面板里勾选“显示全部允许”吗？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/confirmation-carousel.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/confirmation-carousel.webp" alt="VS Code 工具确认卡片上方有 1/3、前后箭头和 Allow All，底部有 Allow 下拉按钮及 Skip" width="522" height="143" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　上方切换请求，下方处理当前项。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_116#_tool-confirmation-carousel-experimental">Microsoft · VS Code 1.116 实验性确认轮播</a>。 <a href="assets/article-media/vscode-agent-design-system/confirmation-carousel.webp">查看原尺寸</a></figcaption></figure>
+
+<p>如果只看布局，增加一个开关就够了。可是，用户看完第一项和第二项，准备点“全部允许”时，恰好又来了一条新请求。这一条也算在“全部”里面吗？</p>
+<p>这张静态截图没有给出新请求加入时的处理方式。把它当成一道设计题，答案会影响组件该怎么拆。当前卡片知道自己显示哪一条请求。管理多条请求的那一层，才有条件知道队列里有哪些项目、哪些已经失效、哪些允许一起处理。<strong>要把一个操作做成可复用的组件，先找到谁有足够的信息兑现这个操作。</strong></p>
+<p>本文从这两个按钮出发，讨论 UI/UX 设计师怎样把一个项目里反复出现的做法整理成一套设计系统。配图取自微软的 VS Code 官方文档和版本说明。我们能从中观察界面及公开行为，后文提出的组件拆分、命名、订单案例和测试办法则是设计推演，供团队在自己的项目中试用。</p>
+<h2 id="section-1">一、同一个决定，为什么在三个页面留下不同的记录</h2>
+<p>这里的 AI Agent 指能围绕用户目标采取行动的智能助手。它可以连续调用工具，例如查资料、读取文件、运行检查。一次委托因此可能带来好几次需要用户做决定的时刻。负责聊天窗口的设计师希望把请求说清楚，负责会话列表的人希望让用户尽快找到需要处理的任务，负责设置的人则想让用户知道，以后再发生类似的事情，还会不会收到询问。</p>
+<p>把这三个人请到一起，最容易达成共识的部分大概是按钮尺寸、卡片圆角、标题字重。讨论到“用户点完之后留下什么”，意见就会开始分开。</p>
+<p>聊天窗口需要交代刚才同意了什么，防止用户回来后重复决定。会话列表需要知道这次处理能否消除提醒，如果还有两项在等，就不能把整个任务移走。设置页面关心这次选择有没有产生长期规则。用户若只同意这一次，设置里甚至不该多出一项记录。</p>
+<p>同一次点击，三个位置各有合理的反馈。让它们都显示一条“操作成功”，视觉上非常一致，用户却仍然需要逐处查明发生了什么。</p>
+<h3 id="section-2">从一件可以观察的事开始</h3>
+<p>假设你负责一个订单助手。审核员请它核查两笔状态异常的订单，助手希望读取 B26 的取消记录，再查看 C38 的退款记录。前者目前已取消，后者退款后恢复到待审核。两笔记录决定着当天的待处理列表是否准确。</p>
+<p>团队想让助手少问几次，于是提出“把同类确认合并”。这个需求很容易被翻译成“在卡片右上角增加批量操作”。先把一天里的几个瞬间写下来，事情会更清楚。</p>
+<p>审核员第一次看见 B26 时，想知道为什么需要查这笔订单。看见 C38 时，她想核对两次请求有没有重复。看完两项，她愿意同时允许读取。几分钟后再出现一笔新订单，她希望系统仍然先问自己。交班时，接手的人要知道两笔订单是否都已查到。</p>
+<p>如果设计师只交付一张确认卡片，最后两个问题很容易被遗漏。“一次处理两项”减少了眼前的点击。“以后同类请求都不问”也减少了点击，影响却延伸到下一次任务。前者改变本次选择的数量，后者改变未来的判断方式。撤销时，两者也需要不同的入口。</p>
+<p><strong>先把用户希望少做的那件事写具体。</strong> 是少翻几屏，少点两次，还是以后不用再判断同类请求？节省的工作不同，能共用的设计也会不同。</p>
+<h3 id="section-3">组件库在这项工作里承担哪一段</h3>
+<p>组件库可以保存可复用的按钮、菜单、提示、卡片和它们的状态。交互模式说明遇到一类反复出现的问题，几个控件怎样配合。设计系统还要回答何时沿用、何时允许变化、谁来判断例外，以及下一次修改怎样避免影响已经在用的页面。</p>
+<p>以图 1 为例，分裂按钮可以进入基础组件库。它把默认动作和更多选项放在相邻的两个点击区域。多条请求依次呈现、处理一项后如何继续，是一套交互模式。哪些请求可以一起批准，用户是否需要查看每一项，以及工具执行失败以后保留哪些记录，则需要产品和业务规则参与。</p>
+<p>这些内容不一定放在同一份文件里，但设计师要让它们能够互相找到。一个刚加入的同事从按钮一路查到批量操作时，应该知道哪里可以换文案，哪里需要重新评估后果。</p>
+<h2 id="section-4">二、做一次组件盘点，先记录用户究竟同意了什么</h2>
+<p>组件抽象是从几个具体实例中提取稳定的共同关系，同时把会改变结果的差异保留下来。它最难的地方在于，有些差异只占几个字，有些共同点却藏在外观完全不同的页面里。</p>
+<p>拿两张真实的请求卡片来看。先暂时忽略它们相似的外框，读一遍用户按下主按钮之前需要知道的信息。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/chat-approve-tool.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/chat-approve-tool.png" alt="Copilot 询问是否安装 rust-analyzer 及其依赖，允许按钮的下拉菜单列出会话、工作区及始终允许" width="500" height="288" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　安装对象出现在标题里，正文补充还会安装依赖。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_tool-approval">Microsoft · VS Code 工具审批文档</a>。 <a href="assets/article-media/vscode-agent-design-system/chat-approve-tool.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 2 的标题已经写了扩展名，正文又出现一次。单从精简文案的角度看，似乎可以删掉这一行。然而读到行尾，会发现安装还涉及依赖。只留标题，用户知道自己选了哪个扩展，未必知道这次还会带进其他东西。设计师若把正文统一设为“空间不足时隐藏”，这个差异就会随面板宽度消失。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/chat-approve-url.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/chat-approve-url.png" alt="获取网页请求显示完整目标网址，默认动作写着 Allow and Review，菜单分开列出结果审阅及路径和站点范围" width="1009" height="428" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　主按钮把允许访问与随后审阅连在一起，菜单里的其他选项会改变接下来的过程。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_local-url-approvals">Microsoft · 本地会话的网页访问审批</a>。 <a href="assets/article-media/vscode-agent-design-system/chat-approve-url.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 3 同样有标题、对象、说明、一个蓝色按钮和 Skip。可这次主按钮多了两个英文单词，意思是允许访问，随后还要审阅取回的内容。菜单第一项提供跳过结果审阅的选择，下面又可以看到具体路径和站点。一次决定里出现了“接下来还要不要看”和“选择适用于哪里”两个问题。</p>
+<p>如果为了让按钮宽度一致，把两个例子的主动作都写成“允许”，界面就少说了一件会影响用户安排的事。用户可能原本愿意让助手取回资料，但准备等自己看过之后再继续。此时是否保留审阅，比按钮左右多出十几个像素重要得多。</p>
+<h3 id="section-5">把截图旁边的空白用起来</h3>
+<p>做实际项目时，可以在设计文件里给每张截图留出一块文字区域，先写用户点击后可以预期的变化，再补上从哪里得到这条信息。只看截图还不能确认的内容，保留为待核实项。下面是将几个样本放在同一张盘点表里的做法。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>样本</th>
+<th>用户要决定什么</th>
+<th>不能被统一样式抹掉的差异</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>安装扩展</td>
+<td>是否允许安装指定扩展</td>
+<td>影响范围还包括依赖</td>
+</tr>
+<tr>
+<td>获取网页</td>
+<td>是否访问指定地址，结果是否还要审阅</td>
+<td>请求与结果可以分两次处理</td>
+</tr>
+<tr>
+<td>终端操作</td>
+<td>是否执行眼前的命令</td>
+<td>当前这一次与今后匹配的操作有区别</td>
+</tr>
+<tr>
+<td>多个待处理请求</td>
+<td>哪几项可以一起通过</td>
+<td>当前项、整组与后来新增的项目可能不同</td>
+</tr>
+<tr>
+<td>修改已有规则</td>
+<td>后续哪些请求可以自动处理</td>
+<td>当前规则的作用范围以及改回去的地方</td>
+</tr>
+</tbody></table></div>
+<p>这份清单里没有“圆角”和“颜色”两列。到了视觉对齐阶段当然需要它们，眼前更紧要的是判断这些样本能否共享一种交互。若盘点一开始只记录样式，最后统计出来的多半是有几套按钮，最值得讨论的差异仍留在截图里。</p>
+<p>有个很快的检验办法。让同事互换图 2 和图 3 的主按钮文字，其他内容保持不动。安装扩展会让人期待随后还有一道审阅，网页请求则丢失了原有的预期。互换后出现的错误，就是共用组件必须允许表达的差异。</p>
+<p>再交换两张卡片的标题字号，检查用户对后果的预测是否也发生了变化。若没有变化，可以先按通用标题规范处理。如此把两种变化分开，就知道哪些细节适合交给主题统一，哪些必须在交互说明里单独留下来。</p>
+<h2 id="section-6">三、批准这一次、这一批和以后每一次，需要三种范围</h2>
+<p>先看同一类产品操作在两个版本里的样子。理解菜单为什么会变长，有助于决定下一次新增需求时，究竟应该增加一个选项，还是重新整理整个控件。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/terminal-auto-approve-ui.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/terminal-auto-approve-ui.png" alt="较早的终端工具菜单列出持续允许两条命令、仅匹配完整命令行和进入配置三个方向" width="609" height="216" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　请比较菜单中针对命令名称的选项与针对完整命令行的选项。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_104#_terminal-auto-approve">Microsoft · VS Code 1.104</a>。 <a href="assets/article-media/vscode-agent-design-system/terminal-auto-approve-ui.png">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/terminal-tool-allow-dropdown.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/terminal-tool-allow-dropdown.png" alt="终端工具下拉菜单分别按命令与完整命令行分组，每组再列出当前会话、工作区和持续允许" width="451" height="365" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　两组相似的选项反复使用会话、工作区和持续允许等范围。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_108#_add-session-and-workspace-rules-for-future-terminal-tool-commands">Microsoft · VS Code 1.108</a>。 <a href="assets/article-media/vscode-agent-design-system/terminal-tool-allow-dropdown.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 4 已经区分了按命令名称匹配和按整条命令行匹配。图 5 又让用户在不同的适用范围之间选择。只读图 5 每一项的开头，你会看到一串相似的句子。换一种读法，先看分隔线，再读每组里反复出现的结尾，就能发现这张菜单里的规律。</p>
+<p>第一件事，什么样的操作算“和这次一样”。第二件事，这个决定在哪里继续生效。按较宽的一类操作识别，只在当前会话有效，与只匹配具体的一次写法、却在更长时间内持续有效，很难简单排成从小到大的一条直线。</p>
+<p>这对设计师很重要。若只给组件加一个“范围等级”，用小、中、大表示授权多少，两个维度一旦交叉，就没有一个合适的值可以填写。还有一个常见误解，工作区与会话也不只是长短关系。用户换了项目、重开会话、再次回到原工作区，都会改变他对旧选择是否仍然有效的预期。</p>
+<h3 id="section-7">把菜单选项拆成可以回答的几个问题</h3>
+<p>考虑订单助手。用户正在看两笔订单，同时有一个选项能记住今后的选择。团队需要把下面三件事分别定清楚。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>本次设计中的一个可能答案</th>
+<th>哪种变化会超出这次同意</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>眼前同意处理哪些对象</td>
+<td>B26、C38 各一项读取请求</td>
+<td>又加入第三笔订单</td>
+</tr>
+<tr>
+<td>怎样识别以后相似的动作</td>
+<td>同一项目中读取取消记录</td>
+<td>从读取改为修改，或对象类型改变</td>
+</tr>
+<tr>
+<td>这个选择在哪些情境继续有效</td>
+<td>仅本次会话</td>
+<td>开始另一段独立会话</td>
+</tr>
+</tbody></table></div>
+<p>如果用户只想批量处理眼前两笔，后两行都不需要生成长期规则。反过来，即使用户只看到了一个请求，也可能决定为将来的同类工作保存偏好。请求数量和决定持续多久需要分开表达。</p>
+<p>现在可以回到图 1。左下角的主按钮靠近当前命令，右上角的全部操作靠近计数和切换箭头。两处空间分别在提示单项与集合。即便将来在手机上重新排版，设计师仍有理由把“全部”与集合数量放在一起。至于它是否必须处于右上角，就有协商空间了。</p>
+<h3 id="section-8">什么时候保留平铺菜单，什么时候让人分步选择</h3>
+<p>平铺菜单有一个优势。熟悉选项的人可以一次扫完，直接到达所需动作。把它改成先选择匹配对象，再选择生效范围，会增加一次选择，也让人需要记住上一步。对于少量稳定的组合，分隔线和有区别的动词可能已经足够。</p>
+<p>当选项继续增长，某些组合仅在特定环境下成立，用户又经常要反复阅读长句才能找到差别，分步处理才更值得试。可以让默认动作只处理眼前请求，另设一处管理今后选择的入口。选择完毕后，用一句包含对象和生效范围的完整话重述结果。这样，处理一次请求的人无需先学懂整套设置。</p>
+<p>验证两种方案时，给参与者两个方向相反的任务。第一轮只处理今天这两笔，以后仍要询问。第二轮只为一种查询保存偏好，其他查询仍要询问。记录他选得多快，同时让他预测下一笔订单出现时会发生什么。如果菜单点得很快，预测却持续出错，减少点击就没有解决原来的问题。</p>
+<h2 id="section-9">四、从按钮往外拆，拆到哪里应该停下来</h2>
+<p>打开设计工具，选中图 1 那样一张完整卡片，创建组件，命名为“Agent 确认”。下一步通常是把标题、对象、说明和主按钮开放给使用者修改。短时间里这套做法非常方便，直到另一位设计师把卡片拖进自己的项目，换了标题和正文，忘记检查藏在按钮旁边的菜单。</p>
+<p>画面上写着“仅查看本次查询”，菜单里却仍然提供“以后始终允许”。这一处错误很有代表性。使用者只改了界面允许他修改的字段，就组合出了一个自己没有意识到的矛盾。维护者应该回头检查，哪些东西本来就需要一起变化。</p>
+<h3 id="section-10">第一层，让基础控件只负责自己的动作</h3>
+<p>以蓝色分裂按钮为例，左半边执行可预期的主动作，右半边打开菜单。两个区域各有自己的命中范围、键盘焦点和可访问名称。两边之间的分隔线要帮助人理解这是两个目标。主动作的文字变长时，菜单入口仍要有可用的空间。</p>
+<p>这些规则用在允许操作、保存选项、导出方式上都成立。按钮本身无需识别订单号，也不必知道请求来自哪个会话。它要可靠地表达用户按到的是哪一部分。假如不存在备选项，直接使用普通按钮即可，空箭头只会制造一个没有内容的入口。</p>
+<p>如果网页实现采用菜单按钮，<a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">W3C 的菜单按钮模式</a>说明了如何打开菜单、移动焦点和表达展开状态。用键盘验收时要分别走到主动作和菜单入口，打开选项、退出菜单，再确认焦点回到了可预期的位置。只在设计稿上标一个“支持键盘”，研发很难判断两个区域应该怎样分别响应。</p>
+<h3 id="section-11">第二层，把需要同时成立的内容放回一个请求里</h3>
+<p>对一条具体请求，至少要能说明动作、对象和当前决定的后果。命令需要呈现执行内容，网页访问需要交代去向，安装扩展可能还要说明依赖。设计师可以为不同对象留出一块可替换区域，同时要求每种内容都能让用户认出自己正在处理什么。</p>
+<p>这一层最关键的决定是哪些信息必须连着主按钮一起出现。例如图 3 的主动作还包含结果审阅，用户换成另一种处理方式之后，相关说明也得跟着变化。单独允许业务方把主按钮改成任意一句话，后续行为却保持不变，组件就没有保护用户已经学会的预期。</p>
+<p>一种实际做法是给使用者提供有明确含义的选择，例如“允许本次读取，结果待审阅”。选定以后，默认文案、下一步说明和操作完成时的反馈都使用同一套规则。遇到新业务确实需要不同的表述，再检查更换文字会不会改变承诺。文案可以编辑，承诺需要有人负责核对。</p>
+<h3 id="section-12">第三层，把一组请求交给能看见全局的区域</h3>
+<p>单条请求撤回后，上一条和下一条谁接替它？同一批里还有多少条待处理？用户正在读第二条时，第一条在别处处理完了，当前页码应该更新，人还要不要跟着跳到另一项？这些问题需要同时知道其他记录的情况。</p>
+<p>因此可以把计数、切换、批量操作和处理后的焦点去向交给管理整组请求的区域。卡片只呈现一个明确对象和它允许的操作。以后即使把轮播换成列表，单项规则仍然成立。列表还可以有自己的选择方式，不必继续携带原来那对前后箭头。</p>
+<h3 id="section-13">第四层，把业务资格交还给能确认事实的地方</h3>
+<p>订单助手能否读取某份资料、两项操作是否允许合并、旧请求是否已经失效，需要来自产品和实际服务的判断。设计系统可以规定没有资格时怎样解释，不能凭一条消息里出现了“可以继续”几个字，就替服务承诺操作一定有效。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>可以独立改变的部分</th>
+<th>一条应保持的约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基础控件</td>
+<td>尺寸、主题、菜单开合</td>
+<td>展开菜单不会触发主动作</td>
+</tr>
+<tr>
+<td>单条请求</td>
+<td>对象呈现与必要说明</td>
+<td>用户读到的对象就是提交的对象</td>
+</tr>
+<tr>
+<td>请求集合</td>
+<td>排列、切换、计数和批量入口</td>
+<td>本次操作只覆盖已经明确的成员</td>
+</tr>
+<tr>
+<td>业务服务</td>
+<td>资格、有效期与可执行范围</td>
+<td>对象或授权条件改变后重新核对</td>
+</tr>
+</tbody></table></div>
+<p>如果把“全部允许”做成每张卡片都能独立开启的装饰，单项组件就承担了第三、四层的责任。更稳妥的设计是给集合区域留出操作位置，由它根据已知成员和允许条件提供动作。画面上两个按钮仍可以离得很近，实现和维护时却各自知道自己管到哪里。</p>
+<h2 id="section-14">五、一条请求要画多少个状态，得看哪件事可能单独失败</h2>
+<p>把一张申请卡片交给研发，标注默认、悬浮、按下、禁用和加载中。做完这些，按钮的视觉状态已经比较完整。可当用户问“我刚才允许了，为什么没有结果”，上面五张稿都不够用。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/terminal-tool-deny.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/terminal-tool-deny.png" alt="一条终端操作下方出现说明，表示自动批准被规则阻止，仍然提供 Allow 和 Skip" width="531" height="169" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　规则没有自动放行，用户眼前仍有一次选择。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_108#_terminal-tool-auto-approve-default-rules">Microsoft · VS Code 1.108 的终端规则说明</a>。 <a href="assets/article-media/vscode-agent-design-system/terminal-tool-deny.png">查看原尺寸</a></figcaption></figure>
+
+<p>图中最值得看的词是 Auto。自动处理没有通过，界面把决定交到了用户手里。若摘要只保留“已拒绝”，读者可能以为自己已经表达过反对，或者认为这个操作根本不再可用。旁边又有一颗允许按钮，两个信号就会相互冲突。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/tool-auto-approve-hover.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/tool-auto-approve-hover.png" alt="终端记录旁的勾号显示悬浮说明，指出匹配了自动批准规则" width="618" height="86" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　另一条记录可以追查是哪条规则让它自动通过。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_106#_tool-auto-approval-status-moved">Microsoft · VS Code 1.106 的工具批准状态</a>。 <a href="assets/article-media/vscode-agent-design-system/tool-auto-approve-hover.png">查看原尺寸</a></figcaption></figure>
+
+<p>把两张图并排放在评审桌上，可以问一个更精确的问题，用户回看时需要区分“我同意过”和“已有规则替我处理过”吗？如果只是查某条命令有没有执行，原因可以按需展开。如果用户正在调查为什么这次没有出现询问，自动处理的依据就成了主要信息。此时只有鼠标经过小图标才出现的解释，需要有相应的键盘和触控查看途径。</p>
+<h3 id="section-15">沿着一次读取，画出三条可以分别变化的记录</h3>
+<p>第一条记录人的决定。请求出现，用户按下允许，系统正在接收这个选择，随后返回已收到、未收到或暂时无法确定。第二条记录工具做到了哪一步。它可能排队、开始读取、返回资料，也可能因服务不可用而失败。第三条记录资料能否被助手用于后续工作。有的流程拿到资料便继续，有的流程仍要等人审阅。</p>
+<p>微软的<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_local-url-approvals">本地网页访问说明</a>把访问地址和将返回内容加入聊天上下文区分开来。这里的上下文可以理解成模型后续能够利用的材料。用户允许取回内容以后，依然可能保留是否让模型使用这份内容的选择。这给状态设计提供了一个非常具体的例子。</p>
+<p>假设订单团队也需要类似的两步处理。审核员愿意把取消记录调出来，准备读过以后再决定是否交给助手归纳。下面每行都是设计稿应该能解释的一段经历。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚刚发生的事</th>
+<th>建议出现在请求旁的说明</th>
+<th>用户此刻可以做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>已按允许，还在等系统回执</td>
+<td>正在提交对 B26 的选择</td>
+<td>查看对象，避免重复提交</td>
+</tr>
+<tr>
+<td>系统已收到，工具还没启动</td>
+<td>已允许，等待读取</td>
+<td>回到其他任务</td>
+</tr>
+<tr>
+<td>已允许，但读取失败</td>
+<td>没有取得 B26 的记录</td>
+<td>核对原因和能否再次读取</td>
+</tr>
+<tr>
+<td>资料已取回，等待决定</td>
+<td>已取回，尚未交给助手使用</td>
+<td>审阅资料或不采用</td>
+</tr>
+<tr>
+<td>已跳过这项请求</td>
+<td>未读取 B26，核查仍缺这笔记录</td>
+<td>查看影响，必要时重新发起</td>
+</tr>
+</tbody></table></div>
+<p>表中有两种状态都可能在视觉上表现为等待。正在提交时，重复按按钮可能带来两次请求。等待审阅时，用户必须采取行动，继续等下去不会有新的结果。把它们统一做成旋转图标会掩盖此刻轮到谁处理。</p>
+<p>这些状态还会影响回执写在哪里。用户刚作出选择时，原来放按钮的地方可以就地显示“你已允许读取 B26”。稍后读取失败，这条回执仍然成立，失败原因可以跟着读取记录出现。如果直接把“已允许”改成“失败”，接手的人就得往回找，究竟是决定没有送到，还是取资料时出了问题。把两条记录分开，也能让重试只作用于确实需要重做的那一步。</p>
+<h3 id="section-16">找出最容易写错的那句“请重试”</h3>
+<p>假设用户按下允许后网络中断。可能是选择没有送到，也可能是选择已被接收，返回消息没有到达。人眼看见的都是加载结束后弹出提示。此时如果界面写“提交失败，请重新允许”，就替系统作出了尚无法确认的判断。</p>
+<p>可以先显示“还没确认上次选择是否生效”，提供查询当前处理情况的入口。只有确认原请求没有被处理，而且对象仍然有效，才重新提供同一动作。若服务已经完成，就直接显示现有结果。实际能否做到这一点，取决于后台能不能识别同一条请求并查到其处理记录。</p>
+<p>这一点可以拿到需求评审会当场确认。请研发描述用户刷新窗口以后，产品依靠什么找到刚才那一次选择。如果无法找回，就需要为当前版本约定一个诚实的降级方式，例如保留原请求标识、说明结果待核实、引导去已有记录查看。给重试按钮换成次要样式，解决不了重复执行的后果。</p>
+<h2 id="section-17">六、三个请求排在一起，为什么有时只能批两项</h2>
+<p>现在回到开头那颗“全部允许”。假设审核员打开助手时，眼前有三项待处理工作。第一项读取 B26 的取消记录，第二项读取 C38 的退款记录，第三项把调查结论写回一份共享报告。三项都在帮助核查同一个故障，排序上紧挨着，标题里都有“订单”。</p>
+<p>有人提出按任务合并，另有人主张所有请求逐条确认。前者能减少操作，但两次读取和一次写入的后果差别很大。后者让人每次都有选择机会，却可能把大量重复核查变成机械点击。要决定这两项读取能否合并，还得继续看它们请求的资料范围、读取后的用途和允许条件。</p>
+<p>为了把例子说清，假定业务方已确认两笔读取可以同批处理，资料都只交给当前审核员查看，写回报告需另行决定。此时按钮可以写“允许读取 2 笔”。旁边保留“另有 1 项报告写入待确认”。数量看似比“全部”多占几个字，却同时解释了为什么处理完还有一项留在界面上。</p>
+<h3 id="section-18">在提交以前，先把选择固定在哪几项说清楚</h3>
+<p>用户开始核对两项读取时，系统又追加了一笔 D52。若按钮始终指向点击瞬间的所有待处理项，用户刚才核过的两笔就可能自动变成三笔。若每次有新消息都把整组关闭，繁忙时用户又可能一直完不成操作。</p>
+<p>在这个案例里，我会让用户正在确认的两笔保持原样，新增项目显示在另一个待处理位置，并允许用户主动加入。这样做的代价是多一次选择，收益是审核员不必担心自己没看过的项目在最后一刻被带进去。对于单纯标记已读一类后果较轻的动作，也可以采用别的规则，前提是范围与用户看到的承诺一致。</p>
+<p>有时数量根本不会变化。C38 在另一处被取消，D52 恰好补进来，按钮仍然写“允许读取 2 笔”。如果设计验收只检查数字有没有更新，这一幕就会漏过去。应当让参与者先说出自己选的是哪两笔，再对照处理记录，看结果中的订单号和请求内容是否相同。</p>
+<h3 id="section-19">部分成功以后，剩下的动作应该越来越具体</h3>
+<p>两项读取提交以后，B26 已经取回，C38 超时。此时把整组涂成红色并展示“全部重试”，会迫使用户重新检查已经处理的部分。整组涂成绿色，C38 又容易被忽略。可以在组标题保留“1 笔已取回，1 笔待核实”，让两项各自带着状态和后续动作。</p>
+<p>接下来有一处容易忽略的空间变化。假如系统立即移走成功项，后面的写入请求会上移到原先读取按钮的位置。习惯连续点击的用户可能在第二次按下时碰到完全不同的操作。这个风险值得在原型里实测。可以让成功项暂时以紧凑回执留在原处，或者让下一种操作在用户主动移到它时才进入可操作位置。具体保留多久取决于任务节奏，无需为所有页面先定同一个秒数。</p>
+<p>键盘同样会遇到类似的问题。用户通过按键连续处理读取项，下一项突然变成对共享报告的写入。新的焦点若直接落到写入按钮上，重复按键可能带来意外后果。可以在跨越操作类别时先将焦点放到新组标题或说明，让用户有机会辨认对象与后果，再主动进入操作区。</p>
+<p>把这些情况留成一个可供设计、研发和测试共用的例子，比单独说“支持批量处理”更有价值。</p>
+<blockquote>
+<p>审核员已选 B26 和 C38。确认期间 D52 加入，C38 又在其他窗口完成。提交时只处理仍然有效且原先选中的 B26，说明 C38 已在别处完成，D52 继续待处理。写入报告的请求不受本次操作影响。</p>
+</blockquote>
+<p>这段例子选择了允许逐项独立完成的业务前提。如果两项操作必须同时成功，例如只有两份材料齐全才能形成一次正式提交，发现其中一项失效时，就应该暂停整批并重新核对。设计系统可以提供逐项结果的表达方式，能否部分完成要由该任务对完整性的要求决定。</p>
+<h2 id="section-20">七、在聊天、会话列表和设置里，哪些东西应该保持一致</h2>
+<p>可复用设计有一个常见误区。聊天里做出一张确认卡片，轮到会话列表时便把卡片缩小，进入设置时再横向拉宽。三个位置都调用同一个组件，方便维护，也很容易统计覆盖率。可用户来到三个位置，手上掌握的信息并不相同。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/sessions-inbox.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/sessions-inbox.webp" alt="Agents 窗口的会话收件箱把需要关注的会话放在上方，下方按工作中、可合并、搁置和完成分组" width="279" height="483" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　上方的两条会话写着需要关注，下方另有工作中的会话。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_146#_inbox-mode-for-sessions-experimental">Microsoft · VS Code 1.146 的实验性会话收件箱</a>。 <a href="assets/article-media/vscode-agent-design-system/sessions-inbox.webp">查看原尺寸</a></figcaption></figure>
+
+<p>这张图总共只有两百多像素宽。上方两条会话都写着需要关注，名称却不同。用户先依靠组别缩小查找范围，再凭名称选中一项。左边的符号和底色帮助人从繁忙的列表中认出这一组，但决定“我要进哪一个”的仍是能够区分任务的名字。</p>
+<p>若将图 1 的完整内容缩到这个宽度，目标命令很容易被截断，按钮反而保留了完整形状。结果可能是最容易执行的动作恰好最难判断。在缺少上下文的区域，提供“查看 2 项待确认请求”，让用户进入原位核对，有时比直接摆出同意按钮更合适。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/inline-session-actions.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/inline-session-actions.webp" alt="会话列表的中间一项在名称与时间下方出现 Address Comments 按钮，前后两项没有同样的入口" width="335" height="249" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9　列表也可以承载直接操作。这里的入口用于请代理处理评审意见。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_146#_session-list-inline-actions-experimental">Microsoft · VS Code 1.146 的实验性会话行内操作</a>。 <a href="assets/article-media/vscode-agent-design-system/inline-session-actions.webp">查看原尺寸</a></figcaption></figure>
+
+<p>图 9 提供了一个很好的反例。同一个版本也尝试让用户从列表里发出后续请求。按版本说明，这个入口向相应会话发送后台请求，无需先打开它。它并没有因此改变原来的操作权限。</p>
+<p>这两张图放在一起，能帮助团队避免另一个绝对化决定，“列表太窄，所有操作都要进去再做”。用户若已经知道目标是哪段会话，只想让代理继续跟进已有意见，入口可以靠近会话名称。若要批准一个看不到具体目标的新动作，用户仍需先看清目标。关键差别是列表里现有的信息够不够支持这次选择。</p>
+<h3 id="section-21">从用户回来时最可能问的话，推导保留字段</h3>
+<p>想象订单审核员关掉对话去处理别的事，稍后回到会话列表。她记得有一笔读取没有完成，但想不起编号。列表若只显示“需要你关注”，就得逐个点开。加上“已有资料，待审阅”和“读取失败，待补查”，她便能按刚才记得的工作阶段缩小范围。</p>
+<p>再过几天，这位用户发现某类请求不再询问了。她现在要查的是长期规则。把上周十几张审批卡片按时间排列给她，还需要她自己找出哪一张改变了设置。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/manage-tool-approvals.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/manage-tool-approvals.png" alt="工作区工具审批管理界面按工具来源分组，单个工具可以分别设置执行前审批和结果审阅" width="1197" height="651" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 10　在 Playwright 分组中，Close browser 下面展开了两个分别可选的项目。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_106#_trust-all-tools-for-a-server-or-extension">Microsoft · VS Code 1.106 的工具审批管理</a>。 <a href="assets/article-media/vscode-agent-design-system/manage-tool-approvals.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 10 中，最上面先限定配置所处的工作区，再按来源和具体工具展开。靠下可以看见两项关于执行前后处理方式的选择。这种层级允许用户从“哪个工具让我困惑”进入，找到相关规则。图 3 的网页请求也出现过类似的两次决定，在一处写成主动作与菜单，在另一处则变成可以回看的选项。</p>
+<p>把这条关系迁移到订单助手，历史记录要能告诉用户当时依据哪一条规则处理。设置页要告诉用户现在什么仍然有效。如果这条规则后来已被取消，历史仍应保留当时的原因，旁边可以写明目前已停用。若用今天的设置去改写昨天的记录，用户回头调查时会越查越糊涂。</p>
+<p>这就是跨页面一致性需要保留的内容。相同的请求回到另一块屏幕，身份和已发生的事实仍然对得上。结构可以随任务变化，聊天看本次选择，列表看等待原因，设置看持续规则。团队据此可以共用对象、状态名称和记录入口，各自设计合适的布局。</p>
+<h2 id="section-22">八、在 Figma 里把这些判断做成别人愿意使用的组件</h2>
+<p>真正开始搭组件时，可以先建一个只放使用场景的页面。把扩展安装、网页访问、两笔订单读取和一条写回报告的请求放在一起。每个例子保留前一句用户要求和后一步反馈。这样别人打开文件时能看见这个组件为什么出现，又在什么时候完成了自己的工作。</p>
+<p>接着选最普通的一条读取请求，做成可以实际放进界面的样本。标题写“读取 B26 的取消记录？”，下一行交代用途，操作区写“允许本次读取”和“跳过”。先复制一个实例，把内容换成 C38 的退款记录。第二个实例不需要拆掉原来的结构，就能说明不同对象，第一步便有了进展。</p>
+<h3 id="section-23">让使用者只改他有能力判断的部分</h3>
+<p>Figma 提供文本、布尔、实例替换和变体等<a target="_blank" rel="noopener noreferrer" href="https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties">组件属性</a>。刚学习时，容易把“能够开放给使用者修改”的内容都放到右侧面板。另一种办法是站在借用组件的设计师旁边，记录他为了完成一项真实任务，究竟需要改几处。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>希望使用者完成的事</th>
+<th>可尝试的 Figma 做法</th>
+<th>需要留下的限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>替换订单号与简短用途</td>
+<td>文本属性</td>
+<td>标题和反馈里的编号需核对一致</td>
+</tr>
+<tr>
+<td>显示可选的补充来源</td>
+<td>布尔属性控制图层可见性</td>
+<td>必须阅读的范围说明独立保留</td>
+</tr>
+<tr>
+<td>将命令内容换成网页地址</td>
+<td>嵌套实例替换，列出常用选项</td>
+<td>内容需保留完整对象的查看方式</td>
+</tr>
+<tr>
+<td>展示等待决定、提交中、决定已记录、请求失效</td>
+<td>用有明确名称的变体表示</td>
+<td>失效实例里不再出现有效的同意动作</td>
+</tr>
+<tr>
+<td>在新业务里使用另一套读取规则</td>
+<td>先做独立场景样本评审</td>
+<td>核实后果，再决定能否沿用已有变体</td>
+</tr>
+</tbody></table></div>
+<p>属性面板可以帮助使用者找到选项，却不能替他判断一个订单是否具有读取资格。即使把几个常用实例放进偏好列表，也不能保证每一种换法都符合业务。对容易造成误读的部分，除了给出合理的默认值，还要在旁边保留错误示例和验收方法。</p>
+<p>例如，组件开放“显示说明”开关之后，有人关掉了它，卡片看起来很清爽，却连“资料会加入共享报告”也一起消失。这时只在文档里提醒“请勿隐藏重要说明”，仍然要靠每个使用者记得这条规定。可以把说明分成两处，影响决定的后果留在必需区域，额外帮助才允许收起。如此，使用者即使按原来的习惯关掉帮助，仍不会删去最重要的信息。</p>
+<h3 id="section-24">算一算变体数量，再决定要维护哪些组合</h3>
+<p>假设一张卡片有四个请求阶段、三种对象、两种宽度、两套主题，以及是否带更多选项两种情况。如果全部做成一一对应的独立稿，就有 4 × 3 × 2 × 2 × 2，共 96 种组合。以后每加一类对象，还要再补三十二张。</p>
+<p>九十六种是把所有维度完全组合的理论上限。其中有些根本不应该出现，例如一条已经失效的请求还附带新的授权选项。它提醒团队检查哪些差异有单独绘制的必要。宽度变化时只需要折行，可以先用自动布局处理。主题更换只涉及取值，可以交给变量模式。对象差异可以让嵌套内容组件承担。请求阶段改变了可用动作和反馈，可以保留为清楚的<a target="_blank" rel="noopener noreferrer" href="https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants">组件变体</a>。</p>
+<p>减少独立维护的变体以后，仍需测试有风险的组合。拿最窄的侧栏、最长的网址、等待审阅的状态和高对比度要求放在一起，就可能发现普通样本里从未出现的问题。把这组组合放在检验页上，可以反复用来检查后续修改，无需把它变成一个名叫“窄屏超长网址特例”的公共组件。</p>
+<h3 id="section-25">交给没参与制作的人试装一次</h3>
+<p>请一位没听过前面讨论的同事完成三件事。用现有库拼出单笔读取，改成取回以后还要审阅，再把两笔请求组织成一组。观察他什么时候开始拆开原组件，什么时候自己画新按钮，什么时候跑来问“这两个属性有什么区别”。</p>
+<p>如果他为了更换订单号就必须拆开组件，开放的内容可能太少。如果他在一张已失效卡片上轻易拼出了“允许全部”，说明当前组件可以表达业务不允许的组合。如果他在两个地方都找不到批量操作，问题可能出在库的分类和检索名称。三种反馈需要不同的修正，笼统记录“同事觉得不好用”很难推动下一次改进。</p>
+<p>我会把设计文件的入口按使用任务组织，例如“提出一次请求”“依次处理多项”“检查处理记录”。让使用者先找到自己要做的事，再从样本进入底层部件。对于刚接手一个陌生业务的人，这比先学会整个团队的内部命名更容易开始。</p>
+<h2 id="section-26">九、Design Token 解决什么问题，换肤又应该保留什么</h2>
+<p>假设品牌团队希望把产品的主色从蓝色调整为紫色。设计师在文件里搜到四处相同的蓝色，分别出现在主按钮背景、焦点轮廓、选中行底色和信息链接上。如果四处都替换成同一块紫色，至少有一个问题需要重新回答，按键移动时，用户还能分清自己选了哪一项、下一次回车又会按到哪里吗？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/vs-code-dark-theme.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/vs-code-dark-theme.png" alt="VS Code 深色主题中打开快速访问区域，输入框有细轮廓，首行和左边文件各有不同背景" width="1800" height="1123" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 11　注意上方输入框的细边线、第一行的高亮，以及左侧文件列表里当前文件的底色。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_113#_new-default-themes">Microsoft · VS Code 1.113 深色主题</a>。 <a href="assets/article-media/vscode-agent-design-system/vs-code-dark-theme.png">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/vs-code-light-theme.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/vs-code-light-theme.png" alt="同一工作台在浅色主题中呈现，输入框边线、首行高亮与文件列表当前项仍然可以分别识别" width="1800" height="1126" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 12　换成浅色后，仍然可以区分当前接受输入的区域、候选项和已打开的文件。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_113#_new-default-themes">Microsoft · VS Code 1.113 浅色主题</a>。 <a href="assets/article-media/vscode-agent-design-system/vs-code-light-theme.png">查看原尺寸</a></figcaption></figure>
+
+<p>两幅图的主体是普通工作台，可以把它们当作检查 Agent 面板的参照。看上方输入框，轮廓贴着输入区域。下面那块颜色落在一整行候选项上。左边文件树还有一行背景与其他文件不同。用户可以同时保留对几个位置的认识，手头正在输入，下一步可能选中一个候选，身后还开着原来的文件。</p>
+<p>换成订单助手，用户可能正在第三条请求的菜单中移动焦点，前两条仍被选中，第四条刚刚失败。如果把这几种强调都绑定在一个“突出色”上，换肤以后很容易出现状态彼此覆盖。设计师需要定义的是几种可以同时存在的视觉关系。</p>
+<h3 id="section-27">从公开的颜色名称学习怎样划分责任</h3>
+<p>VS Code 的<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/api/references/theme-color">主题颜色参考</a>把按钮背景、悬浮背景、前景、边框和分隔线分别命名。以图 1 的分裂按钮为例，背景和文字决定能否读出操作，分隔线则帮助人理解旁边有另一个入口。两项颜色今天碰巧接近，不代表明天还应该一起改变。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>VS Code 公开的颜色标识</th>
+<th>控制什么</th>
+<th>换肤时值得做的检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>button.background</code>、<code>button.foreground</code></td>
+<td>按钮底色与内容颜色</td>
+<td>文字和图标在各主题下是否清楚</td>
+</tr>
+<tr>
+<td><code>button.hoverBackground</code></td>
+<td>鼠标经过时的底色</td>
+<td>经过后能否看清文字和分隔</td>
+</tr>
+<tr>
+<td><code>button.separator</code></td>
+<td>按钮分隔线</td>
+<td>能否分辨主动作与相邻入口</td>
+</tr>
+<tr>
+<td><code>focusBorder</code></td>
+<td>通用焦点边框，具体组件可以另行覆盖</td>
+<td>焦点走到哪一半是否可辨</td>
+</tr>
+<tr>
+<td><code>contrastBorder</code></td>
+<td>为增强区分提供的额外边框</td>
+<td>相邻控件在需要更强对比时是否仍有边界</td>
+</tr>
+</tbody></table></div>
+<p>Design Token 可以先理解为给设计取值起一个稳定的名字，让多个使用位置通过名字取得数值。设计令牌社区组的<a target="_blank" rel="noopener noreferrer" href="https://www.designtokens.org/tr/2025.10/format/">格式规范</a>讨论了取值、类型和引用等表达方式。上表是 VS Code 公开给主题使用的名称。团队可以借鉴这种职责划分。单凭这些公开名称，无法判断微软内部设计文件的具体组织方式。</p>
+<p>假设团队希望主按钮跟随品牌换色，键盘焦点在所有品牌里保持统一。如果品牌强调和键盘焦点共用一个取值入口，这个要求会让两者产生冲突。给它们分别命名，今天可以引用相同的基础颜色，明天有理由时再分开调整。把每一处蓝色都单独命名则走向另一个极端，换一次品牌要沿着几十个位置逐一修改。</p>
+<p>例如，团队可以把一块具体色值命名为“蓝色 600”，让“主操作背景”引用它，再让请求卡片的按钮采用“主操作背景”。第二个业务如果只想换主色，调整中间这一层便可以影响使用它的主按钮，而不必改掉同样引用“蓝色 600”的焦点边框。只有请求卡片在特殊底色上确实需要一套独立表现时，才值得为它再增加专用名称。这里的命名供练习使用。</p>
+<p>在 Figma 里可以用<a target="_blank" rel="noopener noreferrer" href="https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables">变量模式</a>为同一用途提供浅色和深色取值。试切模式时，别只把一颗按钮放在空白画布上。把它放回带警示背景的卡片、已选中的列表行、覆盖在编辑器之上的菜单，检查最容易看不清的边界。网页实现还可以依照 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">WCAG 非文本对比度说明</a>，检查辨认控件及状态所必需的视觉信息与相邻颜色的对比。不能只测按钮文字就宣布所有状态通过。</p>
+<p>最后有一条分界值得在换肤项目里写下来。品牌可以调整强调色、圆角和字体。若某个品牌还要求把“仅本次”改成“以后默认允许”，或者删掉结果审阅，这已经改变了用户的选择。它应该重新进入行为评审，不能和更换颜色一起打包交付。</p>
+<h2 id="section-28">十、用一个反例检验抽象，为什么同一个撤回图标要说明三种后果</h2>
+<p>前面讨论的大多是事情发生之前的选择。现在把整套办法换到事情发生之后。一个设计系统如果只能解释最初用来搭建它的几张截图，很难判断它究竟抓住了什么共同规律。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-design-system/discard-branch-changes.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-design-system/discard-branch-changes.webp" alt="VS Code Agents 窗口的 Changes 视图选中了 Branch Changes，文件标题行的回转箭头带有 Discard Changes 提示" width="1795" height="1007" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 13　上面的红框标出比较范围，下面的红框标出具体文件上的放弃更改操作。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_143#_discard-changes-from-more-changesets-in-the-agents-window">Microsoft · VS Code 1.143 的更改审阅</a>。 <a href="assets/article-media/vscode-agent-design-system/discard-branch-changes.webp">查看原尺寸</a></figcaption></figure>
+
+<p>第一眼很容易把注意力放在右边的小箭头上。假如任务是优化这个操作，设计师或许先尝试另一种图标，或者补一个更明确的悬浮提示。请先看比它高一行的 Branch Changes。这两个词决定了按钮会拿掉哪些修改。</p>
+<p>按这一版本的说明，从分支更改范围放弃一份文件的改动，文件可以回到分支与基准分支分开时的版本，分支新增的文件则会被删除。从会话更改范围操作，撤回的是本次会话对文件做出的修改，会话之外的改动保留。从最近一轮的范围操作，则只撤回最近这一轮对文件的修改。</p>
+<p>这些术语可以用一份订单文件说明。为了避免不同修改相互覆盖，假设下面三次改动各自落在不同的位置，工具都能识别它们的归属。</p>
+<p>上午，你在分支中手动修正了订单列表的标题。午后，助手在第一轮修了取消订单筛选。第二轮，它又顺手把页脚的说明文字改了。现在你只对页脚不满意。打开的始终是同一份文件，点的也可以是同一个形状的箭头，但选择范围会改变最后留下的东西。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作时所在的范围</th>
+<th>这份文件会失去什么</th>
+<th>此例中还能保留什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最近一轮</td>
+<td>页脚修改</td>
+<td>手动改过的标题、第一轮筛选修复</td>
+</tr>
+<tr>
+<td>本次会话</td>
+<td>两轮助手修改</td>
+<td>会话以外手动改过的标题</td>
+</tr>
+<tr>
+<td>当前分支相对基准的变化</td>
+<td>分开以后在这份文件上做的三次修改</td>
+<td>分支起点时已有的内容</td>
+</tr>
+</tbody></table></div>
+<p>如果把图 13 上面的范围选择器收起来，只把文件名和“放弃更改”留在一个浮层里，用户最需要的条件就从动作旁边消失了。这次的困难与开头很相似。那里“全部”指向一组等人批准的请求，这里“更改”指向一段时间内由不同人和工具做出的修改。两处都要让人预见操作到底会覆盖什么。</p>
+<h3 id="section-29">应该共用的是哪一部分</h3>
+<p>基础菜单、图标按钮、焦点轮廓以及显示范围的文字可以继续使用。具体的恢复说明需要重新设计。操作前要展示比较起点、文件和会保留的修改，必要时提供差异预览。操作后用户要知道文件回到了哪个状态，还需要决定是否重新验证。把原来批准卡片上的“允许”改成“确定”，承担不了这段工作。</p>
+<p>可以用一个称得上苛刻的评审问题检验方案。请没有参与设计的人，先说出自己希望留下哪两处修改，再在界面里选择操作。若他碰巧选对了范围，却解释成“这个箭头总是只撤回上一步”，这次顺利操作仍然暴露了风险。下一次只要切换到分支范围，同样的理解就会带来不同的后果。</p>
+<p>如果业务准备为某些影响较大的操作增加确认对话框，正文应优先补足第一次操作中缺失的范围。例如“这会移除本次会话对订单文件的两轮修改，保留会话之外的标题调整”。只有系统确实能核对这一点时，才能说得这么具体。若无法识别哪些改动出自谁，宁可请用户先查看差异，也不要给出无法保证的保留承诺。</p>
+<p>这种情况下，对话框的焦点、退出和返回方式可以沿用一致的模式。<a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">W3C 的模态对话框指南</a>讨论了初始焦点和关闭后的去向。对于结果难以逆转的动作，可以考虑先让焦点停在后果较轻的选择上。若操作完成后原先那一行已经消失，还需要为焦点找到能继续工作的落点。</p>
+<h2 id="section-30">十一、把方案带到第二个项目，检验哪些能力真的可以迁移</h2>
+<p>接下来换一个业务。假设一个出行助手需要替用户查询两段列车行程，提出改签建议。用户先在电脑上比较车次，后来在手机上接着处理。设计团队已经有了订单助手的请求组件，能否直接拿来用？</p>
+<p>先挑四件事分别看。读取已保存的行程，是获取资料。比较两种改签方案，需要同时查看出发时间、抵达时间、换乘和费用。用户选中其中一项，是表达偏好。正式提交改签，则可能产生费用并改变现有安排。它们都可以在聊天里出现，用户每次做出的决定却有不同后果。</p>
+<h3 id="section-31">第一次迁移，先保留哪些规则</h3>
+<p>把前文的请求身份和处理阶段带过来，立刻能解决一个跨设备问题。用户在电脑上刚选中第二个方案，手机收到一个“继续处理”的提醒。此时最危险的写法可能就是“继续选择方案二”。手机上重新查询后，价格或排序已经变化，排在第二位的未必还是原来的那趟车。</p>
+<p>保留用户选中的行程身份、当时看到的主要条件，以及现在是否还能执行，比同步一个选中序号有用。若手机上收到新价格，应该把原来看到的费用和新费用放在能够直接比较的位置。原来同意的条件已经改变时，旧的选择可以作为参考，不能直接当成对新价格的同意。</p>
+<p>这是前文“数量相同，成员却变了”的另一种形式。在订单里它表现为两条记录互换，在行程里它表现为某个候选项的位置和条件改变。“更新后仍然知道用户选择的是谁”值得成为一条共用规则。怎样识别同一趟车、怎样处理报价变化，则必须由出行业务提供具体依据。</p>
+<h3 id="section-32">第二次迁移，允许调整界面密度</h3>
+<p>电脑上可以让两段行程并排显示，手机上或许只能先给出与原方案相比最重要的两个变化，再展开完整时间表。可以共用选中状态、差异说明、待处理动作和查看详情的入口。是否还需要并排布局，取决于手机用户是在重新比较，还是接着完成自己刚才的选择。</p>
+<p>可以为两种任务各准备一份试测材料。第一位用户在电脑上已经比较过，手机只需要核准一项费用变化。第二位用户从手机首次进入，对旧方案毫无印象。若两人都只看见“增加 28 元”，第二位可能连总价都不知道。这个例子提醒团队，屏幕宽度只能说明一行放得下多少字，无法告诉我们用户已经知道多少。</p>
+<h3 id="section-33">第三次迁移，明确拒绝一部分复用</h3>
+<p>如果订单组的公共组件有一个“记住我的选择”，出行项目是否应默认带上？查询偏好的座位类型，用户可能愿意长期保留。某一次具体改签所涉及的价格、车次和时间变化，需要围绕当次条件判断。直接复制偏好控件，容易把保存习惯和同意一项交易写成同一件事。</p>
+<p>即使视觉上仍然用同一种按钮，正式提交也要受具体订单、价格有效性、提交状态和结果核验的约束。已提交但没有拿到回执时，需要先确认原交易的状态。这个规则与上文网络中断的分析相通，恢复入口却必须落在出行业务能够提供的订单记录上。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>可以带走的共同能力</th>
+<th>由新项目决定的部分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>手机继续电脑上的任务</td>
+<td>识别原任务，保留已完成决定</td>
+<td>跨端能取得哪些记录、多久更新一次</td>
+</tr>
+<tr>
+<td>展示新旧方案差异</td>
+<td>同一属性前后对照，标明变化</td>
+<td>哪些时间、费用或换乘条件影响选择</td>
+</tr>
+<tr>
+<td>提交途中断开连接</td>
+<td>区分尚未确认和明确失败</td>
+<td>通过哪份交易记录找回结果</td>
+</tr>
+<tr>
+<td>保存下次选择</td>
+<td>按用途、范围管理偏好</td>
+<td>哪些内容允许长期记住，哪些逐次确认</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-34">在工作会议里怎样表达这次取舍</h3>
+<p>假如研发问“我们已经有确认卡片，为什么还要重新做”，可以用一段短说明把双方都需要的决定留下来。</p>
+<blockquote>
+<p>单次请求的标题、详情展开、键盘操作和提交反馈继续沿用。行程选择需要同时比较时间与费用，我们给它单独的内容区域。报价发生变化时，保留原方案供对照，先核对新条件再提交。批量同意和长期记住选择不进入这次提交组件。验收时用排序变化、报价变化和提交后断线三种情况检查。</p>
+</blockquote>
+<p>这段表达允许研发估计需要新增的工作，也让产品知道哪些地方还须提供业务依据。若后来发现项目根本不支持查回原交易状态，团队就能提早调整异常流程，无需等到最后一轮界面走查才发现“重新查看”只是一个没有去向的按钮。</p>
+<h2 id="section-35">十二、从项目样本进入公共库，还要经过哪几次验证</h2>
+<p>有了两个场景，团队很容易急着把所有成果收进公共库。此时最值得先交出去的是一个别人能独立使用的小样本。可以让另一个设计师在不询问原作者的情况下，用它完成一条自己项目中的请求，再看他到底复用了哪些东西。</p>
+<p>英国政府的 <a target="_blank" rel="noopener noreferrer" href="https://design-system.service.gov.uk/community/contribution-criteria/">GOV.UK Design System 贡献标准</a>区分了提出候选和正式纳入的要求。前期关注有没有实际用途、是否重复已有能力，随后还要看可用性、一致性和对不同情境的适应程度。借用这种做法，团队可以允许新模式先在项目里接受检验，等证据足够，再承担跨项目维护的成本。</p>
+<h3 id="section-36">给候选组件写一页能交接的说明</h3>
+<p>以本文的请求组件为例，首页可以只留下面这些内容。每一行都应该能找到一个可操作的实例或一条能被验证的约束。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>交付项</th>
+<th>本次候选组件的约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>适用任务</td>
+<td>对一个可以识别的动作作出当次选择，之后能回看选择结果</td>
+</tr>
+<tr>
+<td>不适用任务</td>
+<td>单独承担批量成员管理、长期规则配置或复杂方案比较</td>
+</tr>
+<tr>
+<td>必需内容</td>
+<td>动作、对象、适用范围、影响决定的后果、当前处理阶段</td>
+</tr>
+<tr>
+<td>允许替换</td>
+<td>对象的呈现、补充资料、可用的操作选项与主题取值</td>
+</tr>
+<tr>
+<td>关键变化</td>
+<td>对象失效、选择已提交但结果未明、结果需要再次审阅</td>
+</tr>
+<tr>
+<td>依赖条件</td>
+<td>能辨认同一请求，能核实当前是否可执行，明确回执含义</td>
+</tr>
+<tr>
+<td>维护依据</td>
+<td>正常实例、容易误解的反例、已验证的项目和仍未覆盖的情境</td>
+</tr>
+</tbody></table></div>
+<p>再给这页说明补上维护人、当前版本和变更记录入口。遇到“以后能否默认允许”这类会改变承诺的问题，后来的人才能找到需要共同做决定的角色。刚提出的需求可以先保留为项目变体，记录它解决了什么以及现有组件为什么接不住。别的项目再次遇到相同困难时，就有了可以比较的材料。</p>
+<h3 id="section-37">用三种不同的人检验同一套设计</h3>
+<p>先请平时处理这类业务的人完成一段任务。给他三项请求，两项读取、一项写入。让他把想做的事情完成，之后问他“如果再来一笔，还会问你吗”。记录第一次选择的范围、对下一次行为的预测、有没有误将写入带进来。不要在任务说明里提前告诉他应该去找哪颗按钮。</p>
+<p>再请另一位设计师组装一个自己熟悉的业务场景。记录哪些实例能直接使用，哪些需要绕开原有约束，哪些差异迫使他另建一套。实例被拆开的次数只是一条线索。若拆开是为了更换对象，可能需要补充可替换内容。若拆开是因为新任务要同时管理两份独立决定，就有理由重新判断组件边界。</p>
+<p>最后让研发和测试一起走过最容易偏离设计的时刻。用可控的测试数据让第一条请求延迟、第二条先完成，再在另一窗口处理第三条。核对聊天、会话列表和设置各自留下的事实。设计工具里可以演示预期顺序，只有在能真实处理异步事件的环境中，才有机会查明旧结果会不会改写新的决定。</p>
+<p>把观察结果分开记录。业务使用者是否选对对象，衡量交互能否被理解。另一位设计师能否独立组装，衡量公共库是否好用。运行时能否在更新后继续兑现原来的选择，衡量约定是否真正落地。一次检查很难替另外两次作答。</p>
+<h3 id="section-38">修改一条共用规则时，要知道谁会受影响</h3>
+<p>假设下一版准备让主按钮记住上一次从菜单选择的动作。用户上次选择过“本次会话都允许”，这次再看到同一位置，默认动作也跟着变了。图层几乎没有变化，原来习惯单击处理一次请求的人却可能作出更大范围的决定。</p>
+<p>如果团队只对照新旧截图，或许连这次变更都察觉不到。更可靠的办法是先列出所有依赖默认动作的使用场景，给出旧行为、新行为、受影响的选择和迁移方式。对于会扩大操作范围的变化，可以让既有使用方暂时保留原行为，由各业务确认后再接入新的选择方式。发布记录还要告诉团队遇到异常怎样回到已有做法。</p>
+<p>交付以后，观察“全部允许”的使用率是否提高很容易。更值得跟踪的是，用户希望仅处理一次的任务中，有多少次留下了持续规则。希望处理两笔的任务中，实际处理集合有没有多出或漏掉对象。需要再次审阅的任务中，有多少人误以为已经结束。前两者需要明确用户原本的目标，不能只根据点击记录猜测。可以在有明确任务条件的可用性测试中先观察，再结合经过核实的实际反馈修订规则。</p>
+<p>这套验证安排提供了下一步工作的办法，尚未产生用户测试数据。即使团队暂时无法招募足够多的人，也可以把一次明确的误解写成可复现的例子，随组件保留下来。下次改动时，至少知道必须再做哪一遍检查。</p>
+<h3 id="section-39">最后再看“显示全部允许”这个开关</h3>
+<p>假如现在由你维护这套设计系统，可以把图 1 中的卡片分别放进一段对话、一组请求和一条历史记录。对话里可以处理眼前一项。请求组知道成员，能够在业务允许时提供批量选择。历史记录保留当时的决定及依据，已经发生的操作不会因为换了位置就重新等待用户批准。</p>
+<p>单张卡片没有必要拥有那个开关。它只需要把眼前这条请求说清楚，让用户作出的选择落到同一件事情上。负责整组工作的区域则要能回答，新来的一条算不算在刚才的“全部”里。</p>
+<p><strong>当下一个项目把组件拖进自己的页面时，哪些承诺仍然成立，哪些决定必须重新做？</strong> 一套值得复用的设计系统，应该让接手的人找得到这两个答案。</p>
+<hr>
+<p>文中十三幅界面截图均来自 Microsoft 的 Visual Studio Code 官方文档与版本说明，保留原图和原有标注。各图展示对应版本中的样例，部分功能处于实验阶段，可用选项随版本、会话环境和配置而异。文档许可见 <a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md">vscode-docs</a> 与 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>。</p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
