@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从 Copilot 的一张五行表出发，观察信息在生成、折叠、更新和转交时怎样改变含义。通过订单核查案例，演示如何把用户判断转为版式取舍、组件规则和可用性测试。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-generative-interface.zh.md" download="Visual Studio Code 的生成式界面设计：当 AI 的输出不断变化，如何建立稳定的信息层级与视觉秩序.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的生成式界面设计：当 AI 的输出不断变化，如何建立稳定的信息层级与视觉秩序</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-19">2026.12.19</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Visual Studio Code　·　Copilot　·　生成式界面　·　信息架构　·　视觉层级　·　组件设计　·　可用性测试</p></div><div class="article-content porter-article">
+<p>先看一张 Visual Studio Code 的截图。假设你刚接手这个项目，要向同事交代还有多少条分配给自己的问题没有关闭。你会报出哪个数字？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/collapsible-terminal-tool-v3.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/collapsible-terminal-tool-v3.png" alt="VS Code 的 Copilot 回答按编号、标题、标签与更新时间列出五条问题，表格下方写着共匹配三十三条" width="697" height="555" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　表格上方给出本次展示的数量，表格下方给出全部匹配数量。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_110#_collapsible-terminal-tool-calls">Microsoft · VS Code 1.110</a>。 <a href="assets/article-media/vscode-generative-interface/collapsible-terminal-tool-v3.png">查看原尺寸</a></figcaption></figure>
+
+<p>按这份回答的统计，共有 33 条。表里有 5 行，列的是最近的 5 条。两个数字中间隔着一张完整的表。如果只把表复制给接手的人，他会得到五条完全正确的记录，却很难知道还有二十八条没有出现在眼前。</p>
+<p>这张图里，最容易被裁掉的一行字，恰好决定了整张表应该怎样理解。设计生成式界面时，有一项工作可以提前完成，<strong>找出哪些信息必须放在一起，用户才能正确理解眼前的结果。</strong> 回答可以很长、很短，可以逐步出现，也可以在下一轮被修正。这些关系需要经得起内容变化。</p>
+<h2 id="section-1">一、当设计师无法提前确定回答，设计稿还要确定什么</h2>
+<p>如果接到的需求是“在助手里展示分配给我的问题”，设计师很容易先画一张五行的表。编号靠左，更新时间放在末列，标题过长显示省略号。设计评审也很容易围绕表头高度、行距和标签颜色展开。</p>
+<p>现在把用户的提问换成“今天先处理哪一条”。同一批数据，原来最有秩序的地方开始妨碍判断。更新时间整齐排在右边，读者很容易依次扫过这一列。某条问题已经阻断交付的原因，却可能藏在被截断的标题后半句里。此时，最容易拿来比较的字段，与最值得比较的字段分开了。</p>
+<p>如果用户只想知道“昨天说的那一条还在吗”，一张五行表甚至可能带来新的工作。他得想起原来的标题，逐行寻找，找不到以后还要弄清这条记录是否排在第六位。系统若知道问题编号，一句话说明当前状态，附上原记录入口，反而更合用。如果只取到了五条，就得保留这次查找的范围。</p>
+<p>这三个请求共用一批对象，却要求用户分别完成清点、排序和查证。<strong>先写清用户读完以后要做的事，才能选对界面中最值得占空间的部分。</strong></p>
+<p>本文所说的生成式界面，包含模型产生的文字与结构化内容，以及产品用来承载这些内容的表格、进度、文件引用、操作和审阅区域。以图 1 为例，用户看见的回答中既有命令记录，也有自然语言与数据。单凭这张截图，无法断言这些元素的样式和位置全部由模型决定。恰恰是内容与产品控件相遇的地方，留给设计师许多具体的工作。</p>
+<h3 id="section-2">用同一份材料，先写三条完全不同的回答</h3>
+<p>开始做稿之前，可以让项目成员用同一批数据回答三个问题。每次只给一张便笺，写下最先让用户看见的那句话。再拿掉其中一个词，检查接手的人会不会做出不同的判断。</p>
+<p>清点任务的便笺可以写成“共 33 条未关闭，下面列出最近 5 条”。拿掉“共 33 条”，工作量就不明确了。排序任务可以写成“建议先查发布受阻的那条，负责人还在等确认”。拿掉等待的原因，推荐失去了依据。查证任务要写清“在最近 5 条里没有找到”，删去范围就可能变成错误的否定。</p>
+<p>把这些便笺放回界面，会发现有些字段值得长期保留，有些仅在特定任务下出现。清点需要总量，排序需要依据，查证需要搜索边界。设计师由此获得了第一份有用的产物，一组不依赖具体版式、可以交给同事检验的内容要求。</p>
+<p>下面用一件订单故障来检验这些要求。审核人员发现，已取消的 B26 仍在待处理列表里。还有一笔 C38，曾经退款，后来又恢复到待审核状态。团队请助手协助核查，希望 B26 从待处理列表中消失，C38 仍能被审核员找到。本文关注一个新问题。当调查不断产生新消息，另一个人只读最后一屏、展开某条证据，或者把结果复制给同事时，他对这次调查的理解还能否保持一致？订单、文案和验证安排均为教学推演，配图来自微软公开资料中的不同产品版本。</p>
+<h2 id="section-3">二、从一句回答中，拆出需要分别维护的信息</h2>
+<p>假设助手写道，“已检查待处理订单，未发现异常，建议交给审核员使用。”这句话读起来很顺。把它交给设计师制作结果区域时，难点会立刻显现。前半句报告了做过的事，中间给出判断，最后还提出行动建议。如果之后补来一条失败记录，哪一部分还可以留下？</p>
+<p>检查确实做过，这个事实不用抹掉。检查覆盖了什么、当时看到什么，仍然值得保留。原先那句可以交付的建议，却可能需要立刻收回。假使整句话被保存成一个只能整体更新的文本块，覆盖它会让历史消失，把新话接在后面又会让两条互相矛盾的意见同时留在屏幕上。</p>
+<p>设计工作可以从区分这些内容的来源和有效期开始。这里的有效期指一条信息在什么条件下还能支持当前的判断。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>谁或什么提供依据</th>
+<th>何时要重新判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只核查待处理，不改变全部订单</td>
+<td>用户确认的范围</td>
+<td>用户另行同意扩大范围</td>
+</tr>
+<tr>
+<td>本次读取了第一页</td>
+<td>本轮工具记录</td>
+<td>作为历史保留，后续读取另记</td>
+</tr>
+<tr>
+<td>已取消的 B26 没有出现</td>
+<td>某次查询返回的记录</td>
+<td>切换筛选条件或数据版本</td>
+</tr>
+<tr>
+<td>分页可能有误</td>
+<td>对数量与行数的解释</td>
+<td>有了新查询、排序或分页证据</td>
+</tr>
+<tr>
+<td>可以交给审核员试用</td>
+<td>基于现有证据的建议</td>
+<td>关键检查失败或尚未完成</td>
+</tr>
+<tr>
+<td>打开本次查询结果</td>
+<td>产品能提供的操作</td>
+<td>对应记录已失效或无权访问</td>
+</tr>
+</tbody></table></div>
+<p>这张表可以在产品、设计和研发第一次讨论时使用。它能帮助团队尽早发现一个困难。产品希望展示“已经核查全部订单”，研发能提供的却只有本页返回的行数。设计稿上的“全部”实际上提前许诺了一项目前没有证据支持的能力。越早发现，越有机会改文案、补数据，或者缩小这次交付的范围。</p>
+<h3 id="section-4">为什么两个同名文件要出现在一句话里的不同位置</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/chat-inline-attachments.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/chat-inline-attachments.webp" alt="聊天输入框里有两个名为 app.ts 的行内附件和一个 dark-theme.png 图片附件，分别跟随相关文字" width="800" height="181" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　两枚 app.ts 标记分别嵌在不同的问句位置。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_145#_inline-chat-attachments-experimental">Microsoft · VS Code 1.145 的实验性行内附件</a>。 <a href="assets/article-media/vscode-generative-interface/chat-inline-attachments.webp">查看原尺寸</a></figcaption></figure>
+
+<p>图里的用户先问一个文件导出了什么，又问第二个同名文件是不是同一个文件，最后才问图片内容。可以试着把三枚附件都移到文字上方，保留原来的句子。读者必须借助第一、第二、最后这样的次序，把每个名词重新配给一项附件。中途插入第四项，原有对应关系还得重新核对。</p>
+<p>把附件嵌进句子，相当于让它直接占据名词的位置。图标、文件名和移除符号被包在一块小底色里，语句仍然连续。该版本还允许像处理一个字符那样移动光标、选取或删除附件。看到的边界与编辑时的边界一致，用户可以只替换第二个引用，保留整句其他部分。</p>
+<p>行内位置解决了“这句话指向谁”，两个相同的文件名仍然无法回答“它们是否来自同一个目录”。如果核对身份正是主要任务，就需要提供查看路径的方式。把完整路径永远塞进句子也有代价，几层目录就可能把动词和宾语分到两三行之外。此时可以让短名称负责连贯阅读，把不同的父目录提到需要区分的那两处引用附近。</p>
+<p>订单页面也有这个问题。一份核查报告里可能有两笔金额相同、客户相同的订单。把两张订单卡片堆在回答末尾，读者仍要猜“这笔需要保留”说的是哪一笔。直接在相关句子中带上订单号，再给出查看记录的入口，通常只多占几个字。</p>
+<h3 id="section-5">给设计稿加一列“离开原文还能否读懂”</h3>
+<p>实际工作中可以把需要复制、分享或单独展开的句子摘出来，打乱顺序交给同事。请他把每个判断配回对象。最容易配错的地方，往往堆着“该文件”“上述订单”“第二项”这样的指代。此时增加一枚短编号，比再加一层容器更能解决问题。</p>
+<h2 id="section-6">三、决定视觉优先级时，先找出会让人改变主意的那条信息</h2>
+<p>一份核查结果里有三个文件被修改、二十八行新增、十二行删除、三十五秒耗时，还有一句“尚未核对第二页”。如果把这些字段交给不同的人排版，数字很可能先被提出来。它们短、整齐、有单位，很容易排成一组视觉上完整的统计摘要。</p>
+<p>但接手的人问的是“明天能不能用”。假设他知道文件数量以后仍然准备交付，听到第二页还没查时却决定先等一下。这条很难排成漂亮数字的信息，恰好应该在他作决定之前出现。</p>
+<p>微软 <a target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/en-us/haxtoolkit/guideline/show-contextually-relevant-information/">HAX 的情境相关信息指南</a>提醒设计者考虑用户当前任务需要什么。将这个原则落实到评审中，有一个简单的做法。准备两份信息完全相同的回答，每次只遮住一个字段，让同事分别选择继续、补查或暂缓，并说明理由。能让选择发生变化的字段，应优先进入当前阅读区域。</p>
+<h3 id="section-7">风险、相关性和时机不总是指向同一处</h3>
+<p>“正在写入文件”和“只有第一页通过”都很重要。正在执行时，如果文件写入超出了先前同意的范围，用户可能需要马上打断。文件写完以后，原来的执行提示应该让出位置，改动的范围仍要留在审阅入口。等到准备交付时，未完成的验证又应该接替它，靠近交付决定。</p>
+<p>这说明优先级至少有两个落点。一个决定信息要不要保留，另一个决定它此刻需不需要占据最醒目的位置。把所有重要信息都固定在顶部，连续几轮以后，真正需要阅读的内容就会被挤到下面。</p>
+<p>可以把下面这张表当作一次评审的起点。每一列都是用户正在做的事，同一项信息可以沿着表格左右移动。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>信息</th>
+<th>等待调查时</th>
+<th>决定能否交付时</th>
+<th>复盘耗时异常时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>已经用时 35 秒</td>
+<td>提供等待参照</td>
+<td>可放进详情</td>
+<td>与各步骤耗时一起看</td>
+</tr>
+<tr>
+<td>已修改 3 个文件</td>
+<td>提醒范围变化</td>
+<td>提供差异入口</td>
+<td>用来解释工作量</td>
+</tr>
+<tr>
+<td>B26 已从本页消失</td>
+<td>报告局部进展</td>
+<td>与覆盖范围一起读</td>
+<td>作为步骤记录</td>
+</tr>
+<tr>
+<td>第二页还没查</td>
+<td>说明后续计划</td>
+<td>紧邻交付结论</td>
+<td>区分未执行和执行过慢</td>
+</tr>
+</tbody></table></div>
+<p>横着读一遍，就知道把“耗时”永久设为弱灰小字为什么可能不合用。竖着读一遍，又能发现某个时刻需要让用户同时比较的内容。设计师可以据此决定哪些放在同一行，哪些各自需要一段解释。</p>
+<h3 id="section-8">两行短文字里的视觉层级</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/browser-tool-old.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/browser-tool-old.webp" alt="旧版浏览器工具记录只显示在浏览器中点击了元素" width="177" height="27" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　原先的记录说明发生了点击。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_115#_browser-agent-tools-improvements">Microsoft · VS Code 1.115 浏览器工具改进</a>。 <a href="assets/article-media/vscode-generative-interface/browser-tool-old.webp">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/browser-tool-new.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/browser-tool-new.webp" alt="新版示例说明右键点击了页眉横幅，并提供 Test Page 的页面入口" width="272" height="29" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　新版示例补出了动作细节、对象与页面入口。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_115#_browser-agent-tools-improvements">Microsoft · 同一版本说明</a>。 <a href="assets/article-media/vscode-generative-interface/browser-tool-new.webp">查看原尺寸</a></figcaption></figure>
+
+<p>这两张官方示例的动作也有差异，适合比较的是记录允许人读出多少信息。旧例只有一个泛称“元素”。新例能读出右键、页眉横幅和所在页面，末尾的小块还可以把人带到目标标签页。字号和颜色的变化很有限，读者能采取的行动却具体得多。</p>
+<p>如果订单记录只写“已检查”，即使放大字号，人也不知道下一步该核对什么。改成“已检查待处理列表第一页”，再让“第一页”指向当次结果，读者就知道第二页仍然是个问题。先改信息本身，再安排它与相邻信息的关系，最后才用字号、字重和颜色强化这种关系。</p>
+<h2 id="section-9">四、信息该留在对话里，还是进入独立的工作区域</h2>
+<p>核查订单时，助手发现某个文件改过。对只想知道“刚才动了哪里”的人，离开对话去找文件可能是一次多余的跳转。对准备逐行检查几十个文件的人，把全部差异留在对话里，又会让刚才达成的约定远离当前视野。</p>
+<p>用“内容多就跳转，内容少就原地显示”来处理，第一版通常做得出来。遇到真实任务，几行字也可能需要长时间对照，一大段输出也可能只要扫一眼。更可靠的判断依据是用户需要同时看见什么，以及这种对照会持续多久。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/chat-rendering-improvements.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/chat-rendering-improvements.webp" alt="聊天记录把文件名、增删数量、编辑和验证活动放在一段连续的回复中" width="527" height="257" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　文件名 v1_116.md 和增删数量在组标题与具体编辑记录中都能找到。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_116#_chat-ux">Microsoft · VS Code 1.116 聊天呈现改进</a>。 <a href="assets/article-media/vscode-generative-interface/chat-rendering-improvements.webp">查看原尺寸</a></figcaption></figure>
+
+<p>从上往下读图 5，第一行已经说明文件和改动规模。下方几条活动向右缩进，细线连接同组记录。中间出现一枚文件标记，读到这里，即使不回看组标题也能认出这次编辑的对象。最下方的说明继续沿着当前活动的文字起点排列，没有再为每一句话建立新的边框。</p>
+<p>这段布局保留了操作发生的顺序。前面看到“准备编辑”，后面看到“编辑了哪一个文件”，再往后是验证。用户只想知道这几件事如何衔接时，沿着一列阅读就够了。若要把第一处改动对照第三处改动，时间顺序就没那么方便了。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/multi-file-diff-editor-file-list.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/multi-file-diff-editor-file-list.webp" alt="多文件差异编辑器左侧显示代码差异，右侧列出文件名、路径与修改状态，当前文件有整行高亮" width="1910" height="1075" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　这个例子是一组涉及 75 个文件的改动。右边的选中行与左边顶部的文件名、路径可以互相核对。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_143#_multi-file-diff-editor-file-list-experimental">Microsoft · VS Code 1.143 多文件差异编辑器的实验性文件列表</a>。 <a href="assets/article-media/vscode-generative-interface/multi-file-diff-editor-file-list.webp">查看原尺寸</a></figcaption></figure>
+
+<p>图 6 展示的是工作台本身的差异编辑器，这组改动用来说明另一种阅读任务。看左边，几处着色的代码之间隔着一行“隐藏了 812 行”的提示。看右边，大量文件名可以连续扫读，选中的 index.ts 旁还跟着目录。这个界面同时解决两种规模不同的定位问题。左边告诉人某个文件内部哪里发生变化，右边告诉人现在看到的是整个集合中的哪一个文件。</p>
+<p>把文件目录藏进下拉菜单可以换来更宽的代码区域。假如审阅者只跳转一次，这笔交换很划算。如果他要在筛选条件、总数计算和测试样本之间往返十几次，每次打开菜单都可能要重新找位置。常驻清单占用的横向空间，此时换来了可以持续使用的参照。该版本的实验性文件列表允许切换左右位置，滚动时会标出正在查看的文件，点选文件也能跳到相应差异。把左右位置调换，只要两边仍指向同一个文件，用户就能借一边找回另一边。</p>
+<p>认知科学家 David Kirsh 在<a target="_blank" rel="noopener noreferrer" href="https://adrenaline.ucsd.edu/kirsh/Articles/Interaction/thinkingexternalrepresentations.pdf">《借助外部表征思考》</a>中讨论了外部表征如何为人提供可以反复指认的参照。写在纸上的数字、摆在面前的清单都属于这样的表征。把这个观点用到图 6，右侧高亮行的价值在于用户中途看了几段代码以后，仍可转头确认自己读到了哪个文件。倘若清单始终可见，却在代码滚动时停留在上一个文件，它反倒会给人一条错误的线索。</p>
+<h3 id="section-10">用一次来回判断面板是否值得常驻</h3>
+<p>在订单案例里，先把一张核查报告和原始记录同时摊开。让同事指出哪一句话需要回到原记录才能判断。再把两者分开，只允许一次看一张，观察他开始在纸上记什么。</p>
+<p>如果记的是订单号，就把编号带到核查结论与记录标题两处。如果记的是三个数字，考虑让总量、本页数量和页码靠近。如果开始抄录整行条件，再挨项对照，才有充分理由给原始记录保留一个独立的查看区域。试做时还可以把顺序调换一次，避免因为第二遍已经记住内容，就误判某种布局更容易。</p>
+<p>独立面板也有自己的验收条件。点击另一笔订单，面板是否刷新到对应记录？如果用户为了比较把旧记录固定了，标题是否写着旧订单号？关闭面板后，能不能回到刚才那句判断？只给出“右侧展示详情”五六个字，这些最容易引起误读的时刻就全留给了实现阶段。</p>
+<p>同样的方法可以用在数据看板里。有人偶尔查看一次指标定义，短说明就够了。有人需要对着定义逐项核查十几条明细，悬浮在鼠标下方的解释可能每次都挡住一部分数据。这时保留一块能放到旁边的说明区，理由来自对照任务本身。至于放左边还是右边，还要考虑原有导航、需要保持可见的列和手头可用宽度。</p>
+<h2 id="section-11">五、文本、列表、卡片和表格，分别让哪件事变得容易</h2>
+<p>回看图 1，编号、标题、标签与更新时间各占一列。试着用一眼找出哪条记录带有 accessibility 标签。再试着读全第一条记录的标题。前一个问题可以顺着一列往下找，后一个却会被标题末尾的省略号挡住。这就是选择表格时实际做出的交换。</p>
+<p>表格为相同属性提供了共同起点。代价是最长的那一项会和其他列争空间。即使允许标题换行，行高的变化也会拉大相邻数字的距离。要是用户每天按标题判断该不该接手，保留完整标题、把标签和时间放在第二行的列表，可能比强行维持四列更便于阅读。</p>
+<p>可以先用同一批订单内容写四个任务，检查每种形式是否帮得上忙。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户读完要做的事</th>
+<th>可先试用的形式</th>
+<th>最需要防止的损失</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>解释取消后为何仍可见</td>
+<td>一小段有因果关系的文字</td>
+<td>原因与猜测写成同样肯定的语气</td>
+</tr>
+<tr>
+<td>逐笔完成补查</td>
+<td>每笔有编号和状态的列表</td>
+<td>完成一笔后，其余记录突然重排</td>
+</tr>
+<tr>
+<td>对照两次查询的数量与范围</td>
+<td>对齐同一维度的表格</td>
+<td>两次条件不同，列名却完全一样</td>
+</tr>
+<tr>
+<td>稍后单独打开一份核查记录</td>
+<td>有标题、身份和入口的卡片</td>
+<td>卡片脱离对话后看不出属于哪次核查</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-12">什么时候值得给一段内容加边框</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/pr-card-in-chat.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/pr-card-in-chat.png" alt="聊天中的启动记录带有绿色勾号，下方单独呈现带编号、作者和进行中标识的拉取请求卡片" width="601" height="502" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　上面一行报告代理已经启动，下面的卡片指向编号 669 的拉取请求。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_103#_show-coding-agent-prs-in-chat">Microsoft · VS Code 1.103 在聊天中显示拉取请求</a>。 <a href="assets/article-media/vscode-generative-interface/pr-card-in-chat.png">查看原尺寸</a></figcaption></figure>
+
+<p>拉取请求可以理解为一份供别人查看、讨论和决定是否合并的修改提案。即使这段对话结束，提案仍然有编号、作者和后续进度。图 7 中，介绍工作的句子留在普通正文里，提案的标题、编号和作者则被同一圈细线包住。</p>
+<p>设想把这张卡片从对话里取出来，放进一个待跟进清单。凭标题、编号和作者，读者仍有机会找到原来的工作。把前面的“需要时告诉我”也做成相同的卡片，单独取出来就很难理解。这个小实验可以帮助团队判断哪些内容有独立存在的理由。</p>
+<p>边框还有一个经常被低估的作用，它告诉用户某个操作会影响哪里。假如同一条回答里有三笔订单，最下面只有一个“重新检查”，每一笔又被画成独立卡片，用户很可能需要猜它只针对最后一张，还是针对全部三笔。若作用于整组，可以在组标题旁写“重新检查这 3 笔”。若只作用于某一笔，把动作放回该笔记录，并在执行反馈中重复订单号。</p>
+<h3 id="section-13">收起一组内容后，应该留下什么</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/collapsed-tools.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/collapsed-tools.png" alt="一组读取文件的操作上方概括读取范围，下方列出两次读取的具体起止行号" width="966" height="240" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　两次读取分别覆盖 2310 至 2410 行、2405 至 2485 行，组标题可以合并写成 2310 至 2485 行。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_107">Microsoft · VS Code 1.107 的可折叠工具记录</a>。 <a href="assets/article-media/vscode-generative-interface/collapsed-tools.png">查看原尺寸</a></figcaption></figure>
+
+<p>这幅图里藏着一条很实用的设计规则。两次读取的范围有重叠，中间没有空洞，所以首尾行号足以概括范围。假如第二次读取从 2450 行开始，中间就少了 39 行。沿用相同的首尾写法，会让人以为中间也读过了。</p>
+<p>因此，折叠组件除了要规定展开方向、鼠标热区、图标旋转，还应当写清摘要成立的条件。同一个文件里连续或重叠的范围可以合并，存在间隔时可以写“读取 2 处”，跨文件时要提示文件数量。若有一处读取失败，组标题需要让用户在收起时就知道还有缺口。这里后几种写法是从图中例子推导出的建议，适合用来检验自己的组件。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://www.nngroup.com/articles/progressive-disclosure/">渐进披露</a>讨论如何推迟显示较少使用或较复杂的内容。用到生成结果上，还需要加一道检查。折叠以后，用户对这件事的基本判断有没有改变？可以暂时不看具体行号，不能让一次未完成的读取变成完整调查。</p>
+<p>用户是否愿意展开，又与入口给出的线索有关。信息觅食理论把人借助周围线索预估去哪里找资料的现象称为<a target="_blank" rel="noopener noreferrer" href="https://www.nngroup.com/articles/information-scent/">信息气味</a>。在订单任务里，“更多详情”只能说明还有内容。“查看第 2 页未通过的 1 项检查”则让用户在点击之前就知道这一步能解答什么疑问。</p>
+<h2 id="section-14">六、内容继续生成时，怎样保住用户读到的位置</h2>
+<p>用户把滚动条拖回上面，准备对照 AI 刚才引用的订单号。下方的回答还在增长。一组操作完成后自动折叠，上面空出几行，原本对着鼠标的订单号移到了屏幕之外。用户可能没有失去任何数据，却失去了自己刚才读到哪里。</p>
+<p>处理这种情况之前，需要把“继续看最新内容”和“回头找一条证据”分成两种阅读任务。前者希望屏幕跟着新消息移动，后者希望原文留在眼前。两者很可能由同一个人在十几秒内交替完成。</p>
+<h3 id="section-15">把进展留在视野里，同时允许人离开最新一行</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/background-shell-streaming.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/background-shell-streaming.webp" alt="聊天输入区上方的后台命令入口展开为运行清单，旁边显示对应命令的连续输出" width="1456" height="604" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9　从输入区上方的一个后台任务，到运行时长，再到右侧的具体输出，可以分三步查看。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_141#_keep-track-of-background-shells">Microsoft · VS Code 1.141 后台命令</a>。 <a href="assets/article-media/vscode-generative-interface/background-shell-streaming.webp">查看原尺寸</a></figcaption></figure>
+
+<p>在这幅图里，读者沿着左下角的入口向上看，可以找到还在运行的命令和已经过去的时间。向右才会看到连续输出的数字。只想知道“它还在跑吗”，第一处信息已经有用。怀疑停住了，再打开具体输出看最近几行有没有变化。</p>
+<p>把每一行输出都放进对话正文，会让一条运行一分钟、每秒写一行的命令不断推远前面的解释。把所有执行信息都藏到终端，又要求用户经常离开对话。图中的做法为两种需要保留了不同的空间。它的代价也能看见，右边展开的内容盖住了一部分正文，适合短暂查看。若要逐行引用输出写报告，就需要更稳定的并排区域。</p>
+<p>在 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_145#_choose-agent-verbosity-experimental">VS Code 1.145 的实验性显示选项</a>中，Conversation 将工具活动收进段落间的分组，Verbose 展开显示工具调用，Compact 在执行中预览，完成后收成可以展开的摘要。启用持续进度提示后，即使向上回看，输入区上方仍可显示当前进展。切换这些显示方式不会改变该会话上下文或代理执行的工作。</p>
+<p>这个例子提供了一种处理意见分歧的办法。希望看到每一步的人，可能正在排查行为。嫌步骤太多的人，可能只想读结果。两种显示方式可以共用同一批记录。只要展开后仍能找回同一条证据，团队就不必为了照顾两种任务各自维护一份内容。</p>
+<h3 id="section-16">把“滚动体验要流畅”改成可交付的规则</h3>
+<p>在设计稿旁，可以放一张专门说明内容变化的表。左侧写人的动作，中间写下一刻有可能到来的数据，右侧写用户应该还能看见什么。以下是订单报告的设计建议。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>人正在做什么</th>
+<th>此时发生什么</th>
+<th>预期表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>停在回答末尾等消息</td>
+<td>追加一段正文</td>
+<td>可以继续跟随，保留查看进度的入口</td>
+</tr>
+<tr>
+<td>回到上文核对 C38</td>
+<td>下方新增一条结论</td>
+<td>保持 C38 在视野中的位置，提示下方有更新</td>
+</tr>
+<tr>
+<td>正在阅读展开的命令输出</td>
+<td>该命令执行完毕</td>
+<td>留下用户主动展开的内容，更新状态</td>
+</tr>
+<tr>
+<td>选中一段文字准备复制</td>
+<td>上方图片加载完成</td>
+<td>保留选区和可见句子，避免跳到文末</td>
+</tr>
+<tr>
+<td>键盘焦点停在补查操作上</td>
+<td>后台传回最新结果</td>
+<td>焦点不被新消息抢走，执行前再核对目标</td>
+</tr>
+</tbody></table></div>
+<p>设计评审时，常有人建议“记住滚动条的位置”。试想在正文前面插入一张很高的图片，滚动条离顶部的距离完全没变，眼前的段落却变了。更准确的交付说法是“保留正在阅读的那条记录，以及它距可视区上沿的大致位置”。研发可以据此判断是否需要给消息和分组提供稳定标识，或者预先给已知尺寸的资源留出空间。</p>
+<p>还有一次更难处理的更新。如果用户正在看的就是一条随后被纠正的结论，始终保持原样会让他继续引用错误信息。此时要保留这个阅读位置，同时在原句附近出现更正和新依据。用户应该能从旧句直接找到新结果。仅在页面底部追加一条道歉，无法照顾这位仍停在上文的读者。</p>
+<p>在原型评审里，可以让同事选中一个订单号，等他准备复制时再让上方内容折叠。比起演示一次从头播放到尾的生成动画，这个动作更能暴露滚动、选择、折叠和新内容之间的冲突。</p>
+<h2 id="section-17">七、同一个勾号，究竟在说哪件事已经完成</h2>
+<p>回到图 7。聊天中有一个绿色勾号，下面那份提案标题前却写着 WIP，表示工作还在进行。两种状态并没有矛盾。勾号所在的那一行写着代理已经启动，提案则有自己的后续进展。启动成功和工作完成之间，可能还隔着相当长的一段时间。</p>
+<p>现在试着把勾号移到整张提案卡片的右上角，文字一字不改。读者很可能把勾号理解为这份提案已经通过。此时改动的只有位置，符号所修饰的对象却改变了。视觉设计里的距离、对齐和容器边界，直接参与了语义表达。</p>
+<p>这个例子可以用在状态设计评审中。请设计师为每个图标补完一句话，“哪一个对象，刚刚发生了什么”。如果同一个绿色勾号既可以读成“请求已发出”，又可以读成“修改已验证”，先调整它与对象的关系，再讨论用什么色值。</p>
+<h3 id="section-18">先看明暗和对齐，再看颜色</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/ask-questions-tool.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/ask-questions-tool.png" alt="问题序列显示总主题与当前题目，首项有蓝色底和勾号，底部显示第 1 题共 4 题" width="692" height="364" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 10　顶部列出问题主题，选项在数字后面起笔，底部的 1/4 标示当前位置。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_110#_ask-questions-tool">Microsoft · VS Code 1.110 提问工具</a>。 <a href="assets/article-media/vscode-generative-interface/ask-questions-tool.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 10 有两套编号。每个选项前面的 1、2、3 纵向排列，左下角的 1/4 单独待在分隔线下面，右边还有前后切换的箭头。读者可以借空间关系分辨自己要在当前题里选哪一项，以及现在答到第几题。把两套数字都移到题目右侧，即使换成两种颜色，仍然得花时间理解各自在数什么。</p>
+<p>再看第一项。蓝色底覆盖整行，右端有勾，选项名称和后面的补充解释在字重上有差别。暂时忽略蓝色，仍有符号和文字帮助判断。图里第一行的解释已经被截短，这一点同样值得学习。若被省略的只是对名称的补充，可能仍能作答。若藏在末尾的是“同时覆盖原先的设置”，用户就很难在选择前理解后果。</p>
+<p>同一个选项还可能同时处于选中、键盘焦点所在、系统推荐三种状态。把三种状态分别画出来，通常都很清楚。真正的检验是让用户已选第二项，键盘移动到第三项，系统推荐第一项。此时用一个蓝底无法同时表达三个事实。可以把勾号留给已选项，独立轮廓给当前焦点，推荐则写成紧邻候选名称的文字，并提供查看依据的方式。</p>
+<h3 id="section-19">把视觉规范写成其他人能复现的说明</h3>
+<p>以“第二页检查失败”为例，先确定失败属于哪一项检查。行首放置带文字的状态，紧跟“第 2 页”，原因在下一行与对象名称左对齐。需要用户处理时，再在该项附近出现补查入口。若失败使整份报告无法交付，报告摘要里也要出现这条具体限制。两处信息一处帮助决定能否交付，一处帮助定位并处理。</p>
+<p>这些关系确认后，才容易判断每种视觉属性应该承担多少工作。字重区分主要结论与补充说明，缩进表达父子关系，额外间距分隔彼此独立的检查，颜色帮助重复查找同类异常。把颜色临时去掉，如果读者仍能准确指出谁失败、为什么、下一步做什么，说明信息还有别的识别途径。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">WCAG 2.2 关于颜色使用的说明</a>要求避免仅用颜色传递信息。对于网页中的动态更新，<a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">状态消息准则</a>还要求适用的状态消息能通过程序化方式被辅助技术识别，用户无需先把焦点移过去。用这些标准检查网页实现时，需要分别核对画面和辅助技术实际获得的内容。</p>
+<p>可以给读屏测试准备一段具体任务。用户正用键盘读第一条记录，后面连续传回十条检查结果，其中一条需要处理。若每段新文字都立刻朗读，用户原来在看的内容可能一直被打断。完全不通知，又会漏掉关键变化。可以先试验合并普通进展，单独说明需要操作的变化，并允许按需回查。图 10 所在版本的<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_110#_question-carousel-accessibility">无障碍改进</a>就包括播报当前题目所在的位置，以及在读屏模式中避免自动移动焦点。具体产品仍需用真实的键盘和读屏任务检验。</p>
+<h2 id="section-20">八、当界面替用户选出了一个答案，如何让他看清评判依据</h2>
+<p>请看下面的官方截图。假如同事问“哪一个方案赢了”，你能给出一个毫无歧义的答案吗？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/bake-off-results.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/bake-off-results.webp" alt="Agents 窗口比较四个尝试，第一行带 Recommended 标记，耗时与用量列分别有其他行显示 Winner" width="1409" height="878" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 11　先看第一行的 Recommended，再看右侧两枚 Winner 分别跟在哪个数字旁。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_143#_compare-model-results-preview">Microsoft · VS Code 1.143 的多模型结果比较预览功能</a>。 <a href="assets/article-media/vscode-generative-interface/bake-off-results.webp">查看原尺寸</a></figcaption></figure>
+
+<p>界面上方宣布了获推荐的尝试。向右下方看，另有一行只用 49 秒，还有一行的 Tokens 用量为 236K。Token 是模型处理文本等内容时使用的计量单位。两处都有醒目的 Winner 标记。第一行被推荐的方案耗时 1 分 17 秒，用量 353K。按图中展示的这两项数字，它都没有取得最低值。</p>
+<p>这幅图最值得细读的地方，正是<strong>同一张表里同时出现了三种“好”</strong>。谁最快，谁用量最少，评价模型建议采用谁，可能各有答案。用户若只扫到一枚醒目的标记，很可能遗漏它所依附的列名。</p>
+<p>展开推荐行，里面分别写了解法、比较、验证和代码质量。再往下看，测试、构建等项目显示不适用，代码检查则显示通过。例子里的修改只涉及一行注释，这些差异对理解推荐依据很重要。换成影响订单筛选的业务修改，沿用同一句“检查通过”就远远不够了。</p>
+<h3 id="section-21">视觉上最容易比较的指标，未必能回答用户的问题</h3>
+<p>时间和用量都有数字和长短不同的条形，适合快速比较。解法质量需要阅读文字，还要知道评判标准是否值得接受。读者可以很快指出哪条最短，却得花更多力气解释第一项为什么被推荐。这是信息形式上的差别，无法仅靠把推荐标题再加粗一点解决。</p>
+<p>一种值得试验的改法是将两个局部标记分别写成“耗时最短”和“用量最低”，给总体推荐补上最重要的一条依据。这样即使列标题滚出了屏幕，或者宽表在窄屏上被拆成多行，标签仍然能说清胜出的维度。代价是文本变长，列宽更紧张。可以在窄屏上把指标名和数值组在一起，让读者少依赖远处的表头。</p>
+<p>如果目标是帮用户挑选方案，还要提供反对推荐的机会。例如，评判模型认为某个方案改动最少，用户却更在意今后的维护成本。界面可以把推荐理由与原始差异放在可以相互到达的位置。用户有充分理由改选另一项时，仍应能访问那一项的证据。默认展开推荐项能缩短第一次阅读，也会使其他方案的依据多藏一层。</p>
+<h3 id="section-22">把“有来源”推进到“这个来源能支持哪一句话”</h3>
+<p>回到订单。假设两个方案都让已取消的 B26 消失。甲方案改动最少，只在显示之前隐藏记录。乙方案先筛选再分页，修改范围更大。假如验收目标包括总数和分页一致，将“改动行数最少”直接翻译为“最佳方案”，用户就容易选错。</p>
+<p>设计评审可以试着把最重要的结论逐条写进左边，把右边留给能够推翻它的证据。这样更容易找出一个看似资料齐全、实际缺少关键观察的结果页。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>屏幕上的判断</th>
+<th>有什么材料能检查它</th>
+<th>哪种观察会让判断失效</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本页没有 B26</td>
+<td>本次返回的订单编号</td>
+<td>同一批记录里仍包含 B26</td>
+</tr>
+<tr>
+<td>总数与分页一致</td>
+<td>同条件下的总数和各页编号</td>
+<td>数据固定且编号唯一，页脚写 21 条，遍历各页却只有 20 个不同编号</td>
+</tr>
+<tr>
+<td>C38 仍可处理</td>
+<td>当前状态及审核队列中的位置</td>
+<td>详情能打开，审核队列却找不到它</td>
+</tr>
+<tr>
+<td>乙更适合本次修复</td>
+<td>两种方案在同一批数据上的对照</td>
+<td>两次验证用的是不同筛选条件，比较依据不足</td>
+</tr>
+</tbody></table></div>
+<p>最后一行尤其值得注意。如果两次查询条件不同，这份比较就缺乏依据，暂时也不能判定甲更好。界面若只有“推荐”和“失败”两种样式，就很难容纳这种结论。给“条件不同，暂不可比”一个明确的位置，用户才知道接下来要做一次同条件的补查。</p>
+<p>实际画稿时，可以给每个会影响决定的断言安排一个直接可达的证据入口。打开后优先定位到相关的一行或一组数据，并标明它来自哪次检查。若整个报告只有一个“查看原始信息”入口，里面装着几十条命令，用户仍然要自己重建结论和证据之间的关系。</p>
+<h2 id="section-23">九、内容变长、缺失和前后矛盾时，界面应该保住什么</h2>
+<p>设计评审常用一份长度适中的样本。里面恰好有三条记录，每条占两行，状态各不相同，按钮都放得下。它能帮团队检查对齐和间距，解决不了一个更实际的问题，数据一变，重要内容会从哪里开始消失？</p>
+<h3 id="section-24">先处理最短的回答</h3>
+<p>“没有找到。”这四个字可以来自至少三种情况。查询完成，范围内确实没有记录。请求失败，没有拿到任何数据。用户只有部分权限，系统只能检查其中一个区域。如果三个界面都画成空白插图和“暂无数据”，区别就丢掉了。</p>
+<p>三种情况下用户接下来的工作也不同。第一种可以查看筛选条件，第二种需要重试或了解失败原因，第三种需要确认自己有权查看的范围。一个空状态组件应当先拿到足以区分这些情况的信息。若系统目前只返回一个空数组，设计稿不能凭想象补出“已查全部”。可以暂时说明“未取得可显示的记录”，并请研发明确哪些返回值能支持更精确的说明。</p>
+<h3 id="section-25">再处理长得很像的回答</h3>
+<p>拿两条长文件路径测试截断，最好让它们的开头和结尾都相同，只在中间的业务目录有区别。常见的尾部省略会丢文件名，中间省略又可能恰好删掉唯一能区分两处修改的目录。这时把差异最大的那一级目录单独列出来，往往比把整条路径再放宽几个字有效。</p>
+<p>同一方法可以拿来测订单。两笔订单编号只有末四位不同，商品名很长，状态又都写着待审核。缩小窗口，观察用户最先失去哪条线索。若保留商品名意味着用户无法确认处理的是哪一笔，优先让商品名换行，保留可辨认的编号。涉及需要完整核对的编号，仍要提供查看和复制全值的途径。</p>
+<p>图 11 那样的宽表还有另一种取舍。窄屏上把每一行拆成卡片，确实不必横向滚动，可是比较四个方案的耗时时，人得沿着一张张卡片上下找同一个字段。若任务主要是比较，保留一张只含关键列的对照表，把长理由移到展开区，可能更有用。<a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/reflow.html">WCAG 对内容重排的说明</a>也区分普通内容与确实依赖二维布局的部分。即便局部表格需要横向查看，也不应让整篇解释跟着横向移动。</p>
+<h3 id="section-26">最后故意把消息顺序打乱</h3>
+<p>假设上午十点进行了第一次查询，十点零一分用户改了筛选条件，第二次查询先返回。十点零二分，旧请求才传回“全部通过”。把最后到达的结果放在最上方，恰好会把旧条件的结果伪装成当前答案。</p>
+<p>这种问题用两张静态稿很难发现。给原型补一段小剧本，让旧请求晚一点到，再问同事眼前这条结论属于哪次查询。产品需要能够识别每个结果对应的请求、条件和数据版本。设计上可以保留旧记录供追查，但当前摘要和可执行操作应继续对应用户正在查看的那一轮。</p>
+<p>还有一种更微妙的情况。用户已经打开旧结果的菜单，准备复制其中的明细。此时新结果到了，菜单看起来仍在原处，实际复制的内容却换成了最新一轮。设计说明要明确，针对某份记录打开的菜单在操作期间仍指向那份记录。确实无法继续时，解释原因并允许重新选择。看上去稳定的按钮，背后也得有稳定的对象。</p>
+<p>把这些样本存下来，下一次做相似页面时就有一份可以复用的试验材料。最值得保存的往往是那些曾经让两笔订单看起来完全一样、让旧结果盖过新结果的输入。它们比一排写着“超长文本测试”的占位符更能检查界面有没有保住意义。</p>
+<h2 id="section-27">十、从一个结果区域，提炼出团队能重复使用的设计规则</h2>
+<p>同一个聊天窗口里，内容可能来自模型写出的段落，也可能是工具返回的一组字段，或由产品显示的执行状态。这三者之间有一道很实际的分工。模型可以解释为什么可能发生了重复计数。查询返回的编号可以拿来检查是否真的重复。重新查询的按钮能不能用，则要看产品此刻有没有可执行的操作。</p>
+<p>假设回答里写了“点击下方重新检查”，工具实际没有提供相应能力。把这句话自动画成蓝色按钮，用户会拿到一个无法兑现的承诺。因此在讨论组件之前，先和研发确认哪些内容能从文字中直接显示，哪些需要可核对的结构化数据，哪些必须由当前系统状态决定。没有拿到有效记录时，可以保留解释和疑问，暂不绘制看似可查的证据入口。</p>
+<p>当聊天里连续出现文件摘要、查询结果和检查报告时，设计师很容易发现它们都有标题、图标、正文、展开按钮和操作区。把它们画成一个大组件，似乎马上就能节省时间。困难通常出现在第二个项目接入以后。</p>
+<p>文件摘要里的数字是修改行数，查询结果里的数字是匹配数量，检查报告里的数字是已经执行的项目数。产品要求在右上角加一个完成标记。读了一个文件、拿到一批查询记录、通过一组检查，三个“完成”允许用户得出的结论差得很远。若组件只接收一个叫“成功”的开关，团队就得在每一处重新猜它的含义。</p>
+<h3 id="section-28">先约定共同的行为，再看能否共用组件</h3>
+<p>从前文挑一个最小的对象，一行可以展开的检查摘要。它平时显示检查对象、范围、当前发现和证据入口。展开时露出原记录，收起时仍保留会影响用户选择的例外。用同样的规则去试文件读取、订单查询和测试报告，哪些地方都能成立，哪些需要另行处理，就会逐渐清楚。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>设计规则的归属</th>
+<th>本例中的约定</th>
+<th>评审时如何核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共用行为</td>
+<td>展开与收起始终指向同一对象，收起仍暴露关键例外</td>
+<td>先展开第二项，再插入一项，看原来展开的是谁</td>
+</tr>
+<tr>
+<td>允许配置</td>
+<td>可显示编号、时间、数量、来源，默认详略可随场景变化</td>
+<td>在窄栏、宽栏和长标题下检查信息顺序</td>
+</tr>
+<tr>
+<td>业务判断</td>
+<td>哪些异常阻止交付，何时可以合并记录</td>
+<td>由对应业务提供正反样本，逐条核对</td>
+</tr>
+<tr>
+<td>单独设计</td>
+<td>需要并排比较多份证据，或需独立编辑和保存</td>
+<td>检查现有展开区是否还容得下完整任务</td>
+</tr>
+</tbody></table></div>
+<p>这张表把“组件能不能复用”变成可以讨论的具体问题。需要为文件换图标、为订单加编号，通常可以沿用原有行为。若另一个团队要在展开后编辑三处字段、切换记录、保存草稿，再决定是否提交，它已经有自己的工作过程。继续往摘要行里加开关，可能会让收起这个原本很简单的动作承担丢失编辑内容的风险。</p>
+<h3 id="section-29">打开 Figma 以后，第一组变体应该怎么画</h3>
+<p>先准备六份会让界面产生不同反应的材料。检查尚未开始、正在执行、只完成部分、发现明确异常、已经核对、旧证据因条件改变而失效。给每一份放入真实长度的对象名、说明和下一步。再安排一列对照，让它们分别在窄侧栏和宽阅读区里出现。</p>
+<p>此时可以用自动布局让摘要随着内容增高。状态图标和首行文字保持对应，换行后的补充说明沿文字起点对齐。操作区放不下时整组换行，避免把一个动作名称拆得只剩一个动词。先试最窄宽度下最长的那条异常说明，再回到普通样本调整间距。用这种顺序，设计师容易发现哪些地方需要内容规则，哪些只是尺寸问题。</p>
+<p>可以在设计稿里实算一次。假设侧栏宽 360 像素，左右各留 16 像素，行首图标占 16 像素，图标和文字相隔 8 像素。此时文字与操作一共还剩 304 像素。若右侧按钮宽 80 像素，再留 12 像素间距，正文可用宽度就只剩 212 像素。按 14 像素字号粗估，一行约能容下十五个全角汉字。字体、标点和缩放都会影响实际结果，最后仍要把真实文案放进去量。</p>
+<p>试放“待处理列表中还有二十八笔订单未核查”。如果强制单行，恰好容易丢失句末的“未核查”。把按钮移到下一行可以增加正文宽度，同时会让每一项都变高。另一种处理是让对象在组标题出现一次，把这一行改写成“28 笔未核查”。在这套布局下，只有当用户能持续看见所属列表时，后一种省略才成立。单独复制这行时仍需补回对象。具体取舍来自可用宽度、用户需要扫读的条数和文字能否离开原处，团队无需先争论哪一种按钮尺寸更好看。</p>
+<p>接着把展开、焦点和检查结果分开管理。用户可以展开一项正在执行的检查，也可以把焦点停在一项已经失效的记录上。它们之间有独立变化的理由。无须为每一种长短文案制造独立变体，但需要给彼此冲突的组合保留评审样本，例如刚刚展开的旧记录在用户阅读时失效。</p>
+<p>需要跨主题复用时，可以把“主要文字”“辅助说明”“需要关注的状态”“键盘焦点轮廓”等用途对应到设计变量。团队常用 Design Token 管理这类可复用的设计取值。用“需要关注”命名比用“橙色”命名更容易说明用途，但仍须写清什么情况下可以引用它。若有人把所有建议都标成需要关注，主题切换再准确，也救不了失去区分的层级。</p>
+<p>在网页实现里，展开操作还需要能通过键盘完成，并把当前展开状态提供给辅助技术。<a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/">W3C 的展开与收起模式</a>说明了按钮、键盘操作与展开状态之间的关系。验收时让键盘用户连续展开两项、收回一项，再继续到下一项，比只检查箭头方向更容易发现焦点丢失。</p>
+<h3 id="section-30">给规范留下一条可执行的反例</h3>
+<p>“摘要准确、层级清晰”很难成为下一位维护者的依据。可以在组件页保留图 8 的两个区间，再添加一个中间断开的样本，要求它们生成不同的摘要。以后团队为了节省空间准备删掉范围说明时，这组样本能够直接告诉大家会丢掉什么。规范的维护从此有了一个可重复检查的起点。</p>
+<h2 id="section-31">十一、接到“把 AI 回复整理得清楚一点”，具体怎样开展工作</h2>
+<p>把前面的办法连起来，试做一次完整的设计交付。假设订单团队向设计师反馈，助手的核查回复越来越长，审核人员每次都要重新问一句“所以到底能不能交”。有人建议把结果卡片做大，另有人提出把操作过程全部折叠。</p>
+<p>这两个建议都可以暂时保留。开始画稿前，先请提出问题的人找出最近一次追问发生在哪里。谁发出了第一条请求，谁读到结果，谁承担交付决定？把追问之前和之后的两段话并排读，找出第二次回答比第一次多给了什么。</p>
+<p>若追问后只多了一句“有一页没有查完”，重点在验证范围。若补充的是“说的是昨天那批订单”，重点在对象与时间。若两次回答几乎相同，现场却有人把内容转发到了另一个群里，就需要进一步看复制和交接时丢了什么。三种原因都可能被说成“不清楚”，加大卡片只对其中很有限的一部分有帮助。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-generative-interface/chat-copy-final-response.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-generative-interface/chat-copy-final-response.webp" alt="VS Code 聊天上下文菜单中列出 Copy、Copy All 和 Copy Final Response，最后一种复制命令被框出" width="600" height="379" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 12　同一次聊天可以有不同的复制范围。来源 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_114#_copy-final-response-in-chat">Microsoft · VS Code 1.114 复制最终回答</a>。 <a href="assets/article-media/vscode-generative-interface/chat-copy-final-response.webp">查看原尺寸</a></figcaption></figure>
+
+<p>在图 12 所在的版本中，Copy Final Response 可以单独复制工具调用结束后的最后一段 Markdown 回答。前面的执行过程不随这次操作一起复制。对需要发给同事的人，这能省下清理冗长过程的工作。它同时给内容设计提出了一个很好的检验条件。单独拿走最后的回答，它还能否成立？</p>
+<h3 id="section-32">交付一份能独立阅读的摘要</h3>
+<p>沿用开头的任务。假设这次订单查询也匹配到 33 笔，助手只拿到了最近 5 笔。审核人员想确认其中有没有已取消订单。项目里原来准备展示的摘要是“未发现已取消订单”，上面的执行记录则写明了只读取五笔。</p>
+<p>可以把设计稿里的摘要先改成下面这样。</p>
+<blockquote>
+<p>待处理列表共匹配 33 笔。本次只检查了最近 5 笔，其中没有已取消订单。其余 28 笔尚未核查，暂时不能确认整个列表正常。</p>
+</blockquote>
+<p>这段话可以直接交给同事。它把对象、覆盖范围、局部发现和未完成事项带走了。若团队需要复核，还可以附上有权限的接手者能够访问的查询记录。复制后的内容不能依靠丢失的底色、上文的卡片或鼠标悬浮解释才能读懂。</p>
+<p>这里有个容易混淆的地方。看到五行和只检查五笔是两件事。助手也可能已经检查了全部三十三笔，只展示最近五笔。若没有把“匹配多少、检查多少、展示多少”分别记录，设计师就写不出下面这几种不同的摘要。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>同一张五行表背后的事实</th>
+<th>摘要应该传达的范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>匹配 33 笔，检查 5 笔，展示 5 笔</td>
+<td>只核查了 5 笔，另有 28 笔待查</td>
+</tr>
+<tr>
+<td>匹配 33 笔，检查 33 笔，展示 5 笔</td>
+<td>已核查全部 33 笔，下方仅列最近 5 笔</td>
+</tr>
+<tr>
+<td>只取回 5 笔，总数未知</td>
+<td>已核查取回的 5 笔，尚不清楚还有多少</td>
+</tr>
+<tr>
+<td>检查了 33 笔，其中 5 笔异常，只展示异常</td>
+<td>共发现 5 笔异常，下方列出全部异常记录</td>
+</tr>
+</tbody></table></div>
+<p>四张稿子可以长得非常像。评审时把标题盖住，请同事解释五行各自代表什么。如果四份结果看起来完全一样，说明最关键的区别还留在设计师自己的解释里。</p>
+<h3 id="section-33">把决定留下来，让研发知道遇到例外该怎么处理</h3>
+<p>在设计文件中，可以把这一组对照作为第一部分。第二部分放普通与窄屏布局，标明哪些字允许换行，哪几项必须相邻，哪些操作属于整组。第三部分只画容易产生分歧的变化过程，例如旧查询迟到、用户回看时报告更新、只复制最终摘要。每一组都带有触发条件与预期结果。</p>
+<p>同研发讨论时，先确认总数是否可信、检查记录能否去重、结果能否对应到同一批数据。举一个反例，工具重试一次，前后各返回五笔，其中四笔相同。这时共见过六个不同编号。把两次返回行数相加，摘要就会虚报成十笔。若检查的对象是订单，计数需要按约定的订单身份核对。若同一编号在两次读取之间改变了状态，还要说明以哪次结果为准。</p>
+<p>最后在评审记录中保留一次明确的取舍。下面是一段可以调整后使用的设计说明。</p>
+<blockquote>
+<p>首屏保留核查对象、已检查范围和未完成事项。逐条读取过程默认收起，遇到失败时在组标题中保留失败对象。这样做会让短回复多占一行，但接手的人只读摘要就能判断结果能否用于整批订单。若确认全部记录都已核查，摘要可简化为“已核查全部 33 笔”，展示数量另放在明细标题旁。</p>
+</blockquote>
+<p>这段说明同时交代了为什么需要这一行、它带来什么代价、什么时候允许拿掉。下一次有人提出压缩高度，团队可以直接讨论哪种条件已满足，无需从个人偏好重新争论。</p>
+<h2 id="section-34">十二、怎样验证用户确实看懂了这份结果</h2>
+<p>评审时，设计师可以指出每一行的用途。用户独立工作时，旁边没有人把33、5 和 28之间的关系再讲一遍。验证的重点因此要落在用户实际作出的决定，以及交给下一个人的信息上。</p>
+<h3 id="section-35">准备两种都可能答错的任务</h3>
+<p>给参与者一份简短的工作约定。只有核完本批所有订单、确认没有已取消记录混入时，才可以把这一批标为已核查。只检查一部分可以保留进展。再给他一段处理到中途的对话，请他决定这批订单接下来怎么处理，并写一句留给下一班同事的话。</p>
+<p>第一组资料中，系统只查过五笔。第二组已经查完全部，画面同样只展示五笔。两组都需要准备可访问的检查依据，允许参与者展开、回看和复制。若只给第一组，始终表示“还不放心”的人也可能次次答对。第二组可以帮助判断他能否认出证据已经充分的情况。</p>
+<p>想比较两种布局时，可以让一版把覆盖范围留在表格下方，另一版放在明细标题旁。保持文案、数据、默认展开状态和可操作入口相同，先观察位置变化。如果一版还额外补了“不能交付”的明确结论，就很难分清究竟是位置还是这句提示起了作用。可以把文案变化留到下一轮单独检查。</p>
+<p>准备编号和数量不同但关系相同的样本，轮换版本与任务顺序。先让参与者独立做决定，之后再追问依据。主持人如果一开始就问“有没有注意到表格下方的总数”，等于帮界面完成了它原本需要独立完成的提示。</p>
+<h3 id="section-36">记录误解发生在哪里</h3>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>想判断的事情</th>
+<th>如何记录</th>
+<th>还要一起看什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>有限结果是否被当作全部</td>
+<td>在只查部分的任务中，首次误判为可交付的次数与任务总数</td>
+<td>当时看见了哪句话，是否误读了数量</td>
+</tr>
+<tr>
+<td>完整结果是否仍被搁置</td>
+<td>已全部核查且无异常的任务中，首次要求重复检查的次数与任务总数</td>
+<td>是缺少信任、没找到依据，还是规则没读懂</td>
+</tr>
+<tr>
+<td>用户能否找回依据</td>
+<td>从开始查证到指出正确记录的用时，另记未找到的次数</td>
+<td>是否选错了同名文件或旧查询</td>
+</tr>
+<tr>
+<td>信息能否传到下一位</td>
+<td>让没有看过原对话的人根据交接文字独立判断</td>
+<td>原界面理解正确，复制后是否丢了范围</td>
+</tr>
+</tbody></table></div>
+<p>最后一行可以单独做一次接力。第一位参与者正确地说出还剩二十八笔，发出的摘要却只有“暂未发现异常”。第二位据此同意交付。这时只观察第一位参与者，会得到一次很顺利的测试。把第二位的决定接上，才会发现界面在复制环节丢了最重要的限定语。</p>
+<p>对于动态更新，还值得安排一次有意的中断。让参与者检查第五笔订单时，系统传回旧条件下的结果。记录他是否失去原来的位置、有没有把旧结果当成最新结论、继续操作时目标是否仍是同一笔。遇到错误，回放发生前后的几秒钟，观察究竟是内容移动、对象变换还是状态说明不够清楚。它们需要的修正各不相同。</p>
+<p>这些是可执行的研究方案。实际团队在小规模试测时可以先保留每次判断、原话和当时画面，找出反复出现的误解，再决定是否进行更大范围的比较。若新版只是让更多人愿意点击“确认”，却同时增加了部分结果被当成全部的次数，就没有充分理由把它视为改进。</p>
+<h3 id="section-37">回到最初的五行表</h3>
+<p>下次拿到一张生成式界面的设计稿，可以做三个很短的检查。先把表格下面的内容遮住，看看读者还知不知道自己看见了多少。再把过程全部收起，看看有什么会影响决定的例外一起消失了。最后只复制结论，交给一个没有参加评审的人。</p>
+<p>如果这个人能够准确说出“共有多少、查了多少、眼下展示了多少”，你就已经为不断变化的回答建立了一种可检验的秩序。哪怕下一次只返回一行，或者突然多出几百条记录，团队仍然知道该保住哪几句话。</p>
+<hr>
+<p>文中十二幅截图来自 Microsoft 的 Visual Studio Code 官方版本说明，保留原图及原有标注。图注注明了版本和来源，实验与预览功能的可用性及默认设置可能随版本变化。文档许可见 <a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md">vscode-docs</a> 与 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>。</p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
