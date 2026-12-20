@@ -6,8 +6,22 @@
   const topics = document.querySelector('[data-article-topics]');
   const summary = topics.querySelector('summary');
   const topicButtons = [...topics.querySelectorAll('[data-topic]')];
-  const items = [...document.querySelectorAll('[data-article-category]')];
+  const list = document.getElementById('article-list');
   const status = document.querySelector('[data-category-status]');
+  const search = document.querySelector('.article-search');
+  const toggle = search.querySelector('[data-search-toggle]');
+  const input = search.querySelector('input');
+  const cancel = search.querySelector('[data-search-close]');
+  const empty = document.querySelector('.articles-empty');
+  const compact = text => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const index = [...list.children].map(item => {
+    const title = item.querySelector('h2 a');
+    const excerpt = item.querySelector('p');
+    const keywords = item.dataset.keywords?.split('·') || [];
+    const fields = [title.textContent, excerpt?.textContent || '', ...keywords].map(compact);
+    return { item, title, excerpt, keywords, fields };
+  });
+  let lastQuery = '';
   const valid = new Set(buttons.map(button => button.dataset.category));
   const defaultCategory = 'all';
   const legacyCategories = new Map([
@@ -33,9 +47,110 @@
     }
     return category;
   }
-  function announce() {
-    const count = items.filter(item => !item.hidden).length;
-    status.textContent = '显示 ' + count + ' 项';
+  function showSearch(open) {
+    toggle.hidden = open;
+    input.hidden = cancel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  // Map space-insensitive matches back to the original spelling and spacing.
+  function highlight(element, terms) {
+    const text = element.textContent;
+    const offsets = [];
+    let key = '';
+    let offset = 0;
+    for (const char of text) {
+      const value = compact(char);
+      for (let i = 0; i < value.length; i++) offsets.push(offset);
+      key += value;
+      offset += char.length;
+    }
+    const ranges = [];
+    for (const term of terms) {
+      for (let i = key.indexOf(term); i >= 0; i = key.indexOf(term, i + 1)) {
+        const last = offsets[i + term.length - 1];
+        ranges.push([offsets[i], last + (text.codePointAt(last) > 0xffff ? 2 : 1)]);
+      }
+    }
+    if (!ranges.length) return;
+    const fragment = document.createDocumentFragment();
+    let cursor = 0;
+    for (const [start, end] of ranges.sort((a, b) => a[0] - b[0])) {
+      if (start < cursor) {
+        if (end > cursor) fragment.lastChild.append(text.slice(cursor, end));
+      } else {
+        const mark = document.createElement('mark');
+        mark.textContent = text.slice(start, end);
+        fragment.append(text.slice(cursor, start), mark);
+      }
+      cursor = Math.max(cursor, end);
+    }
+    fragment.append(text.slice(cursor));
+    element.replaceChildren(fragment);
+  }
+
+  function rankResults(terms) {
+    const groups = [[], [], [], []]; // Title, summary, keyword, unmatched.
+    for (const entry of index) {
+      const { item, title, excerpt, keywords, fields } = entry;
+      item.querySelector('.search-keywords')?.remove();
+      if (title.querySelector('mark')) title.textContent = title.textContent;
+      if (excerpt?.querySelector('mark')) excerpt.textContent = excerpt.textContent;
+
+      // Each term must match. Show keywords only when the visible text is insufficient.
+      const matches = terms.map(term => fields.findIndex(field => field.includes(term)));
+      entry.matches = !matches.includes(-1);
+      if (!entry.matches) {
+        groups[3].push(item);
+        continue;
+      }
+      const missing = terms.filter((term, i) => matches[i] >= 2);
+      const rank = missing.length ? 2 : matches.includes(1) ? 1 : 0;
+      groups[rank].push(item);
+      if (!terms.length) continue;
+      if (terms.some(term => fields[0].includes(term))) highlight(title, terms);
+      if (excerpt && terms.some(term => fields[1].includes(term))) highlight(excerpt, terms);
+      if (missing.length) {
+        const words = keywords.filter((word, i) => missing.some(term => fields[i + 2].includes(term)));
+        const note = document.createElement('p');
+        note.className = 'search-keywords';
+        const value = document.createElement('span');
+        value.textContent = words.join(' · ');
+        highlight(value, terms);
+        note.append('关键词：', value);
+        item.querySelector('article').append(note);
+      }
+    }
+    list.replaceChildren(...groups.flat());
+  }
+
+  function filter(topic) {
+    const query = input.value.trim();
+    if (query !== lastQuery) {
+      const terms = query.split(/\s+/).map(compact).filter(Boolean);
+      rankResults(terms);
+      lastQuery = query;
+    }
+    const counts = new Map();
+    const add = key => counts.set(key, (counts.get(key) || 0) + 1);
+    let visible = 0;
+    for (const { item, matches } of index) {
+      const match = !query || matches;
+      const { articleCategory, articleTopic } = item.dataset;
+      if (match) {
+        add('all');
+        add(articleCategory);
+        if (articleTopic) add(articleTopic);
+      }
+      item.hidden = !match || (current !== 'all' && articleCategory !== current)
+        || (topic !== 'all' && articleTopic !== topic);
+      if (!item.hidden) visible++;
+    }
+    for (const button of [...buttons, ...topicButtons]) {
+      const key = button.dataset.topic === 'all' ? 'vscode' : button.dataset.topic || button.dataset.category;
+      button.querySelector('.article-category-count').textContent = counts.get(key) || 0;
+    }
+    empty.hidden = visible !== 0;
+    status.textContent = '显示 ' + visible + ' 项';
   }
   function apply(value, topic) {
     current = normalize(value);
@@ -45,12 +160,8 @@
     topic = selected.dataset.topic;
     summary.textContent = selected.firstElementChild.textContent;
     for (const button of topicButtons) button.setAttribute('aria-pressed', String(button === selected));
-    for (const item of items) {
-      item.hidden = (current !== 'all' && item.dataset.articleCategory !== current)
-        || (topic !== 'all' && item.dataset.articleTopic !== topic);
-    }
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.category === current));
-    announce();
+    filter(topic);
   }
   function select(next, topic = 'all') {
     const url = new URL(location.href);
@@ -91,10 +202,44 @@
       : topicButtons[(index + step + topicButtons.length) % topicButtons.length];
     next.focus();
   });
+  function searchChanged() {
+    const url = new URL(location.href);
+    const query = input.value.trim();
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+    try { history.replaceState(null, '', url); } catch { /* Keep local filtering usable. */ }
+    filter(topics.querySelector('[aria-pressed="true"]').dataset.topic);
+  }
+  function closeSearch() {
+    input.value = '';
+    searchChanged();
+    showSearch(false);
+    toggle.focus();
+  }
+  toggle.addEventListener('click', () => {
+    showSearch(true);
+    input.focus();
+  });
+  cancel.addEventListener('click', closeSearch);
+  input.addEventListener('input', event => {
+    if (!event.isComposing) searchChanged();
+  });
+  input.addEventListener('compositionend', searchChanged);
+  input.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSearch();
+    }
+    if (event.key === 'Enter') input.blur();
+  });
   function restore() {
-    apply(categoryFromURL(), new URLSearchParams(location.search).get('topic'));
+    const params = new URLSearchParams(location.search);
+    input.value = params.get('q') || '';
+    showSearch(Boolean(input.value));
+    apply(categoryFromURL(), params.get('topic'));
   }
   window.addEventListener('popstate', restore);
   restore();
-  group.hidden = false;
+  group.hidden = search.hidden = false;
 })();

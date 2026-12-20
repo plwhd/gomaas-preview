@@ -1,11 +1,38 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从三维创作中的建模、模拟、取景与改稿出发，讨论创作工具如何让用户辨认操作对象、回访并复核旧决定，以及确认眼前结果的来源。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从三维创作中的建模、模拟、取景与改稿出发，讨论创作工具如何让用户辨认操作对象、回访并复核旧决定，以及确认眼前结果的来源。"><meta name="robots" content="noindex,nofollow"><title>从&quot;接近意图&quot;到&quot;可被重新找到的动作&quot;——创作工具的三重诚实</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
 </head>
 <body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
-<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=houdini">Houdini</a>
+        
+      
+        
+      
+        
+      
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
 <a class="article-export-action" data-download-markdown href="assets/markdown/creative-tools-three-honesties.zh.md" download="从&amp;quot;接近意图&amp;quot;到&amp;quot;可被重新找到的动作&amp;quot;——创作工具的三重诚实.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
 </div>
-</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>从&quot;接近意图&quot;到&quot;可被重新找到的动作&quot;——创作工具的三重诚实</h1><p class="article-meta"><span>更新于 <time datetime="2026-12-03">2026.12.03</time></span><span data-article-version>版本：<span lang="en">V3</span></span><span>AI 辅助：<span lang="en">Qwen（原文）· Codex（优化）</span></span></p><p class="article-keywords"><strong>关键词</strong>：创作工具　·　交互设计　·　操作对象　·　可修改性　·　结果来源</p></div><div class="article-content porter-article">
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>从&quot;接近意图&quot;到&quot;可被重新找到的动作&quot;——创作工具的三重诚实</h1><p class="article-meta"><span>更新于 <time datetime="2026-12-03">2026.12.03</time></span><span data-article-version>版本：<span lang="en">V3</span></span><span>AI 辅助：<span lang="en">Qwen（原文）· Codex（优化）</span></span></p><p class="article-keywords"><strong>关键词</strong>：创作工具　·　交互设计　·　操作对象　·　可修改性　·　结果来源</p></div><div class="article-content porter-article">
 <h2 id="section-1">引子：“接近创作意图”可以怎样检验</h2>
 <p>几乎每个创作工具的产品介绍里都有这句话的变体：&quot;让你以最自然的方式创作&quot;&quot;所见即所得&quot;&quot;把心思留给创意，把操作交给工具&quot;。它们都指向同一个理想：工具应当透明，最好让人忘记自己正在操作，让手的动作几乎等于脑里的念头。这些表述覆盖的范围很宽，仅凭拖拽手柄或流畅操作，还不足以判断工具在具体任务中是否接近用户的意图。</p>
 <p>要把这个理想用于设计分析，需要具体的检验问题。本文从三个方面展开。第一是<strong>指称</strong>：用户当前操作的，是不是心里想改的那个对象。第二是<strong>落点</strong>：动作做完之后，是否留下了可以回访、并且能复核其有效性的位置。第三是<strong>身份</strong>：眼前这份结果，能否查明它来自哪一步计算。本文采用“三重诚实”组织这些案例，将“指称、落点、身份”作为三个分析角度；相关机制借助下文注明的交互研究解释。直接操作降低了当下的执行成本；操作越容易发生，作用范围、修改记录和结果来源就越需要清楚，否则用户可能难以及时发现一次流畅操作是否达到了预期。</p>

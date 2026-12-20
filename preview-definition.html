@@ -1,11 +1,41 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="锁定预览后，为什么没保存的字还会出现？通过 VS Code、Android Studio 与 Godot，分析设计师怎样从用户要做的决定出发，界定预览能证明什么、改动能否保留，以及首版值得投入哪些能力。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="锁定预览后，为什么没保存的字还会出现？通过 VS Code、Android Studio 与 Godot，分析设计师怎样从用户要做的决定出发，界定预览能证明什么、改动能否保留，以及首版值得投入哪些能力。"><meta name="robots" content="noindex,nofollow"><title>预览窗口的产品定义：从查看结果到验证改动</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
 </head>
 <body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
-<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=interaction">操作与反馈</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
 <a class="article-export-action" data-download-markdown href="assets/markdown/preview-definition.zh.md" download="预览窗口的产品定义：从查看结果到验证改动.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
 </div>
-</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>预览窗口的产品定义：从查看结果到验证改动</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-14">2026.12.14</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：产品定义　·　用户体验　·　预览窗口　·　需求分析　·　VS Code　·　Android Studio　·　Godot</p></div><div class="article-content porter-article">
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>预览窗口的产品定义：从查看结果到验证改动</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-14">2026.12.14</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：产品定义　·　用户体验　·　预览窗口　·　需求分析　·　VS Code　·　Android Studio　·　Godot</p></div><div class="article-content porter-article">
 <p>在 VS Code 里锁定一份 Markdown 预览，换到另一份文件，右边的内容留在了原处。再回到原文件，在标题后面加一个词。还没有按下保存，那个词已经出现在锁定的预览里。</p>
 <figure style="margin:1.5em 0"><a href="assets/article-media/preview-definition/follow.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/preview-definition/follow.png" alt="VS Code 左边正在编辑 Math.md，右边带方括号的预览标题仍然指向 Markdown.md" width="1170" height="615" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1。左边已切换到 Math.md，右边仍在显示 Markdown.md。两边文件名不同，正文标题也不同。 <a href="assets/article-media/preview-definition/follow.png">查看原尺寸</a></figcaption></figure>
 

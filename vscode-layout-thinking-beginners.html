@@ -1,11 +1,41 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="以同一代码片段在两个入口出现为例，解释如何识别用户任务、判断命令作用范围、设计反馈与验证结果。文末提供可跟做的界面练习。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="以同一代码片段在两个入口出现为例，解释如何识别用户任务、判断命令作用范围、设计反馈与验证结果。文末提供可跟做的界面练习。"><meta name="robots" content="noindex,nofollow"><title>从 VS Code 学习功能布局：入口、对象与操作结果</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
 </head>
 <body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
-<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=layout">工作台与布局</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
 <a class="article-export-action" data-download-markdown href="assets/markdown/vscode-layout-thinking-beginners.zh.md" download="从 VS Code 学习功能布局：入口、对象与操作结果.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
 </div>
-</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>从 VS Code 学习功能布局：入口、对象与操作结果</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-09">2026.12.09</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　功能布局　·　作用范围　·　交互反馈　·　设计入门</p></div><div class="article-content porter-article">
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>从 VS Code 学习功能布局：入口、对象与操作结果</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-09">2026.12.09</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　功能布局　·　作用范围　·　交互反馈　·　设计入门</p></div><div class="article-content porter-article">
 <p>评审编辑器界面时，设计师很容易从「这个按钮放哪儿」开始讨论。有人主张放在右上角，方便找到。有人希望靠近正在编辑的文字，少走一段鼠标路径。两种意见都可能成立。要作出判断，得先弄清用户在找什么，这次操作会影响哪里，以及执行之后用户要在哪里接着工作。</p>
 <p>VS Code 的代码片段提供了一个容易观察的例子。代码片段可以理解成带填空项的文字模板。同一个片段既能从工作台上方的选择器里找到，也能在光标旁出现。两条路径最后都可以帮助用户写代码，而且都要处理具体的落点。对刚开始做 UI/UX 的设计师来说，可以沿着一次「找模板、插入、继续填写」的任务，看懂入口和结果之间的关系。理解这一点，再去讨论按钮在左边还是右边，才有足够的依据。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/userdefinedsnippets">VS Code 代码片段文档</a></p>
 <h2 id="section-1">一、先用一句话说清用户在做什么</h2>

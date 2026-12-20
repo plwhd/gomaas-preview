@@ -1,11 +1,41 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从两份公开反馈和自动换行的实机对照，学习怎样把用户的困惑变成可观察的任务，分辨用户想改变和保留的内容，再据此判断是否需要调整搜索、提示或默认行为。"><meta name="robots" content="noindex,nofollow"><title>李鹏飞</title><link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=20261204-download">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从两份公开反馈和自动换行的实机对照，学习怎样把用户的困惑变成可观察的任务，分辨用户想改变和保留的内容，再据此判断是否需要调整搜索、提示或默认行为。"><meta name="robots" content="noindex,nofollow"><title>UI/UX 设计中的用户研究：从 VS Code 里一次看似无效的设置说起</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
 </head>
 <body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
-<main id="main" class="article-page wrap"><div class="article-toolbar"><a class="text-link article-return" href="articles.html">← 返回列表</a><div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=research">研究与规范</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
 <a class="article-export-action" data-download-markdown href="assets/markdown/vscode-user-research.zh.md" download="UI/UX 设计中的用户研究：从 VS Code 里一次看似无效的设置说起.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
 </div>
-</div><article lang="zh-CN" data-article-content><div class="article-heading"><h1>UI/UX 设计中的用户研究：从 VS Code 里一次看似无效的设置说起</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-15">2026.12.15</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：用户研究　·　用户访谈　·　可用性测试　·　信息架构　·　交互设计　·　Visual Studio Code</p></div><div class="article-content porter-article">
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>UI/UX 设计中的用户研究：从 VS Code 里一次看似无效的设置说起</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-15">2026.12.15</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：用户研究　·　用户访谈　·　可用性测试　·　信息架构　·　交互设计　·　Visual Studio Code</p></div><div class="article-content porter-article">
 <p>把自动换行设成「开」，关掉设置窗口，刚才那句话还是读不完。</p>
 <figure style="margin:1.5em 0"><a href="assets/article-media/vscode-user-research/personal.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-user-research/personal.png" alt="VS Code 的设置窗口中，User 被选中，Editor Word Wrap 的值为 on，名称右边有 Also modified elsewhere" width="1060" height="615" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1。先看下拉框里的 on。假如现在关闭设置，你预计身后的文字会怎样排列？ <a href="assets/article-media/vscode-user-research/personal.png">查看原尺寸</a></figcaption></figure>
 

@@ -1,3 +1,5 @@
+/* Restore the list immediately, even when returning to an entry far down the page. */
+html { scroll-behavior: auto; }
 /* Article-list filters reuse the site's text-navigation appearance. */
 .article-categories{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:16px}
 .article-categories[hidden],.article-list-item[hidden]{display:none}
@@ -87,4 +89,59 @@
 .topic-options button:focus-visible { outline: 2px solid #18181b; outline-offset: -2px; }
 @media (hover: hover) {
   .topic-options button:hover { background: #f7f5f6; }
+}
+
+.article-search:not([hidden]) {
+  float: right;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 64px);
+  margin-top: -8px;
+}
+.article-search button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #625d64;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.article-search button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.article-search button:hover { color: #18181b; text-decoration: underline; text-underline-offset: 5px; }
+.article-search button:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; }
+.article-search input {
+  width: 288px;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid #aaa4a9;
+  border-radius: 0;
+  padding: 7px 0;
+  background: transparent;
+  color: #18181b;
+  font: inherit;
+  font-size: 16px;
+}
+.article-search input:focus { outline: none; border-bottom-color: #18181b; }
+.article-search input::placeholder { color: #777179; font-size: 14px; }
+.article-search ~ .article-categories { clear: both; }
+.articles-empty { margin-top: 16px; }
+
+.article-list mark {
+  background: #fff0b3;
+  color: inherit;
+  border-radius: 2px;
+}
+.article-list .entry .search-keywords {
+  color: #625d64;
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
