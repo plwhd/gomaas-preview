@@ -1,0 +1,297 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>自适应布局实践工作表：从核对任务到验收结果</title><style>
+body{background:#fffdfa;color:#24292f;margin:0;font:18px/1.95 system-ui,"PingFang SC",sans-serif}article{max-width:780px;margin:0 auto;padding:54px max(5vw,20px) 96px;overflow-wrap:anywhere}header{color:#a43b2c;font-size:14px;letter-spacing:.08em;border-top:3px solid;padding-top:12px}h1,h2,h3{line-height:1.45;text-wrap:pretty}blockquote{margin:1.5em 0;border-left:3px solid #ad6d5d;padding:0 1.15em;color:#504942}h1{text-wrap:balance;font-size:clamp(25px,4.5vw,35px);margin:28px 0 36px}h2{margin:2.5em 0 1em;font-size:1.47em;border-top:1px solid #dadad6;padding-top:1.1em}h3{font-size:1.16em;margin:2em 0 1em}a{color:#9e372c;text-underline-offset:.2em}img{display:block;max-width:100%;width:auto;margin:auto;height:auto;border-radius:4px}.pic{display:block;margin:32px 0 0}.pic+p{margin:9px 0 28px;font-size:.84em;color:#5d6066;line-height:1.7}em{font-style:normal}.wrap{overflow:auto;margin:24px 0}table{width:100%;border-collapse:collapse;font-size:.92em;line-height:1.7}td,th{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #ddd}th{background:#f3f1ed}td:first-child{width:24%}hr{border:0;border-top:1px solid #ddd;margin-top:3em}hr+p{font-size:.85em;color:#62666b}@media(max-width:560px){body{font-size:16px}article{padding-top:24px}td,th{padding:8px 5px}td:first-child{width:25%}table{font-size:14px}}@media print{.pic, tr,h2,h3{break-inside:avoid;break-after:avoid}body{background:white;font-size:12pt}article{padding:0}}
+
+article{padding-top:32px}header span{margin-right:auto}header{display:flex;flex-wrap:wrap;justify-content:start;align-items:center;gap:30px;letter-spacing:.02em;font-size:14px}
+header a{display:inline-block;text-decoration:none;color:#56514e;padding:4px 0} header a.current{color:#922f24;font-weight:650;border-bottom:2px solid}header span{font-size:12px;letter-spacing:.07em}
+h1{font-size:clamp(24px,4.7vw,34px);margin-bottom:14px}h1 .break{display:none}h1 span{display:block;font-size:.73em;line-height:1.5;color:#40454c;margin-top:.38em}h2{font-size:1.4em;margin:2.1em 0 .9em;scroll-margin-top:8px}h3{font-size:1.12em}
+nav a{display:block;padding:5px 0;text-decoration:none}nav a:hover{text-decoration:underline}summary{cursor:pointer;color:#8f3529;font-weight:550}details{border-block:1px solid #e2ddd9;padding:9px 0;font-size:.9em;margin-bottom:26px}
+.pic{cursor:zoom-in}em{font-style:normal}footer{margin-top:42px;border-top:1px solid #dfd8d2;padding-top:18px}footer a{display:block}a:focus-visible,summary:focus-visible{outline:2px solid #a43b2c;outline-offset:3px}
+h1,h2,h3,th{text-wrap:balance}td,th{overflow-wrap:anywhere}tr{break-inside:avoid}.sheets{max-width:1040px}.sheets td{width:auto}.sheets td:first-child{width:18%}.sheets td:last-child:nth-child(3){width:24%}.meta{font-size:14px;color:#756e68;margin:0 0 17px}.wrap{overflow-x:auto}
+@media(max-width:680px){h1 .break{display:block}h1 span{font-size:clamp(16px,4.6vw,21px)}h1:has(span){font-size:clamp(16.5px,5.1vw,30px);letter-spacing:-.02em}article{padding-top:20px}header{font-size:14px;justify-content:start;gap:22px}header span{display:none}h2{font-size:1.24em}h1{margin-top:24px}h3{font-size:1.08em}table{font-size:14px}.sheets table,.sheets tbody,.sheets tr,.sheets td{display:block;box-sizing:border-box;width:100%!important}.sheets th,.sheets thead{display:none}.sheets td{padding:8px 0;display:grid;grid-template-columns:28% 1fr;gap:10px;min-height:44px}.sheets td:before{font-weight:bold;content:attr(data-label);color:#645f5a}.sheets tr{border-top:2px solid #a18e81;margin:22px auto}.meta{font-size:13px}}
+@media print{header,footer,details{display:none}.sheets td{min-height:3em}tr{break-inside:avoid}}
+</style></head><body><article class="sheets"><header><span>VS CODE　 /　 UX　·　V1</span><a  href="../../vscode-adaptive-layout-brief.html">学习版</a><a  href="../../vscode-adaptive-layout.html">深度版</a><a aria-current="page" class="current" href="vscode-adaptive-layout.html">工作表</a></header><h1>自适应布局实践工作表<span>从核对任务到验收结果</span></h1><div class="meta">6 份可复制工作表 · 示例与空白记录栏</div><details><summary>阅读目录 · 6 节</summary><nav><a href="#part-1">一、先写下一个会答错的问题</a><a href="#part-2">二、把窗口、容器和内容分开量</a><a href="#part-3">三、算出候选宽度，比较两种分配</a><a href="#part-4">四、给每项内容和操作安排去处</a><a href="#part-5">五、沿相反方向再走一次</a><a href="#part-6">六、确定什么结果足以让团队改主意</a></nav></details><p>挑一项正在改版的工作，复制下面六张表。每张表最后一列留给自己的项目。用时紧，可以先填第一、第三和第六张。表内的宽度以 CSS 像素计。标明「实测」的数值来自随文 VS Code 对照，其余是练习和候选规则。</p>
+<h2 id="part-1">一、先写下一个会答错的问题</h2>
+<p>在讨论哪一栏优先之前，请一位同事试着只看默认画面回答。让他指出原文。将他的依据和正确答案分开记录。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>需要明确</th>
+<th>演出改期练习</th>
+<th>我的项目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="需要明确">谁在什么时候需要决定什么</td>
+<td data-label="演出改期练习">票务同事发送前，判断周六晚场通知能否发出</td>
+<td data-label="我的项目">角色与时刻 ____</td>
+</tr>
+<tr>
+<td data-label="需要明确">必须看到哪几项</td>
+<td data-label="演出改期练习">场次、新节目表开演时间、新短信末尾时间</td>
+<td data-label="我的项目">需要同时看到 ____</td>
+</tr>
+<tr>
+<td data-label="需要明确">怎样才算做对</td>
+<td data-label="演出改期练习">确认两处均为 19:30，入场仍为 19:00</td>
+<td data-label="我的项目">正确结论和依据 ____</td>
+</tr>
+<tr>
+<td data-label="需要明确">哪一条会让判断反转</td>
+<td data-label="演出改期练习">只把短信改回 19:00，保留节目表的 19:30</td>
+<td data-label="我的项目">反例 ____</td>
+</tr>
+<tr>
+<td data-label="需要明确">最容易猜对的捷径</td>
+<td data-label="演出改期练习">看到节目表改对，就默认短信也改了</td>
+<td data-label="我的项目">被漏查的信息 ____</td>
+</tr>
+<tr>
+<td data-label="需要明确">允许稍后再查的内容</td>
+<td data-label="演出改期练习">本轮仅核对改期，交通说明可按需查看</td>
+<td data-label="我的项目">可后置项与取回方式 ____</td>
+</tr>
+</tbody>
+</table></div>
+<p>复用时，先用正确样本确认参与者理解任务，再换一条内容不同的反例。不要提前点出错误位置。</p>
+<h2 id="part-2">二、把窗口、容器和内容分开量</h2>
+<p>用 <span id="sample-before"><a href="data:application/json;base64,ewogICLmvJTlh7oiOiAi5ZGo5pyr6Z+z5LmQ5LyaIiwKICAi5Zy65qyhIjogIuWRqOWFrSDCtyDmmZrlnLoiLAogICLlnLrlnLAiOiAi6Z+z5LmQ5Y6F5LiA5Y+35Y6FIiwKICAi5YWl5Zy6IjogIjE5OjAwIiwKICAi5byA5ryUIjogIjE5OjAwIiwKICAi5pWj5Zy6IjogIjIwOjMwIiwKICAi5YWl5Y+jIjogIuS4nOmXqCIsCiAgIuajgOelqCI6ICLor7flh7rnpLrnlLXlrZDnpagiLAogICLnn63kv6EiOiAi5ZGo5YWt5pma5Zy677yM5Lic6Zeo5YWl5Zy677yM5ryU5Ye65byA5aeL5pe26Ze05Li6IDE5OjAwIiwKICAi5Lqk6YCaIjogIuWcsOmTgeS6jOWPt+e6v++8jOatpeihjOe6puWNgeWIhumSnyIsCiAgIuacjeWKoSI6ICLlj6/lr4TlrZjpmo/ouqvnianlk4EiLAogICLlpIfms6giOiAi5ryU5Ye65pyf6Ze06K+35bCG5omL5py66Z2Z6Z+zIgp9Cg==" download="before.json">旧文件</a></span> 和 <span id="sample-after"><a href="data:application/json;base64,ewogICLmvJTlh7oiOiAi5ZGo5pyr6Z+z5LmQ5LyaIiwKICAi5Zy65qyhIjogIuWRqOWFrSDCtyDmmZrlnLoiLAogICLlnLrlnLAiOiAi6Z+z5LmQ5Y6F5LiA5Y+35Y6FIiwKICAi5YWl5Zy6IjogIjE5OjAwIiwKICAi5byA5ryUIjogIjE5OjMwIiwKICAi5pWj5Zy6IjogIjIxOjAwIiwKICAi5YWl5Y+jIjogIuS4nOmXqCIsCiAgIuajgOelqCI6ICLor7flh7rnpLrnlLXlrZDnpagiLAogICLnn63kv6EiOiAi5ZGo5YWt5pma5Zy677yM5Lic6Zeo5YWl5Zy677yM5ryU5Ye65byA5aeL5pe26Ze05Li6IDE5OjMwIiwKICAi5Lqk6YCaIjogIuWcsOmTgeS6jOWPt+e6v++8jOatpeihjOe6puWNgeWIhumSnyIsCiAgIuacjeWKoSI6ICLlj6/lr4TlrZjpmo/ouqvnianlk4EiLAogICLlpIfms6giOiAi5ryU5Ye65pyf6Ze06K+35bCG5omL5py66Z2Z6Z+zIgp9Cg==" download="after.json">新文件</a></span> 做差异对照，保持自动布局。除特别说明，字号 16，行高 28，换行关闭。记录自己项目时，另写版本、语言、字号、缩放和已经打开的其他面板。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>每次改变一个条件</th>
+<th>本文实测结果</th>
+<th>我的窗口、容器与首个问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="每次改变一个条件">关闭侧栏</td>
+<td data-label="本文实测结果">窗口 1110 × 660，编辑器宽 1052。旧短信缺分钟</td>
+<td data-label="我的窗口、容器与首个问题">____</td>
+</tr>
+<tr>
+<td data-label="每次改变一个条件">打开搜索</td>
+<td data-label="本文实测结果">窗口不动，搜索占 205，编辑器宽 847。两条短信读全</td>
+<td data-label="我的窗口、容器与首个问题">____</td>
+</tr>
+<tr>
+<td data-label="每次改变一个条件">关闭搜索</td>
+<td data-label="本文实测结果">编辑器回到 1052，恢复并排</td>
+<td data-label="我的窗口、容器与首个问题">____</td>
+</tr>
+<tr>
+<td data-label="每次改变一个条件">同一外部窗口放大一级</td>
+<td data-label="本文实测结果">内容区域 925 × 550，编辑器宽 867，行内</td>
+<td data-label="我的窗口、容器与首个问题">____</td>
+</tr>
+<tr>
+<td data-label="每次改变一个条件">重置缩放，再找切换点</td>
+<td data-label="本文实测结果">编辑器宽 899、900 为行内，901 为并排，反向采样结果相同</td>
+<td data-label="我的窗口、容器与首个问题">____</td>
+</tr>
+<tr>
+<td data-label="每次改变一个条件">在 901 开启换行</td>
+<td data-label="本文实测结果">时间可读，下一条左右内容占用行数不同</td>
+<td data-label="我的窗口、容器与首个问题">____</td>
+</tr>
+<tr>
+<td data-label="每次改变一个条件">固定宽度，只减小高度</td>
+<td data-label="本文实测结果">窗口宽 810，编辑器宽 752。高度从 660 减到 415，短信时间移出视野</td>
+<td data-label="我的窗口、容器与首个问题">____</td>
+</tr>
+</tbody>
+</table></div>
+<p>把刚好能完成任务和刚好失去依据的两张图放在一起。各圈出一个决定性字符。只有一栏出现问题时，先查这一栏分到的净宽。</p>
+<h2 id="part-3">三、算出候选宽度，比较两种分配</h2>
+<p>本表使用假设的双栏审阅工具。左、右最低宽度都已包含栏内边距。请换成实际材料测得的值。若最窄时仍需水平滚动，写下使用者要如何找回行名与对应值。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>计算或决定</th>
+<th>示例与理由</th>
+<th>我的试算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="计算或决定">左栏最低宽度 A</td>
+<td data-label="示例与理由">420，保留字段名称和原值</td>
+<td data-label="我的试算">____</td>
+</tr>
+<tr>
+<td data-label="计算或决定">右栏最低宽度 B</td>
+<td data-label="示例与理由">460，保留新值和编辑动作</td>
+<td data-label="我的试算">____</td>
+</tr>
+<tr>
+<td data-label="计算或决定">共同占用 C</td>
+<td data-label="示例与理由">分隔 24，外围 16 × 2，共 56</td>
+<td data-label="我的试算">____</td>
+</tr>
+<tr>
+<td data-label="计算或决定">可分别分配的最低宽度</td>
+<td data-label="示例与理由">A + B + C = 936</td>
+<td data-label="我的试算">____</td>
+</tr>
+<tr>
+<td data-label="计算或决定">等宽时的最低宽度</td>
+<td data-label="示例与理由">较宽一栏的最低宽度 × 2 + C = 976</td>
+<td data-label="我的试算">____</td>
+</tr>
+<tr>
+<td data-label="计算或决定">在 950 检查两种分配</td>
+<td data-label="示例与理由">等宽时各 447，右侧缺 13。若左侧给 420，右侧能分到 474</td>
+<td data-label="我的试算">____</td>
+</tr>
+<tr>
+<td data-label="计算或决定">改变方案的条件</td>
+<td data-label="示例与理由">若长句可读但连续短字段对错行，再试等宽加换行</td>
+<td data-label="我的试算">____</td>
+</tr>
+</tbody>
+</table></div>
+<p>在候选值前后各取一点，再检查刚好相等的值。试一次从宽往窄和一次从窄往宽。若来回切换，记录鼠标停下以后界面还会不会继续变化。</p>
+<h2 id="part-4">四、给每项内容和操作安排去处</h2>
+<p>拿实际任务走一遍。一个入口被收进菜单后，记录本轮需要重新打开几次。对于紧急动作，再记录找不到时会有什么后果。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>候选安排和要核对的代价</th>
+<th>我的取舍及理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="项目">核对依据</td>
+<td data-label="候选安排和要核对的代价">时间与版本身份同时可见。换行后检查是否仍对应同一字段</td>
+<td data-label="我的取舍及理由">____</td>
+</tr>
+<tr>
+<td data-label="项目">当前对象</td>
+<td data-label="候选安排和要核对的代价">两场名字仅末尾不同，先保留场次。测试选中前能否认出</td>
+<td data-label="我的取舍及理由">____</td>
+</tr>
+<tr>
+<td data-label="项目">连续操作</td>
+<td data-label="候选安排和要核对的代价">逐条核对时保留「下一处」，观察重复展开次数</td>
+<td data-label="我的取舍及理由">____</td>
+</tr>
+<tr>
+<td data-label="项目">及时干预</td>
+<td data-label="候选安排和要核对的代价">进行中的任务保留中止入口，确认能辨认它影响的对象</td>
+<td data-label="我的取舍及理由">____</td>
+</tr>
+<tr>
+<td data-label="项目">偶尔设置</td>
+<td data-label="候选安排和要核对的代价">显示偏好可放入更多菜单，检查能否凭名称找到</td>
+<td data-label="我的取舍及理由">____</td>
+</tr>
+<tr>
+<td data-label="项目">暂时收起的参考</td>
+<td data-label="候选安排和要核对的代价">搜索留入口，保留查询词与结果位置</td>
+<td data-label="我的取舍及理由">____</td>
+</tr>
+</tbody>
+</table></div>
+<p>写出这轮空间具体给了谁。若回答只能说「页面更简洁」，再补一项现在能直接完成、先前需要绕路的动作。</p>
+<h2 id="part-5">五、沿相反方向再走一次</h2>
+<p>先填用户主动做了什么，再填系统临时做了什么。写下「保持原样」时，要能说出保持的是对象、值、位置还是偏好。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>起点与变化</th>
+<th>预期动作，可按业务改写</th>
+<th>我的恢复规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="起点与变化">系统临时收起搜索，随后变宽</td>
+<td data-label="预期动作，可按业务改写">放回仍有效的查询词与选中项</td>
+<td data-label="我的恢复规则">____</td>
+</tr>
+<tr>
+<td data-label="起点与变化">用户刚刚关掉搜索，随后变宽</td>
+<td data-label="预期动作，可按业务改写">仍然关闭</td>
+<td data-label="我的恢复规则">____</td>
+</tr>
+<tr>
+<td data-label="起点与变化">窄屏主动打开搜索</td>
+<td data-label="预期动作，可按业务改写">尊重这次打开，不立即自动收起</td>
+<td data-label="我的恢复规则">____</td>
+</tr>
+<tr>
+<td data-label="起点与变化">当前命令进入菜单</td>
+<td data-label="预期动作，可按业务改写">焦点落在可见入口，按键不能误执行相邻操作</td>
+<td data-label="我的恢复规则">____</td>
+</tr>
+<tr>
+<td data-label="起点与变化">已选结果在切换中被删除</td>
+<td data-label="预期动作，可按业务改写">说明结果更新，落到可继续操作的位置</td>
+<td data-label="我的恢复规则">____</td>
+</tr>
+<tr>
+<td data-label="起点与变化">输入未提交，侧栏反复开关</td>
+<td data-label="预期动作，可按业务改写">仍是同一对象、同一草稿，校验结果与输入对应</td>
+<td data-label="我的恢复规则">____</td>
+</tr>
+<tr>
+<td data-label="起点与变化">数据与布局同时发生变化</td>
+<td data-label="预期动作，可按业务改写">分别单测数据刷新、单测布局，再合并重放</td>
+<td data-label="我的恢复规则">____</td>
+</tr>
+</tbody>
+</table></div>
+<p>把其中最容易做错的一行写成验收句。填写「在 ____ 条件下，用户 ____，界面改为 ____，仍保留 ____。若原目标消失，改为 ____」。</p>
+<h2 id="part-6">六、确定什么结果足以让团队改主意</h2>
+<p>以下是待执行的评估计划。用同等难度的材料交替安排方案顺序。记录完成、放弃和需要帮助的情况，保留计数和分母。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>要回答的问题</th>
+<th>建议记录</th>
+<th>我的观察与证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="要回答的问题">错误通知会被发出去吗</td>
+<td data-label="建议记录">错误通知中放行几条，共几条</td>
+<td data-label="我的观察与证据">____ / ____</td>
+</tr>
+<tr>
+<td data-label="要回答的问题">正确通知被误拦了吗</td>
+<td data-label="建议记录">正确通知中拦下几条，共几条</td>
+<td data-label="我的观察与证据">____ / ____</td>
+</tr>
+<tr>
+<td data-label="要回答的问题">判断依据对吗</td>
+<td data-label="建议记录">能指出两处正确原文的次数及总次数</td>
+<td data-label="我的观察与证据">____ / ____</td>
+</tr>
+<tr>
+<td data-label="要回答的问题">变窄以后能接着做吗</td>
+<td data-label="建议记录">到首次正确操作的时间、错点、重新定位次数</td>
+<td data-label="我的观察与证据">____</td>
+</tr>
+<tr>
+<td data-label="要回答的问题">哪类内容受损</td>
+<td data-label="建议记录">分开记录短字段读串、长句漏读、低高度时回找</td>
+<td data-label="我的观察与证据">____</td>
+</tr>
+<tr>
+<td data-label="要回答的问题">改什么，如何复验</td>
+<td data-label="建议记录">先试并排换行。若仍漏看时间，改试行内并复测</td>
+<td data-label="我的观察与证据">方案 ____ 复验条件 ____</td>
+</tr>
+<tr>
+<td data-label="要回答的问题">哪些问题仍未确认</td>
+<td data-label="建议记录">区分截图核实、操作观察、尚待研究的假设</td>
+<td data-label="我的观察与证据">负责人 ____ 日期 ____</td>
+</tr>
+</tbody>
+</table></div>
+<p>评审结论可以这样写。「为了让 ____ 在 ____ 时看清 ____，我们先采用 ____，接受 ____ 的代价。如果观察到 ____，就改试 ____。下一轮将用 ____ 验证。」</p>
+<footer><a href="data:text/markdown;charset=utf-8;base64,IyDoh6rpgILlupTluIPlsYDlrp7ot7Xlt6XkvZzooajvvJrku47moLjlr7nku7vliqHliLDpqozmlLbnu5PmnpwKCuaMkeS4gOmhueato+WcqOaUueeJiOeahOW3peS9nO+8jOWkjeWItuS4i+mdouWFreW8oOihqOOAguavj+W8oOihqOacgOWQjuS4gOWIl+eVmee7meiHquW3seeahOmhueebruOAgueUqOaXtue0p++8jOWPr+S7peWFiOWhq+esrOS4gOOAgeesrOS4ieWSjOesrOWFreW8oOOAguihqOWGheeahOWuveW6puS7pSBDU1Mg5YOP57Sg6K6h44CC5qCH5piO44CM5a6e5rWL44CN55qE5pWw5YC85p2l6Ieq6ZqP5paHIFZTIENvZGUg5a+554Wn77yM5YW25L2Z5piv57uD5Lmg5ZKM5YCZ6YCJ6KeE5YiZ44CCCgojIyDkuIDjgIHlhYjlhpnkuIvkuIDkuKrkvJrnrZTplJnnmoTpl67popgKCuWcqOiuqOiuuuWTquS4gOagj+S8mOWFiOS5i+WJje+8jOivt+S4gOS9jeWQjOS6i+ivleedgOWPqueci+m7mOiupOeUu+mdouWbnuetlOOAguiuqeS7luaMh+WHuuWOn+aWh+OAguWwhuS7lueahOS+neaNruWSjOato+ehruetlOahiOWIhuW8gOiusOW9leOAggoKfCDpnIDopoHmmI7noa4gfCDmvJTlh7rmlLnmnJ/nu4PkuaAgfCDmiJHnmoTpobnnm64gfAp8IC0tLSB8IC0tLSB8IC0tLSB8Cnwg6LCB5Zyo5LuA5LmI5pe25YCZ6ZyA6KaB5Yaz5a6a5LuA5LmIIHwg56Wo5Yqh5ZCM5LqL5Y+R6YCB5YmN77yM5Yik5pat5ZGo5YWt5pma5Zy66YCa55+l6IO95ZCm5Y+R5Ye6IHwg6KeS6Imy5LiO5pe25Yi7IF9fX18gfAp8IOW/hemhu+eci+WIsOWTquWHoOmhuSB8IOWcuuasoeOAgeaWsOiKguebruihqOW8gOa8lOaXtumXtOOAgeaWsOefreS/oeacq+WwvuaXtumXtCB8IOmcgOimgeWQjOaXtueci+WIsCBfX19fIHwKfCDmgI7moLfmiY3nrpflgZrlr7kgfCDnoa7orqTkuKTlpITlnYfkuLogMTk6MzDvvIzlhaXlnLrku43kuLogMTk6MDAgfCDmraPnoa7nu5Porrrlkozkvp3mja4gX19fXyB8Cnwg5ZOq5LiA5p2h5Lya6K6p5Yik5pat5Y+N6L2sIHwg5Y+q5oqK55+t5L+h5pS55ZueIDE5OjAw77yM5L+d55WZ6IqC55uu6KGo55qEIDE5OjMwIHwg5Y+N5L6LIF9fX18gfAp8IOacgOWuueaYk+eMnOWvueeahOaNt+W+hCB8IOeci+WIsOiKguebruihqOaUueWvue+8jOWwsem7mOiupOefreS/oeS5n+aUueS6hiB8IOiiq+a8j+afpeeahOS/oeaBryBfX19fIHwKfCDlhYHorrjnqI3lkI7lho3mn6XnmoTlhoXlrrkgfCDmnKzova7ku4XmoLjlr7nmlLnmnJ/vvIzkuqTpgJror7TmmI7lj6/mjInpnIDmn6XnnIsgfCDlj6/lkI7nva7pobnkuI7lj5blm57mlrnlvI8gX19fXyB8CgrlpI3nlKjml7bvvIzlhYjnlKjmraPnoa7moLfmnKznoa7orqTlj4LkuI7ogIXnkIbop6Pku7vliqHvvIzlho3mjaLkuIDmnaHlhoXlrrnkuI3lkIznmoTlj43kvovjgILkuI3opoHmj5DliY3ngrnlh7rplJnor6/kvY3nva7jgIIKCiMjIOS6jOOAgeaKiueql+WPo+OAgeWuueWZqOWSjOWGheWuueWIhuW8gOmHjwoK55SoIFvml6fmlofku7ZdKGJlZm9yZS5qc29uKSDlkowgW+aWsOaWh+S7tl0oYWZ0ZXIuanNvbikg5YGa5beu5byC5a+554Wn77yM5L+d5oyB6Ieq5Yqo5biD5bGA44CC6Zmk54m55Yir6K+05piO77yM5a2X5Y+3IDE277yM6KGM6auYIDI477yM5o2i6KGM5YWz6Zet44CC6K6w5b2V6Ieq5bex6aG555uu5pe277yM5Y+m5YaZ54mI5pys44CB6K+t6KiA44CB5a2X5Y+344CB57yp5pS+5ZKM5bey57uP5omT5byA55qE5YW25LuW6Z2i5p2/44CCCgp8IOavj+asoeaUueWPmOS4gOS4quadoeS7tiB8IOacrOaWh+Wunua1i+e7k+aenCB8IOaIkeeahOeql+WPo+OAgeWuueWZqOS4jummluS4qumXrumimCB8CnwgLS0tIHwgLS0tIHwgLS0tIHwKfCDlhbPpl63kvqfmoI8gfCDnqpflj6MgMTExMCDDlyA2NjDvvIznvJbovpHlmajlrr0gMTA1MuOAguaXp+efreS/oee8uuWIhumSnyB8IF9fX18gfAp8IOaJk+W8gOaQnOe0oiB8IOeql+WPo+S4jeWKqO+8jOaQnOe0ouWNoCAyMDXvvIznvJbovpHlmajlrr0gODQ344CC5Lik5p2h55+t5L+h6K+75YWoIHwgX19fXyB8Cnwg5YWz6Zet5pCc57SiIHwg57yW6L6R5Zmo5Zue5YiwIDEwNTLvvIzmgaLlpI3lubbmjpIgfCBfX19fIHwKfCDlkIzkuIDlpJbpg6jnqpflj6PmlL7lpKfkuIDnuqcgfCDlhoXlrrnljLrln58gOTI1IMOXIDU1MO+8jOe8lui+keWZqOWuvSA4NjfvvIzooYzlhoUgfCBfX19fIHwKfCDph43nva7nvKnmlL7vvIzlho3mib7liIfmjaLngrkgfCDnvJbovpHlmajlrr0gODk544CBOTAwIOS4uuihjOWGhe+8jDkwMSDkuLrlubbmjpLvvIzlj43lkJHph4fmoLfnu5Pmnpznm7jlkIwgfCBfX19fIHwKfCDlnKggOTAxIOW8gOWQr+aNouihjCB8IOaXtumXtOWPr+ivu++8jOS4i+S4gOadoeW3puWPs+WGheWuueWNoOeUqOihjOaVsOS4jeWQjCB8IF9fX18gfAp8IOWbuuWumuWuveW6pu+8jOWPquWHj+Wwj+mrmOW6piB8IOeql+WPo+WuvSA4MTDvvIznvJbovpHlmajlrr0gNzUy44CC6auY5bqm5LuOIDY2MCDlh4/liLAgNDE177yM55+t5L+h5pe26Ze056e75Ye66KeG6YeOIHwgX19fXyB8CgrmiorliJrlpb3og73lrozmiJDku7vliqHlkozliJrlpb3lpLHljrvkvp3mja7nmoTkuKTlvKDlm77mlL7lnKjkuIDotbfjgILlkITlnIjlh7rkuIDkuKrlhrPlrprmgKflrZfnrKbjgILlj6rmnInkuIDmoI/lh7rnjrDpl67popjml7bvvIzlhYjmn6Xov5nkuIDmoI/liIbliLDnmoTlh4Dlrr3jgIIKCiMjIOS4ieOAgeeul+WHuuWAmemAieWuveW6pu+8jOavlOi+g+S4pOenjeWIhumFjQoK5pys6KGo5L2/55So5YGH6K6+55qE5Y+M5qCP5a6h6ZiF5bel5YW344CC5bem44CB5Y+z5pyA5L2O5a695bqm6YO95bey5YyF5ZCr5qCP5YaF6L656Led44CC6K+35o2i5oiQ5a6e6ZmF5p2Q5paZ5rWL5b6X55qE5YC844CC6Iul5pyA56qE5pe25LuN6ZyA5rC05bmz5rua5Yqo77yM5YaZ5LiL5L2/55So6ICF6KaB5aaC5L2V5om+5Zue6KGM5ZCN5LiO5a+55bqU5YC844CCCgp8IOiuoeeul+aIluWGs+WumiB8IOekuuS+i+S4jueQhueUsSB8IOaIkeeahOivleeulyB8CnwgLS0tIHwgLS0tIHwgLS0tIHwKfCDlt6bmoI/mnIDkvY7lrr3luqYgQSB8IDQyMO+8jOS/neeVmeWtl+auteWQjeensOWSjOWOn+WAvCB8IF9fX18gfAp8IOWPs+agj+acgOS9juWuveW6piBCIHwgNDYw77yM5L+d55WZ5paw5YC85ZKM57yW6L6R5Yqo5L2cIHwgX19fXyB8Cnwg5YWx5ZCM5Y2g55SoIEMgfCDliIbpmpQgMjTvvIzlpJblm7QgMTYgw5cgMu+8jOWFsSA1NiB8IF9fX18gfAp8IOWPr+WIhuWIq+WIhumFjeeahOacgOS9juWuveW6piB8IEEgKyBCICsgQyA9IDkzNiB8IF9fX18gfAp8IOetieWuveaXtueahOacgOS9juWuveW6piB8IOi+g+WuveS4gOagj+eahOacgOS9juWuveW6piDDlyAyICsgQyA9IDk3NiB8IF9fX18gfAp8IOWcqCA5NTAg5qOA5p+l5Lik56eN5YiG6YWNIHwg562J5a695pe25ZCEIDQ0N++8jOWPs+S+p+e8uiAxM+OAguiLpeW3puS+p+e7mSA0MjDvvIzlj7Pkvqfog73liIbliLAgNDc0IHwgX19fXyB8Cnwg5pS55Y+Y5pa55qGI55qE5p2h5Lu2IHwg6Iul6ZW/5Y+l5Y+v6K+75L2G6L+e57ut55+t5a2X5q615a+56ZSZ6KGM77yM5YaN6K+V562J5a695Yqg5o2i6KGMIHwgX19fXyB8CgrlnKjlgJnpgInlgLzliY3lkI7lkITlj5bkuIDngrnvvIzlho3mo4Dmn6XliJrlpb3nm7jnrYnnmoTlgLzjgILor5XkuIDmrKHku47lrr3lvoDnqoTlkozkuIDmrKHku47nqoTlvoDlrr3jgILoi6XmnaXlm57liIfmjaLvvIzorrDlvZXpvKDmoIflgZzkuIvku6XlkI7nlYzpnaLov5jkvJrkuI3kvJrnu6fnu63lj5jljJbjgIIKCiMjIOWbm+OAgee7meavj+mhueWGheWuueWSjOaTjeS9nOWuieaOkuWOu+WkhAoK5ou/5a6e6ZmF5Lu75Yqh6LWw5LiA6YGN44CC5LiA5Liq5YWl5Y+j6KKr5pS26L+b6I+c5Y2V5ZCO77yM6K6w5b2V5pys6L2u6ZyA6KaB6YeN5paw5omT5byA5Yeg5qyh44CC5a+55LqO57Sn5oCl5Yqo5L2c77yM5YaN6K6w5b2V5om+5LiN5Yiw5pe25Lya5pyJ5LuA5LmI5ZCO5p6c44CCCgp8IOmhueebriB8IOWAmemAieWuieaOkuWSjOimgeaguOWvueeahOS7o+S7tyB8IOaIkeeahOWPluiIjeWPiueQhueUsSB8CnwgLS0tIHwgLS0tIHwgLS0tIHwKfCDmoLjlr7nkvp3mja4gfCDml7bpl7TkuI7niYjmnKzouqvku73lkIzml7blj6/op4HjgILmjaLooYzlkI7mo4Dmn6XmmK/lkKbku43lr7nlupTlkIzkuIDlrZfmrrUgfCBfX19fIHwKfCDlvZPliY3lr7nosaEgfCDkuKTlnLrlkI3lrZfku4XmnKvlsL7kuI3lkIzvvIzlhYjkv53nlZnlnLrmrKHjgILmtYvor5XpgInkuK3liY3og73lkKborqTlh7ogfCBfX19fIHwKfCDov57nu63mk43kvZwgfCDpgJDmnaHmoLjlr7nml7bkv53nlZnjgIzkuIvkuIDlpITjgI3vvIzop4Llr5/ph43lpI3lsZXlvIDmrKHmlbAgfCBfX19fIHwKfCDlj4rml7blubLpooQgfCDov5vooYzkuK3nmoTku7vliqHkv53nlZnkuK3mraLlhaXlj6PvvIznoa7orqTog73ovqjorqTlroPlvbHlk43nmoTlr7nosaEgfCBfX19fIHwKfCDlgbblsJTorr7nva4gfCDmmL7npLrlgY/lpb3lj6/mlL7lhaXmm7TlpJroj5zljZXvvIzmo4Dmn6Xog73lkKblh63lkI3np7Dmib7liLAgfCBfX19fIHwKfCDmmoLml7bmlLbotbfnmoTlj4LogIMgfCDmkJzntKLnlZnlhaXlj6PvvIzkv53nlZnmn6Xor6Lor43kuI7nu5PmnpzkvY3nva4gfCBfX19fIHwKCuWGmeWHuui/mei9ruepuumXtOWFt+S9k+e7meS6huiwgeOAguiLpeWbnuetlOWPquiDveivtOOAjOmhtemdouabtOeugOa0geOAje+8jOWGjeihpeS4gOmhueeOsOWcqOiDveebtOaOpeWujOaIkOOAgeWFiOWJjemcgOimgee7lei3r+eahOWKqOS9nOOAggoKIyMg5LqU44CB5rK/55u45Y+N5pa55ZCR5YaN6LWw5LiA5qyhCgrlhYjloavnlKjmiLfkuLvliqjlgZrkuobku4DkuYjvvIzlho3loavns7vnu5/kuLTml7blgZrkuobku4DkuYjjgILlhpnkuIvjgIzkv53mjIHljp/moLfjgI3ml7bvvIzopoHog73or7Tlh7rkv53mjIHnmoTmmK/lr7nosaHjgIHlgLzjgIHkvY3nva7ov5jmmK/lgY/lpb3jgIIKCnwg6LW354K55LiO5Y+Y5YyWIHwg6aKE5pyf5Yqo5L2c77yM5Y+v5oyJ5Lia5Yqh5pS55YaZIHwg5oiR55qE5oGi5aSN6KeE5YiZIHwKfCAtLS0gfCAtLS0gfCAtLS0gfAp8IOezu+e7n+S4tOaXtuaUtui1t+aQnOe0ou+8jOmaj+WQjuWPmOWuvSB8IOaUvuWbnuS7jeacieaViOeahOafpeivouivjeS4jumAieS4remhuSB8IF9fX18gfAp8IOeUqOaIt+WImuWImuWFs+aOieaQnOe0ou+8jOmaj+WQjuWPmOWuvSB8IOS7jeeEtuWFs+mXrSB8IF9fX18gfAp8IOeqhOWxj+S4u+WKqOaJk+W8gOaQnOe0oiB8IOWwiumHjei/measoeaJk+W8gO+8jOS4jeeri+WNs+iHquWKqOaUtui1tyB8IF9fX18gfAp8IOW9k+WJjeWRveS7pOi/m+WFpeiPnOWNlSB8IOeEpueCueiQveWcqOWPr+ingeWFpeWPo++8jOaMiemUruS4jeiDveivr+aJp+ihjOebuOmCu+aTjeS9nCB8IF9fX18gfAp8IOW3sumAiee7k+aenOWcqOWIh+aNouS4reiiq+WIoOmZpCB8IOivtOaYjue7k+aenOabtOaWsO+8jOiQveWIsOWPr+e7p+e7reaTjeS9nOeahOS9jee9riB8IF9fX18gfAp8IOi+k+WFpeacquaPkOS6pO+8jOS+p+agj+WPjeWkjeW8gOWFsyB8IOS7jeaYr+WQjOS4gOWvueixoeOAgeWQjOS4gOiNieeov++8jOagoemqjOe7k+aenOS4jui+k+WFpeWvueW6lCB8IF9fX18gfAp8IOaVsOaNruS4juW4g+WxgOWQjOaXtuWPkeeUn+WPmOWMliB8IOWIhuWIq+WNlea1i+aVsOaNruWIt+aWsOOAgeWNlea1i+W4g+WxgO+8jOWGjeWQiOW5tumHjeaUviB8IF9fX18gfAoK5oqK5YW25Lit5pyA5a655piT5YGa6ZSZ55qE5LiA6KGM5YaZ5oiQ6aqM5pS25Y+l44CC5aGr5YaZ44CM5ZyoIF9fX18g5p2h5Lu25LiL77yM55So5oi3IF9fX1/vvIznlYzpnaLmlLnkuLogX19fX++8jOS7jeS/neeVmSBfX19f44CC6Iul5Y6f55uu5qCH5raI5aSx77yM5pS55Li6IF9fX1/jgI3jgIIKCiMjIOWFreOAgeehruWumuS7gOS5iOe7k+aenOi2s+S7peiuqeWboumYn+aUueS4u+aEjwoK5Lul5LiL5piv5b6F5omn6KGM55qE6K+E5Lyw6K6h5YiS44CC55So5ZCM562J6Zq+5bqm55qE5p2Q5paZ5Lqk5pu/5a6J5o6S5pa55qGI6aG65bqP44CC6K6w5b2V5a6M5oiQ44CB5pS+5byD5ZKM6ZyA6KaB5biu5Yqp55qE5oOF5Ya177yM5L+d55WZ6K6h5pWw5ZKM5YiG5q+N44CCCgp8IOimgeWbnuetlOeahOmXrumimCB8IOW7uuiuruiusOW9lSB8IOaIkeeahOinguWvn+S4juivgeaNriB8CnwgLS0tIHwgLS0tIHwgLS0tIHwKfCDplJnor6/pgJrnn6XkvJrooqvlj5Hlh7rljrvlkJcgfCDplJnor6/pgJrnn6XkuK3mlL7ooYzlh6DmnaHvvIzlhbHlh6DmnaEgfCBfX19fIC8gX19fXyB8Cnwg5q2j56Gu6YCa55+l6KKr6K+v5oum5LqG5ZCXIHwg5q2j56Gu6YCa55+l5Lit5oum5LiL5Yeg5p2h77yM5YWx5Yeg5p2hIHwgX19fXyAvIF9fX18gfAp8IOWIpOaWreS+neaNruWvueWQlyB8IOiDveaMh+WHuuS4pOWkhOato+ehruWOn+aWh+eahOasoeaVsOWPiuaAu+asoeaVsCB8IF9fX18gLyBfX19fIHwKfCDlj5jnqoTku6XlkI7og73mjqXnnYDlgZrlkJcgfCDliLDpppbmrKHmraPnoa7mk43kvZznmoTml7bpl7TjgIHplJnngrnjgIHph43mlrDlrprkvY3mrKHmlbAgfCBfX19fIHwKfCDlk6rnsbvlhoXlrrnlj5fmjZ8gfCDliIblvIDorrDlvZXnn63lrZfmrrXor7vkuLLjgIHplb/lj6XmvI/or7vjgIHkvY7pq5jluqbml7blm57mib4gfCBfX19fIHwKfCDmlLnku4DkuYjvvIzlpoLkvZXlpI3pqowgfCDlhYjor5XlubbmjpLmjaLooYzjgILoi6Xku43mvI/nnIvml7bpl7TvvIzmlLnor5XooYzlhoXlubblpI3mtYsgfCDmlrnmoYggX19fXyDlpI3pqozmnaHku7YgX19fXyB8Cnwg5ZOq5Lqb6Zeu6aKY5LuN5pyq56Gu6K6kIHwg5Yy65YiG5oiq5Zu+5qC45a6e44CB5pON5L2c6KeC5a+f44CB5bCa5b6F56CU56m255qE5YGH6K6+IHwg6LSf6LSj5Lq6IF9fX18g5pel5pyfIF9fX18gfAoK6K+E5a6h57uT6K665Y+v5Lul6L+Z5qC35YaZ44CC44CM5Li65LqG6K6pIF9fX18g5ZyoIF9fX18g5pe255yL5riFIF9fX1/vvIzmiJHku6zlhYjph4fnlKggX19fX++8jOaOpeWPlyBfX19fIOeahOS7o+S7t+OAguWmguaenOinguWvn+WIsCBfX19f77yM5bCx5pS56K+VIF9fX1/jgILkuIvkuIDova7lsIbnlKggX19fXyDpqozor4HjgILjgI0K" download="自适应布局工作表.md">下载 Markdown 工作表</a><a href="../../vscode-adaptive-layout-brief.html">继续阅读学习版 →</a><a href="../../vscode-adaptive-layout.html">继续阅读深度版 →</a></footer></article></body></html>
