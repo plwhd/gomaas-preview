@@ -31,30 +31,3 @@
     history.go(index - current);
   });
 })();
-
-// Build navigation from the published headings, outside the article text and download.
-(() => {
-  const body = document.querySelector('article .article-content');
-  if (!body || body.querySelector('[data-toc], nav[aria-label*="目录"], .toc')) return;
-  const headings = [...body.querySelectorAll('h2')];
-  if (headings.length < 4 || body.textContent.replace(/\s/g, '').length < 2500) return;
-  const linked = new Set([...body.querySelectorAll('a[href^="#"]')].map(a => a.hash.slice(1)));
-  if (headings.filter(h => h.id && linked.has(h.id)).length >= 3) return;
-
-  const contents = document.createElement('details');
-  contents.className = 'article-toc';
-  const summary = document.createElement('summary');
-  summary.textContent = '文章目录';
-  const list = document.createElement('ul');
-  headings.forEach((heading, i) => {
-    if (!heading.id) heading.id = 'chapter-' + (i + 1);
-    const link = document.createElement('a');
-    link.href = '#' + heading.id;
-    link.textContent = heading.textContent.trim();
-    const row = document.createElement('li');
-    row.append(link);
-    list.append(row);
-  });
-  contents.append(summary, list);
-  body.before(contents);
-})();

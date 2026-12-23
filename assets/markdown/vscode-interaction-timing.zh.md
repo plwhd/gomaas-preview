@@ -6,8 +6,6 @@ AI 辅助：Codex
 关键词：Visual Studio Code · 交互时序 · 异步交互 · 等待反馈 · 任务恢复 · 体验评估  
 原文链接：https://lipengfei.top/vscode-interaction-timing.html
 
-**深度版** · [阅读学习版](vscode-interaction-timing-brief.html)
-
 演出页上有两个「19:00」，一处写在入场说明里，一处写在节目表上。临时接到通知，开演时间推迟半小时。负责更新网站的人在 Visual Studio Code 里告诉助手，「把演出页上所有的 19:00 改成 19:30。」
 
 他随即意识到，「所有」两个字说多了。「等等，只改开演时间，入场照旧。」

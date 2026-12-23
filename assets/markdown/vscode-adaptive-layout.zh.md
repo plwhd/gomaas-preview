@@ -6,7 +6,7 @@ AI 辅助：Codex
 关键词：Visual Studio Code · 自适应布局 · 信息层级 · 交互设计 · 可访问性 · 设计验收  
 原文链接：https://lipengfei.top/vscode-adaptive-layout.html
 
-**深度版** · [阅读学习版](vscode-adaptive-layout-brief.html) · [自适应布局实践工作表](assets/article-prototypes/vscode-adaptive-layout.html)
+[自适应布局实践工作表](assets/article-prototypes/vscode-adaptive-layout.html)
 
 把下面这张图交给两位同事。请第一位确认，周六晚场的开演时间推迟了多久。请第二位核对，发给观众的短信末尾，原来写的是几点几分，现在又写成了几点几分。
 

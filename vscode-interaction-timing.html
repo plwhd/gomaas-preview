@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="深度版。用户刚把演出推迟半小时，随后又要求入场时间保持不变。两条指令怎样衔接？结合 VS Code 的消息队列、行内建议、后台命令与文件恢复，分析等待期间的操作边界，练习将延迟、取消与结果冲突写成可以共同验收的交互规则。"><meta name="robots" content="noindex,nofollow"><title>Visual Studio Code 的交互时序设计：当系统无法立即响应，如何保证用户体验的连续性</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="用户刚把演出推迟半小时，随后又要求入场时间保持不变。两条指令怎样衔接？结合 VS Code 的消息队列、行内建议、后台命令与文件恢复，分析等待期间的操作边界，练习将延迟、取消与结果冲突写成可以共同验收的交互规则。"><meta name="robots" content="noindex,nofollow"><title>Visual Studio Code 的交互时序设计：当系统无法立即响应，如何保证用户体验的连续性</title>
 <script defer src="assets/article-return.js?v=2"></script>
 <link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
 </head>
@@ -36,7 +36,6 @@
 
 </div>
 <article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的交互时序设计：当系统无法立即响应，如何保证用户体验的连续性</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-21">2026.12.21</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Visual Studio Code　·　交互时序　·　异步交互　·　等待反馈　·　任务恢复　·　体验评估</p></div><div class="article-content porter-article">
-<p><strong>深度版</strong> · <a href="vscode-interaction-timing-brief.html">阅读学习版</a></p>
 <p>演出页上有两个「19:00」，一处写在入场说明里，一处写在节目表上。临时接到通知，开演时间推迟半小时。负责更新网站的人在 Visual Studio Code 里告诉助手，「把演出页上所有的 19:00 改成 19:30。」</p>
 <p>他随即意识到，「所有」两个字说多了。「等等，只改开演时间，入场照旧。」</p>
 <p>假设你在负责这个聊天窗口。第二条消息一发出去，输入框清空，消息出现在对话里。这时，第一条消息引起的文件改动才刚刚显示出来。两处时间都成了七点半。用户会把这次改动理解成什么？是助手没听懂「照旧」，还是它刚做完这一步，正要处理纠正？</p>

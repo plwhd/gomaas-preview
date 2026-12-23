@@ -6,8 +6,6 @@ AI 辅助：Codex
 关键词：Visual Studio Code · AI Agent · 多任务交互 · 信息架构 · 任务优先级 · 上下文切换 · 结果审阅  
 原文链接：https://lipengfei.top/vscode-agent-multitasking.html
 
-[阅读学习版](vscode-agent-multitasking-brief.html)
-
 三个助手先后交来三句话。
 
 「已经排除了所有退款订单。」
