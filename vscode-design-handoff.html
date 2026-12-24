@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="VS Code 搜索列表里最后一条结果消失后，文件真的改了吗？借一次导览通知的校对，展示设计师如何发现外观相同、操作后果不同的状态，怎样和研发确认问题、权衡方案并验证改动。"><meta name="robots" content="noindex,nofollow"><title>Visual Studio Code 的设计落地：从设计方案到真实产品，如何发现并解决体验偏差</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=research">研究与规范</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-design-handoff.zh.md" download="Visual Studio Code 的设计落地：从设计方案到真实产品，如何发现并解决体验偏差.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的设计落地：从设计方案到真实产品，如何发现并解决体验偏差</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-24">2026.12.24</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Visual Studio Code　·　体验走查　·　设计落地　·　状态反馈　·　设计验收　·　回归测试</p></div><div class="article-content porter-article">
+<p>周六上午的建筑导览改在东门集合。报名页改过了，邮件也处理过了。你看了一眼搜索栏，原本列在下面的两条结果都消失了。</p>
+<p>现在可以告诉同事「改好了」吗？</p>
+<p>我在 Visual Studio Code 里给最后一条搜索结果换了两种处理方式。第一遍，邮件里的集合地点改成了东门。第二遍，邮件里写的还是北门。两次操作结束后，我截下来的画面一模一样。</p>
+<p>还有第三个问题。即使报名页和邮件都改对了，照着现有模板发短信，周六早上还是会有人收到去北门的通知。</p>
+<p>检查产品有没有按设计落地，团队常会把工作分给不同的人。设计师看画面有没有按稿实现，测试同事检查替换能不能成功，负责活动的人临发通知前才想起还有短信。每个人都可以认真做完自己那部分工作，问题依然可能留到最后。</p>
+<p><strong>我想把走查的起点往前移一点。先确定用户在什么时刻会认为自己已经做完，再检查那一刻的界面，究竟提供了多少足以支持这个判断的证据。</strong></p>
+<h2 id="section-1">一、先写下什么算改完，再打开软件</h2>
+<p>这次我准备了四份文件，分别是本周报名页、报名成功邮件、出发前短信和上周的导览记录。报名页里有上午、下午两场。上午九点半改去东门，下午两点仍在北门，上周的记录原样保留。</p>
+<p>如果你平时不用代码编辑器，可以把 VS Code 暂时当成一个能同时查找多份文档的写作工具。左边列出搜到的句子，右边打开原文。点击一条结果，就可以看到它在整份材料里的位置。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/initial.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/initial.png" alt="左栏显示四份文件里的五处北门集合，右栏打开周六建筑导览，上午和下午各出现一次" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　从左边找到两个同名的 page.md。一个在 archive 里，另一个在 guide 里。右边打开本周的报名页，第 4 行和第 8 行都有「北门集合」。 <a href="assets/article-media/vscode-design-handoff/initial.png">查看原尺寸</a></figcaption></figure>
+
+<p>先不碰任何按钮。请把图中五处「北门集合」分一下，哪几处要改，哪几处要保留？</p>
+<p>容易漏掉的是左下角的短信。容易改错的是右边第 8 行。它跟要改的第 4 行在同一个文件里，集合地点相同，后面都写着领取耳机。把两行区分开的是前面的时间和上方的场次标题。只按文件名判断，保不住下午场。</p>
+<p>我给这次走查留下了这样一张底稿。第二列写的是行动之前就知道的约定，最后一列用来决定结束时去哪里检查。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>核对对象</th>
+<th>这次约定</th>
+<th>完成后查看什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本周报名页</td>
+<td>只改上午场</td>
+<td>上午写东门，下午仍写北门</td>
+</tr>
+<tr>
+<td>报名成功邮件</td>
+<td>更新上午场地点</td>
+<td>邮件原文中的时间和地点</td>
+</tr>
+<tr>
+<td>出发前短信</td>
+<td>与邮件一致</td>
+<td>单独打开短信，核对实际文字</td>
+</tr>
+<tr>
+<td>上周导览记录</td>
+<td>保留历史</td>
+<td>文件内容与原来一致</td>
+</tr>
+</tbody></table></div>
+<p>这张表有一个刻意的安排。它没有沿用搜索结果的顺序，也没有用「共三条」代替三份通知的名字。若我先搜到两份文件，再把搜到的文件逐个抄进验收表，后面无论检查得多仔细，都发现不了第三份没被搜到的短信。</p>
+<p>这也是为什么设计师在接手一项陌生业务时，值得问一句「平时你怎么知道这件事已经做完了」。做活动的人可能会拿出通知渠道清单，做财务的人可能会说要和银行回单核对，排班的人则要看换班的两个人有没有都收到消息。<strong>找一份独立于当前页面的依据，才能判断页面是否把该出现的东西都带了进来。</strong></p>
+<p>这次只核对四份本地文件。文件里的文字改对了，不能据此声称消息已经发出，更不能声称参加者已经读到。若真要验收发送功能，底稿上还应有发送对象、发送结果和失败后的处理。把终点写在前面，既能防止少验一步，也能避免要求一个文本编辑器证明它根本接触不到的事。</p>
+<p>文中界面均为 macOS 上的 Microsoft Visual Studio Code 1.151.1 实机截图，材料由我编写。下文用这份任务约定来检验产品表现。没有 VS Code 团队的内部设计稿，因而涉及偏差的地方，会说明究竟与哪一项预期有出入。</p>
+<h2 id="section-2">二、设计稿上少写的一句话，可能藏在两张图之间</h2>
+<p>假设交给研发的设计稿有三张。第一张是输入关键词，第二张是按文件排列的搜索结果，第三张是没找到内容时的提示。设计师标了搜索框高度、匹配文字底色、文件名和路径的字号，连鼠标悬停时才出现的按钮也补上了。</p>
+<p>现在加一个动作。先只查报名页和邮件，过一会儿再查所有上午场的通知。刚才设置的范围怎么办？</p>
+<p>在 VS Code 里，展开搜索框下方的省略号，可以看见包含和排除文件的输入栏。我在「files to include」里填入 <code>guide/**/*.md</code>。在这个样本里，这个条件把范围限定到 guide 目录下以 .md 结尾的文件。报名页和邮件符合，短信以 .txt 结尾，上周记录又在另一个目录。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/filtered.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/filtered.png" alt="搜索详情展开，包含条件为 guide 下的 Markdown 文件，北门集合只剩两个文件中的三处" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　关键词仍是「北门集合」。左侧由四份文件的五处变成两份文件的三处。此时上午场、下午场都还在。 <a href="assets/article-media/vscode-design-handoff/filtered.png">查看原尺寸</a></figcaption></figure>
+
+<p>接下来我收起详情，给关键词加上时间，搜「09:30 在北门集合」。这听上去已经很精确了。页面和邮件各命中一次，下午场消失，右边还对准了上午场。换成你接手这台电脑，怎么判断短信有没有查过？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/folded.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/folded.png" alt="搜索详情收起，输入栏显示完整的上午场时间和地点，列表列出邮件和页面两处匹配" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　只看这张图，很容易解释为什么下午场不在列表里。要解释短信为什么不在，还缺一条信息。 <a href="assets/article-media/vscode-design-handoff/folded.png">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/unfold.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/unfold.png" alt="展开搜索详情，搜索框内仍是同一句话，包含栏显示此前设置的文件类型限制" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　重新展开详情，刚才的条件仍然生效。两张图的关键词、结果数量和右边的原文都相同。 <a href="assets/article-media/vscode-design-handoff/unfold.png">查看原尺寸</a></figcaption></figure>
+
+<p>先替保留条件的做法想一个理由。假如接下来要连续校对十句邮件文案，编辑只希望少占几行地方，每次收起详情就清空范围，他得把同样的条件再写十遍。保留筛选条件对这段连续工作很有用。</p>
+<p>但校对完邮件，临时收到一句「顺便看看短信有没有改」，任务已经扩大。对软件来说，只发生了输入框里的文字变化。对人来说，刚才的工作已经结束。一个沿用旧范围，一个以为已经在查全部。两边开始分歧的时刻，画面上可能连一次明显的刷新都没有。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/codebasics#_search-across-files">VS Code 官方编辑文档</a>介绍了按文件分组、包含和排除条件，以及如何展开搜索详情。理解这些行为后，设计师还要多走一步，找出用户在什么情况下有理由误读它们。</p>
+<p>回到那三张设计稿。如果只补一张「高级筛选展开态」，研发仍然要自己决定收起时发生什么。我更愿意在连接展开和收起两张图的箭头旁写清楚一件事。</p>
+<blockquote>
+<p>收起详情只改变显示。若范围仍受限，用户在阅读结果数量时应能发现限制，并能回到原条件检查或修改。再次展开时保留刚才输入的内容。</p>
+</blockquote>
+<p>前两幅实测画面让我能确认条件保留了，也能确认重新展开可见。至于一个没亲手设置过筛选的人能否注意到限制，需要另外验证。给出这条说明的价值，在于把「条件有没有保留」和「人知不知道条件还在」分成了两个可以分别检查的问题。</p>
+<h2 id="section-3">三、盯住用户准备动手的那一行</h2>
+<p>把上午的「09:30 在北门集合」替换成「09:30 在东门集合」，两个句子只有一个字不同。展开替换栏，输入新句，再点报名页那条结果，会看到下面的画面。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/preview.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/preview.png" alt="报名页替换预览中旧行标减号新行标加号，北和东分别强调，下午场的文字仍然保留" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　右侧编辑器顶部的标签写着 Replace Preview。第 4 行出现两次，左侧有减号和加号。第 8 行的下午场没有进入这次差异。 <a href="assets/article-media/vscode-design-handoff/preview.png">查看原尺寸</a></figcaption></figure>
+
+<p>先看左边。新旧句子挨在一起，连同文件名和匹配数量，适合快速扫一遍。行尾还要给操作按钮留位置，报名页这一行的后半句已经省略。再看右边。这里有完整标题、场次和上下文，能够检查改动究竟发生在哪一场。</p>
+<p>两边重复显示同一句话，各自承担的工作不同。左边用来定位候选项，右边用来核实这次修改能不能执行。设计师在评审时常被问到「这里已经写过了，另一边为什么还要写」。可以反问一个具体问题，拿掉右边的场次标题，一个第一次接到任务的人还能凭哪条信息判断这一行属于本周上午场？</p>
+<p>还有一个值得放大的视觉细节。红绿背景覆盖整行，真正改动的字又多一层强调，行号旁有加减符号，旧句与新句分行出现。把颜色暂时从判断里拿走，仍有文字、位置和符号能帮助人读出变化。一处表达可以承担多种用途。整行底色帮助找位置，字级差异帮助核对内容，加减号帮助辨别变化方向。</p>
+<p>这也解释了为什么「红色用错了」有时是高优先级问题，有时只是视觉规范里的偏差。若一张图里唯一能区分旧值和新值的线索就是颜色，那项调整关系到用户会不会把变化方向读反。若符号、位置与文字已经清楚，某一档红色与色板有差距，处理顺序可以不同。判断之前还要在实际主题和对比度下看清这些线索到底能不能用。<a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">W3C 关于颜色使用的说明</a>给出了一个很实用的检查角度，颜色之外有没有别的可见信息表达同一件事。</p>
+<p>我在图 5 停下来查了一次磁盘上的报名页。文件里仍然写着北门。预览里那行绿色的东门，讲的是执行之后会怎样。这里的时态非常重要。设计稿里如果只给一张新旧对比图，不交代它是执行前的预告，还是保存后的记录，开发和验收都有可能把两种意思放在同一个画面上。</p>
+<p>随后我收起范围详情，点击报名页那一行的单项替换。原来两条记录剩下一条，右边也变成了另一份文件。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/one.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/one.png" alt="报名页已从结果中消失，右边的标签与预览正文切换到报名成功邮件，左侧剩一条" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　现在看到的绿色「东门」属于邮件的预览。刚才真正写入文件的那次修改发生在报名页。 <a href="assets/article-media/vscode-design-handoff/one.png">查看原尺寸</a></figcaption></figure>
+
+<p>这张图值得多停一会儿。人刚刚做完一次修改，眼睛通常会去找结果。眼前这块最醒目的红绿区域，此刻展示的却是<strong>下一次可能发生的修改</strong>。我再次检查了原文件。报名页上午场已写东门，邮件仍是北门，和画面所示的预览身份一致。</p>
+<p>自动前进节省了手动寻找下一条的动作。代价是，用户得在同一个位置先后读懂两件事。刚才那项去了哪里？眼前这项轮到我做什么？如果走查时只拿图 6 和「剩一条结果」的设计稿比，两边极可能完全一致。把图 5 和图 6 连起来，才会想到核对右侧标题有没有跟着变，执行成功的线索够不够，以及再按一次时到底会动到谁。</p>
+<h2 id="section-4">四、把最后一步做两遍，看看界面能否说清不同的后果</h2>
+<p>剩下最后一条时，请回看图 6，把注意力从预览移到结果行的最右端。那里有两个相邻的小按钮。一个是 Replace，执行替换。另一个是 Dismiss，从当前结果里移除该项。两个动作都有用，校对时遇到一段决定保留的旧引文，就可以把它暂时移出列表，继续处理别的地方。</p>
+<p>我另外准备了两份相同的副本，用同样的搜索词和范围，先把报名页的上午场改好。这次在打开替换预览前就收起了搜索详情。两轮都只剩下邮件，随后各点一个按钮，等相同的时间，截下窗口，另存文件以便比较。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/replace-after.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/replace-after.png" alt="左侧已经没有搜索条目，右侧显示报名页上午东门下午北门，没有显示邮件正文" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　两轮操作结束时的截图逐字节相同，这里只放一张。右边的确写着东门。请再看一眼顶部文件名，那是 page.md。 <a href="assets/article-media/vscode-design-handoff/replace-after.png">查看原尺寸</a></figcaption></figure>
+
+<p>如果你要根据这张图替下一班同事写交接，最多能确认什么？</p>
+<p>左边没有待显示的结果。右边打开的本周报名页，上午写着东门，下午写着北门。至于邮件，替换会改变它，移除不会。屏幕上已经找不到那一行，也没有邮件原文可以读。借用报名页上那两个字去证明邮件也改了，就把一份文件的证据用到了另一份文件上。</p>
+<p>逐行比较两份副本里的邮件，只有「东」和「北」一字之差。如果不方便打开文件，有没有更快的办法查清？我在两轮操作后都回到搜索框，不改关键词，不改范围，重新按下回车。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/dismiss-repeat.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/dismiss-repeat.png" alt="执行移除后再次搜索，邮件中的旧句又出现在左边，右侧的报名页仍写着东门" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　刚才点的是 Dismiss。重新查找时邮件又出现了，原句仍在。此时替换栏还有内容，行内绿色部分依旧是候选新句。 <a href="assets/article-media/vscode-design-handoff/dismiss-repeat.png">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/replace-repeat.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/replace-repeat.png" alt="执行替换后再次搜索，界面说明当前包含范围内没有结果，并提供在全部文件里再查的链接" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9　刚才点的是 Replace。再次搜索没有命中，提示里明确写出了 guide 下的 .md 文件限制，旁边还有扩大范围重新查找的入口。 <a href="assets/article-media/vscode-design-handoff/replace-repeat.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 9 让我放弃了一个初步判断。我原本以为没搜到时，界面没有说明搜索范围。重新查找后，范围就写在提示里。这里真正需要区分的是两个时刻。<strong>处理掉最后一条，只知道列表空了。重新查过一遍，才知道这个范围里还有没有匹配。</strong></p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>走到哪一步</th>
+<th>已经知道的事实</th>
+<th>还不能据此断定什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>从列表移除最后一条</td>
+<td>这一项不再显示</td>
+<td>文件内容变了</td>
+</tr>
+<tr>
+<td>成功替换最后一条</td>
+<td>目标文字已按这次操作修改</td>
+<td>此前没有跳过别的项</td>
+</tr>
+<tr>
+<td>在限定范围重新搜索，未命中</td>
+<td>本轮查询在该范围没找到旧句</td>
+<td>范围外也没有旧句</td>
+</tr>
+<tr>
+<td>逐份核对约定的通知</td>
+<td>可以对照清单交接文件改动</td>
+<td>真实消息已经送达</td>
+</tr>
+</tbody></table></div>
+<p>界面设计时，这四种情况很可能共用同一个空白区域。把它们拆开以后，才能判断哪种情况适合写「未找到」，哪种情况最好告诉用户「已从结果中移除」，哪种情况应该允许再次核查。</p>
+<p>这里也得替现有做法说一句公道话。用户自己按了移除，知道自己做了什么。让他每次都读一句「文件未改」，在连续处理几十条结果时会很烦。软件也没有在图 7 宣布「全部修改完成」。仅凭两张相同的图，不能认定这个设计一定让人误解。</p>
+<p>我会把观察重点放到另一段容易被忽略的时间里。用户处理最后一项之后被同事叫走，过一会儿回来，准备回复「都改了吗」。刚才按过哪一个按钮的记忆已经变淡，列表里又没有留下能区分两种操作的内容。此时能否迅速证实自己的判断，比刚刚点击时有没有看见一条提示更值得验证。</p>
+<p>这给走查提供了一个非常省力的办法。找两个业务后果不同、最终外观相近的动作，各做一次。把结束时的截图交给没看过前半段的人，让他接着办事。要是他必须询问上一个人才能决定，先记下他问的第一句话。那句话往往能指出哪一条信息不该随动作一起消失。</p>
+<p>在审批里，可以比较「从我的待办移除」和「审批通过」。在上传里，可以比较「从队列清除」和「已上传」。在消息里，可以比较「关闭提醒」和「事情已处理」。这些例子都有同一个陷阱，界面负责维护的列表与用户真正关心的对象，各有自己的变化。清空前者，只能回答一半问题。</p>
+<h2 id="section-5">五、重新搜一遍，也可能验证了错误的范围</h2>
+<p>现在只沿着邮件确实已经改好的那条路径继续。图 9 给了一个很方便的入口，允许用户扩大范围再查。我在另一轮复查里点了这个链接。原来的时间和地点没变，短信出现了。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/found.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/found.png" alt="在所有文件中再查，重新找到短信模板里的上午北门集合，结果只有一条" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 10　注意左边的文件名 sms.txt。右侧没有打开这份文件，仅看搜索栏内的旧句和候选新句，仍要区分哪一段已经写进去。 <a href="assets/article-media/vscode-design-handoff/found.png">查看原尺寸</a></figcaption></figure>
+
+<p>在另一份副本里，我手动把包含条件从 <code>guide/**/*.md</code> 改成 <code>guide/**</code>，保留本周目录，放开文件类型，再点这条结果。这回可以直接核实短信属于哪一个场次。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/sms.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/sms.png" alt="搜索范围为 guide 下所有文件，右侧替换预览标题为周六上午场提醒，旧地点北门与候选地点东门并列" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 11　只放宽文件类型也能找到同一份短信。第 1 行说明场次，第 3 行说明时间和地点，这次可以把这条结果与底稿中的短信对应起来。 <a href="assets/article-media/vscode-design-handoff/sms.png">查看原尺寸</a></figcaption></figure>
+
+<p>为什么要用两种办法找同一条短信？第一次回答「手上有没有现成的补救办法」。第二次回答「究竟是哪一个条件把这条通知排除在外」。如果我一口气删掉全部条件、改短关键词、再打开另一个文件夹，哪怕最后找到了，也说不清下一次该提醒用户检查哪里。</p>
+<p>这两种问题在设计与研发交流时经常混在一起。研发告诉你「点这里就能搜出来」，他给出了恢复路径。设计师可能仍然担心，用户感觉工作已做完时，根本不会想到再点一次。两人各自掌握一半证据。要把讨论接下去，可以问「在用户准备收工的那个画面上，有什么能让他意识到还值得查一次？」</p>
+<p>还要防止把这个例子过度推广。这里的四份文件、目录结构和写法事先都知道。在真实项目里，有的文件会被设置排除，有的会受忽略规则影响。<a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/vscode/wiki/Search-Issues">VS Code 团队的搜索排查说明</a>把这些条件放在遗漏结果的排查步骤里。即使解除这次手动输入的限制，也不能把一个链接的名称当作机器上每一份材料都已核查的证明。</p>
+<p>还有更平常的情况。短信可能写成「上午九点半，请到北门报到」。扩大目录也搜不到「09:30 在北门集合」。这时界面再显眼地展示范围，也解决不了两种写法的问题。设计师得承认文本匹配能帮到哪一步。对于要求三份通知都一致的工作，保留一份按通知渠道核对的清单，比反复强调「搜索很全面」可靠得多。</p>
+<p>这一步还会影响项目投入。若用户手里的正式任务就是把同一个活动地点改到三处，且三处都由同一个业务系统生成，优先要查的也许是地点有没有统一来源。能让三份通知引用同一个地点，编辑就不用每次靠搜索凑齐三份。若三份材料由不同单位分别维护，改造数据来源未必划算。前者值得带回需求讨论，后者可以先把范围识别和修改复核做好。设计师在这里提出的是两种不同问题，不能都交给搜索栏上的一枚图标解决。</p>
+<h2 id="section-6">六、发现偏差后，先确定它偏离了什么</h2>
+<p>把这次走查直接写成「搜索有问题，漏掉短信」，接手的人很可能先问一句，「你希望编辑器怎么处理刚填的限制？」输入条件明确写着只查 Markdown 文件，按这条规则，短信本来就不该出现。若为了修复所谓的遗漏，强行把短信也搜出来，反倒破坏了筛选能力。</p>
+<p>在向团队报告之前，我会把「预期」拆成三个来源。第一个来源是团队已经同意的产品规则。第二个来源是界面让人有理由形成的理解。第三个来源是这次工作真正要达成的结果。它们不一致时，应该找的人和要改的东西各不相同。</p>
+<p>假如设计和研发已经明确约定，收起详情时保留文件限制，实测一收起就搜索了全部文件，可以按实现与约定不符处理。问题单需要交代条件怎样设置、哪一步丢失、扩大范围后多出了哪些文件。测试同事可以用同一组材料直接复现。</p>
+<p>如果当初只画了展开和收起两种样式，从未约定条件是否沿用，第一项工作就变成补规则。让研发照某张静态图再做一次，依然没有回答该保留什么。设计师需要带上连续查十句与临时扩大范围这两种任务，组织一次小范围的取舍。</p>
+<p>还有一种更难处理的情况。规则明确，产品实现得也正确，真实用户仍反复把限定范围当成全部。这时原设计本身需要重审。要带去评审的是误判发生在哪一步、当时能看到什么、有没有机会纠正。只拿「与设计稿一致」回复这个问题，恰好绕开了最值得设计师处理的部分。</p>
+<p>最后，若编辑非常清楚当前只查邮件和报名页，短信由另一位同事负责，却没有任何人安排最后的汇总，问题在协作流程。给个人多弹一次提醒，可能让两个人都以为对方会处理。把责任写回交接清单，明确由谁核实短信的地点，对这个场景更有价值。</p>
+<p><strong>设计师有责任把差异说清楚，也有责任在证据不够时不急着替它指定原因。</strong> 这次实机走查证实了条件沿用、两条路径结束时的画面，以及文件内容的差别。它给了我一个关于误判的研究问题，还没有告诉我实际有多少人会判断错。</p>
+<h2 id="section-7">七、放下鼠标，看看下一次按键会改到谁</h2>
+<p>鼠标走通以后，我把窗口缩到 898 × 615 像素，拖窄搜索栏，重新打开报名页的替换预览。这一次，左边那句用来辨认改动的文字很快就被截断了。右边仍有完整内容，足以核对。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/short.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/short.png" alt="窄搜索栏内搜索词与替换词分行显示，选中的匹配行在北字附近截断，右侧仍能核对完整差异" width="898" height="615" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 12　对照图 5。窄栏里结果行要给两个操作按钮让位，左边读不完的内容还能在右边找到。 <a href="assets/article-media/vscode-design-handoff/short.png">查看原尺寸</a></figcaption></figure>
+
+<p>看到图 12，直接要求搜索栏加宽，可能会让问题从左边搬到右边。右侧是检查前后文的主要地方，如果缩到连一句完整的通知都读不下，省出来的几次鼠标移动未必划算。先找出这两块区域之间有没有互相补偿的条件。一个很重要的条件是，人得知道右边展示的究竟对应左边哪一项。</p>
+<p>我让焦点停在上午场的匹配行，按了一次向上方向键。接下来不看右边，只看左边那圈细细的蓝线。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/upkey.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/upkey.png" alt="按向上键后蓝色焦点框移动到 page.md 文件分组，右边还是报名页的替换预览" width="898" height="615" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 13　蓝框到了文件名这一层。上一张图里跟在单条结果右边的两个按钮，现在跟在文件名右边。右侧仍是刚才的替换预览。 <a href="assets/article-media/vscode-design-handoff/upkey.png">查看原尺寸</a></figcaption></figure>
+
+<p>这一步对理解交互范围很有帮助。图 12 和图 13 里，两枚按钮的横向位置、样式和前后顺序非常接近。变化出现在左边一小段缩进和文件名上。跟着一条命中记录执行，处理的是这一处。跟着文件执行，要考虑文件内符合条件的所有位置。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/codebasics#_search-and-replace">官方对跨文件替换的说明</a>区分了单处、单个文件和全部结果三种范围。</p>
+<p>这时手里的测试材料偏偏有个缺陷。关键词里带着 09:30，文件里只有一条命中。就算开发把「替换这一处」和「替换这个文件里的所有命中」接反了，在这份数据上，最后改掉的也都是上午场。</p>
+<p>这类问题很难靠盯图发现。要验收两个操作有没有分清，得特意让它们产生不同的后果。退回图 2，只搜「北门集合」，同一个文件就有了两条命中。保留一份副本，用来试单项替换，另一份试按文件替换。我用两份新副本做了这组对照。第一份只有上午变成东门。第二份在报名页的文件名一行执行 Replace All，上午、下午都变成了东门，邮件里的北门没有变。</p>
+<p>这里的「全部」只到这份文件为止。按文件替换正确地执行了指令，结果却违背了只改上午场的约定。如果要处理这类风险，我会先检查操作前能否看出「全部」指的是哪一层，尤其是焦点刚从匹配行移到文件行的时候。</p>
+<p>回到图 13 那次键盘走查，我在文件名这一层按了回车。界面又出现了一个值得在交付时说明的区别。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/enterkey.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/enterkey.png" alt="按回车后右边从 Replace Preview 切换到 page.md 原文件，第 4 行旧句被选中，左侧文件行仍有浅色背景" width="898" height="615" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 14　预览标签还留在旁边，当前打开的是原文。左侧仍保留选中背景，下一次文字输入的位置已经转到编辑器。 <a href="assets/article-media/vscode-design-handoff/enterkey.png">查看原尺寸</a></figcaption></figure>
+
+<p>设计系统里如果只有一个「选中态」色值，很难交代这时界面上发生的事。选中背景告诉人上一次看的是哪个文件，键盘焦点告诉人下一次按键由哪里接收，文字选区告诉人开始输入可能覆盖什么。三个状态此刻可以同时存在。</p>
+<p>走查这类界面，我会让一位同事操作，另一位在每次按键前先说出预期。「下一次按向下键，移动的是左边的结果，还是右边的光标？」只要两个人说的对象不一样，就把当前画面和前一步动作一起记下。接下来查的是哪条线索让人做了那个判断。把蓝色改深有时有效，有时真正缺的是文件名、缩进或焦点转移后的明确位置。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html">W3C 对焦点可见性的解释</a>和<a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">对状态消息的解释</a>还能帮助我们区分两种经常被混写的要求。人需要知道键盘正在哪里工作，也需要在不用移开焦点的情况下得知查询是否完成。搜索结果列表可以很长，一句「找到两处」和朗读整份列表的成本完全不同。</p>
+<p>若要验收读屏体验，我会把焦点留在搜索框里，听结果更新时能否获知必要的数量和限制，再用键盘进入结果，检查文件名与匹配内容能否配对。然后连续输入几次，听旧查询的播报有没有盖过新结果。这里借用网页可访问性指南来设计检查任务。截图和本次键盘操作只能说明画面与焦点发生了什么，读屏效果还得在相应环境里实际听过才能下结论。</p>
+<h2 id="section-8">八、把发现写成研发能复现、设计能判断的问题</h2>
+<p>如果要从上面十几张图里挑一个问题开会，我会挑图 7。它的复现条件很短，动作后果容易查证，而且团队在讨论时有机会得出「保留现状」这个合理结论。</p>
+<p>问题标题可以先写成「最后一条结果消失后，怎样确认邮件是否改过」。若写成「移除按钮容易误触，建议加二次确认」，团队很容易一上来就争论弹窗。前面的实测根本没有证明有人点错了按钮。当事人可能很准确地点了移除，只是后来忘了自己做过什么。预防点错与帮助事后核实，是两个不同的设计目标。</p>
+<p>下面是我会附给同事的一份走查记录。场景很小，完整写下来也只需要几行。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>记录项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>环境与起点</td>
+<td>macOS，VS Code 1.151.1。详情收起，范围仍为 <code>guide/**/*.md</code>。报名页已改，剩邮件一条</td>
+</tr>
+<tr>
+<td>复现动作</td>
+<td>用两份相同材料。分别在最后一行执行 Replace 和 Dismiss，等界面稳定</td>
+</tr>
+<tr>
+<td>可核对的结果</td>
+<td>两边列表都空了，右边都是报名页。邮件原文一份为东门，另一份仍为北门</td>
+</tr>
+<tr>
+<td>影响与条件</td>
+<td>若操作后中断，返回时需要重新核实邮件。尚未确认真实误判频率</td>
+</tr>
+<tr>
+<td>已有恢复路径</td>
+<td>原条件再搜可区分这两份邮件。核对短信还得放宽范围</td>
+</tr>
+<tr>
+<td>本轮待决定</td>
+<td>连续编辑结束后，是否要保留刚才的动作和对象，保留到什么时候</td>
+</tr>
+</tbody></table></div>
+<p>一个容易被省略的栏目是「已有恢复路径」。不写这一栏，接手的人得自己重新找解决办法。更重要的是，恢复只需要按一次回车，和恢复需要重新打开十份文件、逐一读完，值得投入的修改成本很不一样。</p>
+<p>怎么给这条问题排优先级？我会先问，下一步有没有独立核对机会。如果系统在发送前还会汇总三份通知的实际内容，负责人也会逐项确认，当前问题主要增加返工。若编辑看见列表清空便直接群发，之后难以追回，应该先保护发出之前的那次判断。两种流程可以使用完全一样的搜索面板，风险却差很多。</p>
+<p>再问，问题能不能被及时察觉。界面错位通常一眼就能看见。漏掉短信时，眼前的文案、格式和文件保存都可能完全正常。人没有理由停下来找错，直到另一位同事打开短信才发现。<strong>让人顺利做完一件错误的事，有时比让人多走一步更值得优先处理。</strong> 但在实际使用频率、后续核验和撤回能力还不清楚时，我会先把它列为需要尽快验证的风险，保留正式定级的余地。</p>
+<h2 id="section-9">九、研发说代价很高，先问贵在哪一段</h2>
+<p>设想团队打算改善这段经历。设计师提出，每次执行替换后都重新扫描整个项目，列出还剩多少旧文字。研发担心大型项目里这样的查询成本太高。双方都可以找到理由。把分歧收窄的办法，是先把准备显示的几句话逐句读出来。</p>
+<p>「刚才从列表移除了邮件这一项。」系统只要知道刚才操作的是哪个对象、调用了哪个动作，就有可能给出这条反馈。</p>
+<p>「邮件中的一处文字已经替换成功。」这句话还需要实际修改的结果。要是文件处于只读状态，或写入失败，光知道用户点过按钮远远不够。若产品把编辑器里的修改与保存到磁盘分开，连「已修改」和「已保存」也要分别等到各自成立的时候再说。</p>
+<p>「本周所有通知都已经更新。」即使重新扫完目录，软件仍要知道哪些文件才算本周通知，是否存在同义改写，哪条旧记录应该保留。这份知识未必在编辑器手上。再加一次扫描，也撑不起这句话。</p>
+<p>这样一问，原先关于性能的争论就能落到具体选择上。若当前目标是帮人分清最后一次做了什么，我会先尝试利用单次操作完成时已有的信息。让人知道操作对象、动作及结果，同时保留主动复查的路径。自动检查全部材料留给确实需要它、也掌握完整清单的流程。</p>
+<p>这项选择仍然有成本。只显示两秒，用户一转身就错过。一直显示到下一次操作，又可能在他改了搜索词以后，让旧结果像是在解释新查询。我会把反馈的去留跟用户接下来的动作一起交给研发讨论。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>接下来发生什么</th>
+<th>希望界面保留什么</th>
+<th>要避免的误会</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户还停在原查询中</td>
+<td>能查到刚才处理的文件与动作</td>
+<td>把移除当作已经写入</td>
+</tr>
+<tr>
+<td>用户开始另一轮查询</td>
+<td>新条件与新结果之间的关系</td>
+<td>把上一次成功当成本轮结论</td>
+</tr>
+<tr>
+<td>修改没有成功</td>
+<td>失败对象、仍可用的输入和下一步</td>
+<td>文件没改，列表却像处理完了</td>
+</tr>
+<tr>
+<td>只有部分项目成功</td>
+<td>已完成与待处理的区别</td>
+<td>重试时让人把全部项目再做一次</td>
+</tr>
+</tbody></table></div>
+<p>这张表是对新方案的要求。落实到某个产品时，可以先用现有区域或操作记录验证，没必要预先规定一定加一排常驻按钮。反过来，研发如果确认拿不到单项写入结果，界面文案就要退回系统能够证明的那一步，或者把补充结果反馈列为这次研发范围。双方讨论的核心是要为哪句话提供可靠依据。</p>
+<p>具体到图 7，我会先试一个很小的改动。在原来显示结果数量的地方，移除后写「已从列表移除邮件中的匹配，文件未改」，单项替换得到成功回执后写「已替换邮件中的 1 处文字」。实际产品用文件名指明对象。两条消息都可以附上「按当前范围复查」，把查询留给需要的人。若还有筛选条件，让复查入口旁边能读到它。</p>
+<p>我选这里有两个理由。结果数量刚刚腾出了位置，反馈出现时无需把下一行推开。用户回来重新查看列表，也有机会在原来读数量的地方找到上一次的结果。这个设想需要验证，特别要看窄栏里文件名换行会不会盖过动作，以及用户会不会把单项回执看成整批成功。</p>
+<h3 id="section-10">把快机器上看不见的时间补回来</h3>
+<p>四个很小的本地文件，无法代表大型项目的等待过程。设计师想验收延迟时，比较有效的做法是约研发在测试环境里控制返回顺序，并把每一次请求对应的关键词和范围记下来。先用稳定、可以重复的时序检查界面，再回到实际项目看出现频率。</p>
+<p>我会先发出「北门集合」的查询，暂时让它等着。下一次输入「09:30 在北门集合」，让后一次先完成，再放行前一次。全程保留原始四份文件，不加文件类型限制。前一个问题会找到五处，后一个只会找到三处，数量和文件名都能帮助我们看出哪一轮结果到了。</p>
+<p>此时即使数字最后停在三，也得回看中间几秒。旧结果有没有短暂出现在新关键词下面？如果出现，那段时间能不能点替换？用户有没有可能按着新条件，实际改到下午场？只查最后一帧，恰好会漏掉最有代价的一段。</p>
+<p>我愿意接受搜索过程中暂时保留上一批结果，前提是人能认出它仍属于上一轮，而且不能在不知情时把新条件施加到旧对象上。另一种做法是切换条件后先清空，但这又要求明确区分「还在查」与「查完没有」。选择取决于用户等待时是否仍需读旧内容，以及接下来操作的后果。加载动画只解决了其中很小一部分。</p>
+<p>这类走查需要设计师把验收标准写到可以观察的程度。同事可以用取消旧查询、忽略过期响应或别的实现办法，交给设计验收的结果都应相同。晚到的旧结果不能悄悄变成当前可执行的对象。至于本机这次短任务有没有出现这类问题，前面的截图不足以判断，不能把计划里的压力测试当作已发现的缺陷。</p>
+<h2 id="section-11">十、复查时，故意留下两处「北门」</h2>
+<p>回到图 11 那份材料，我把短信里的上午场也改为东门，收起替换栏，清空手动填写的包含条件，重新搜索最初那四个字。请先猜一次，现在列表里应该有几条结果？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/negative.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/negative.png" alt="重新搜索北门集合，左侧有两处匹配，分别来自上周记录和本周下午场，上午场已经改为东门" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 15　还有两处「北门集合」。一处在历史记录里，另一处在本周下午场。右边同一份报名页第 4 行已经是东门，第 8 行仍是北门。 <a href="assets/article-media/vscode-design-handoff/negative.png">查看原尺寸</a></figcaption></figure>
+
+<p>如果验收表里写的是「全局不再出现旧地点」，这两条正确结果反倒成了阻碍验收的问题。把它们顺手全部替换，才真的把事情做错了。可见，一个有明确数字、甚至很容易自动检查的标准，同样可能给出错误方向。</p>
+<p>接着再搜一次新地点。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-design-handoff/positive.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-design-handoff/positive.png" alt="搜索东门集合，列表中依次为邮件、报名页和短信，各命中一处" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 16　「东门集合」分别出现在邮件、报名页、短信里。对照图 1，旧记录没有混进来，原本不在限定范围内的短信也能找到。 <a href="assets/article-media/vscode-design-handoff/positive.png">查看原尺寸</a></figcaption></figure>
+
+<p>三处新地点加上两处旧地点，总共仍然是五处。这个算术关系很有用，但还差最后一步。若遗漏短信，误把下午场改了，「三新两旧」照样成立。我把最终的四份文件与开始时的副本逐一比较，只允许本周三份材料里上午九点半那一句发生变化。上周记录一字未动，下午场原样保留，三处变化都是「北」改为「东」。</p>
+<p><strong>数量能帮你发现少做了几件事，逐项核对才能发现做错了哪一件。</strong> 批量导入、权限变更、多人排班、AI 一次修改多份文档，都适合同时准备两类材料。一类必须改变，另一类和它极为相似，却绝对不能动。让二者出现在同一页、同一批次，甚至同一个文件里，往往比再加十条普通样本更容易暴露问题。</p>
+<h3 id="section-12">文件改对了，怎样知道体验也改善了</h3>
+<p>到这里，导览材料可以交接。设计走查提出的另一个问题还开着。假如团队真的调整了最后一条结果消失后的反馈，怎样判断这次设计修改是否有效？</p>
+<p>我会把刚才的两份副本留给下一轮。先按原来步骤核对修改对象，确认新反馈与真实结果相符。再换一种顺序，先移除一项，后成功替换另一项。如果最后只写「替换成功」，这句话对最后一次操作完全正确，用户却有可能把它理解为整份清单已经改完。新方案需要经得起这种混合操作。</p>
+<p>接下来做一次中断后的交接。请平时处理这类文件的人完成一段校对，中间穿插一件短任务。回来后让他回复同事，「上午场的通知现在能发了吗？你还会查什么？」不要事先提示有短信、范围限制或被移除的结果。看他第一次怎么回答，再请他指出判断依据。若他主动复查，记录他怎么查、绕了几步、有没有找到真正缺的那一份。</p>
+<p>这里有两种进步值得分开看。一种是用户回来就能正确区分已经替换与暂时跳过的内容。另一种是他一时说不准，但知道该到哪里确认，最后能独立查清。对于偶尔做一次的工作，第二种可能已经足够。若一个上午要反复处理许多批通知，每批都要重新搜三遍，恢复成本就值得继续优化。</p>
+<p>还得回访连续操作的人。新加的反馈会不会在每次替换后抢走键盘焦点？会不会把下一项往下推，害人连续点第二次时点偏？为了让中断回来的人少花一点时间，有没有让一直没中断的人每一步都多等一下？这类副作用不会出现在原始问题单的复现步骤里，却应该出现在修复后的回归检查里。</p>
+<p>若新版本还没做出来，走查记录就停在「问题已复现，改进方向待验证」。若新版已经能正确交代单次结果，但还没观察过中断后的判断，记录可以写成「操作反馈已核对，交接效果待验证」。把进展写到证据所在的地方，下一位接手的人就知道从哪一步继续，不用重新猜一次「已解决」指的是什么。</p>
+<h3 id="section-13">最后留下哪一条规范</h3>
+<p>并非每次走查都值得给组件库增加一种样式。今天这批材料里，最值得带回团队的，是最后一条结果消失时该问的几个问题。是什么动作让它消失？这个动作改变了原始对象吗？刚才还有没有跳过或未成功的项？如果用户明天再来，能用什么办法查清？</p>
+<p>我会先把它写进同类列表的设计说明里。</p>
+<blockquote>
+<p>有逐项处理能力的列表，在最后一项离开时，分别核对列表变化和原始对象变化。完成提示只描述系统已经确认的结果。存在筛选、跳过或部分失败时，保留核实范围与未完成项的办法。</p>
+</blockquote>
+<p>再找另一个实际模块试用。例如审阅 AI 提交的修改时，关闭一条建议、接受一处修改、把修改保存到原文件，也可能先后让一条内容从视野里消失。若这段说明能帮助团队发现「接受」与「保存」之间漏掉的反馈，就有理由把它提到公共规范。至于通知该停留多久、要不要保留历史，要看每个模块继续工作的方式，留给具体场景决定。</p>
+<p>回到周六的导览。开头如果有人问「改好了没有」，我现在会这样答。</p>
+<blockquote>
+<p>上午场的报名页、邮件和短信都已改为东门。我复查了原文件，下午场和上周记录仍是北门。这里只改了模板，还没发通知。</p>
+</blockquote>
+<p>这句话之所以能写得这么短，是因为每个判断都有地方可以核实。下一次走查，不妨先写出希望用户在工作结束时能说出的那句话，再用真实产品做一遍。写到哪个词必须停下来猜，就从那里查起。</p>
+<hr>
+<p><a href="assets/article-media/vscode-design-handoff/walkthrough.zip" download="walkthrough.zip">下载走查样本与两组对照结果</a>。解压后，只用 VS Code 打开其中的 saturday 文件夹。另一个文件夹存放操作后的副本和图 7 的两张原始截图。若把整个解压目录一起打开，搜索也会命中这些副本。</p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
