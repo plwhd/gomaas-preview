@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从 VS Code 里三枚容易混淆的按钮出发，比较用户在什么情况下需要直接执行、展开菜单或确认当前状态。结合文件、标签和预览工具栏，说明如何用真实任务检验操作位置，识别只看点击量容易漏掉的成本。"><meta name="robots" content="noindex,nofollow"><title>Visual Studio Code 的操作层级设计：为什么有些功能直接展示，有些藏在菜单里</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=interaction">操作与反馈</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-action-hierarchy.zh.md" download="Visual Studio Code 的操作层级设计：为什么有些功能直接展示，有些藏在菜单里.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的操作层级设计：为什么有些功能直接展示，有些藏在菜单里</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-25">2026.12.25</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Visual Studio Code　·　操作层级　·　工具栏　·　上下文菜单　·　渐进披露　·　可用性测试</p></div><div class="article-content porter-article">
+<p>一张摄影展的展签，左边放原稿，右边看排版。你刚把作者的名字加粗，想看看名字和旁边的年份挨得近不近。编辑器右上角有三个图标，一个像带放大镜的窗口，一个像排着几行字的页面，还有一个把长方形分成左右两半。</p>
+<p>你会点哪一个？</p>
+<p>我把这三个按钮挨个点了一遍。有两次，窗口确实分成了左右两半。也有两次，我看到了排好版的展签。可要让原稿留在左边、排好的展签出现在右边，只有一次符合要求。</p>
+<p>这给「高频功能放在外面，低频功能收到菜单里」出了道难题。假如三项功能都足够常用，把它们排成一行，用户就能选对吗？如果要收起一项，先收哪一项？如果最后只能留一个位置呢？</p>
+<p><strong>一个操作值得占据显眼的位置，得看用户在这一刻需要认出什么、选错会发生什么，以及让它占住这个位置以后，旁边的操作还好不好找。</strong> 有时，多花一次点击打开菜单，反而能让人更快作出决定。</p>
+<h2 id="section-1">一、先看同一个位置，什么时候值得多放两个按钮</h2>
+<p>这次我用三份自编的摄影展文字走了一遍实际操作。一份是作品资料，一份是要随照片展出的说明，另一份是展览导语。文中截图来自 macOS 上的 Microsoft Visual Studio Code 1.151.1，使用浅色主题和 VS Code 内置的自绘菜单。即使平时不用这款编辑器，读图也只需要留意文件名、右上角的按钮和每一步之后留在眼前的内容。</p>
+<p>先打开资料文件。里面记录作品名、摄影师、拍摄年份和照片尺寸。看一眼右上角，分栏按钮挨着省略号。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/plain.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/plain.png" alt="纯文本展签资料在编辑器中打开，右上角是分栏按钮和更多操作" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　右下角标着 Plain Text，表示当前按纯文本阅读。右上角那枚中间有一道竖线的图标，可以把编辑区分开。 <a href="assets/article-media/vscode-action-hierarchy/plain.png">查看原尺寸</a></figcaption></figure>
+
+<p>再打开要排版的稿件。它叫「展签.md」。标题前的井号、作者名字两边的星号，是 Markdown 用来标明标题和加粗的写法。写稿时看得见这些符号，预览时能看到它们起的作用。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/source.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/source.png" alt="Markdown 稿件打开后，分栏按钮左边出现两枚新的预览图标，原有分栏和省略号仍在右端" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　文件换成 Markdown，分栏和省略号还在原来的位置，左边多了两枚预览按钮。对照图 1 看最右边两枚图标的距离。 <a href="assets/article-media/vscode-action-hierarchy/source.png">查看原尺寸</a></figcaption></figure>
+
+<p>这两张图有一处很小的布局决定。空间明明够用，图 1 也没有先摆上两个灰色的预览按钮，等打开排版稿再点亮。到了图 2，新增动作从左侧接入，原有的分栏和省略号仍然靠右。用户既能从变化里知道这类稿件多了可以做的事，又能沿着原来的位置找到两个共有动作。</p>
+<p>假如产品有十种文件，每一种都配两个专用按钮，按同一张完整功能表去画工具栏，多数时候用户面对的是一排与手上工作无关的符号。给它们降到浅灰色只能减轻视觉重量，用户仍得分辨自己要找的东西在哪里，甚至会以为缺少某种权限。</p>
+<p>反过来，如果一换文件就把全部按钮重新排序，工具栏是变短了，用户却要反复寻找熟悉的命令。图 1 和图 2 示范了一种可以借用的做法。先找出对象变化以后仍然成立的操作，尽量让它们有稳定的位置。再给只在一类对象上成立的操作划出可以增减的地方。</p>
+<p>这里有个经常影响讨论的词，「常驻」。有人说预览应该常驻，意思可能是无论打开什么都看得见。另一个人说同意，心里想的却是编辑 Markdown 的时候一直看得见。到开发验收时，两人甚至可以拿同一张通过评审的图支持相反意见。</p>
+<p>我会把这个词换成一句带条件的说明。</p>
+<blockquote>
+<p>当使用者正在编辑这类排版稿时，提供可以直接对照原文和排版的入口。切到纯文本资料后，保留通用的分栏操作。切回排版稿，不需要重新设置入口。</p>
+</blockquote>
+<p>这句话还没有规定图标长相。它先说清了在什么情况下需要为这个按钮腾地方。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/api/ux-guidelines/editor-actions">VS Code 的编辑器操作指南</a>给扩展作者的建议也值得一读。它区分工具栏上的快捷操作与省略号内的次要操作，并要求命令在适合当前情境时出现。这份指南面对的是许多扩展共同使用的一小块区域。对单个扩展而言，多加一枚图标很便宜。对同时使用十个扩展的人而言，每个团队都认为自己值得多加一枚，最先失去的就是这块地方原有的辨识度。</p>
+<h2 id="section-2">二、三个相邻的图标，为什么越看越像</h2>
+<p>回到开头的选择题。先点图 2 中新增的第一枚按钮，Open Preview to the Side，在侧边打开预览。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/side.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/side.png" alt="在侧边打开 Markdown 预览，左边有井号和星号的原文与右边排版后的展签并列" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　左边可以继续改文字，右边出现标题、加粗的作者和项目列表。看左侧第 9、10 行，原稿换了行，右边预览里两句话接在同一段中。 <a href="assets/article-media/vscode-action-hierarchy/side.png">查看原尺寸</a></figcaption></figure>
+
+<p>只看作者的名字，预览似乎就是把星号藏起来。但读到下面两句作品说明，会发现它还回答了另一个问题。编辑器里分开写的两行，在当前预览中连在一起了。如果我希望两句话各自成段，接下来就得回左边调整，再看右边怎样变化。</p>
+<p>因此，边写边看的人有理由让两块区域同时留在眼前。他的工作会在「改一点」和「看一下」之间往返许多次。打开第二块区域可能只点一次，后面十几次判断都依赖它。只统计按钮的点击次数，会把这样一个入口算得很轻。</p>
+<p>再从同样的原稿出发，点第二枚按钮，Open as Preview。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/replaceview.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/replaceview.png" alt="当前展签在原有编辑区域转为完整宽度的排版预览，原稿不再与它并列" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　排版结果占据原先写稿的区域。顶部仍有「展签.md」标签，文件名前的图标变了。右上角出现切回源文件的入口。 <a href="assets/article-media/vscode-action-hierarchy/replaceview.png">查看原尺寸</a></figcaption></figure>
+
+<p>这一次，我可以从头读到尾，看看标题是否抢眼，两段之间是否松散，作者和年份看起来是否属于同一组。把整个宽度交给预览，读长句的效果也随之变化。如果此刻只想通读定稿，另一半原文带来的好处很少。</p>
+<p>再回到图 2，点中间有一道竖线的 Split Editor Right，向右拆分编辑器。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/split.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/split.png" alt="左右两栏都打开同一份展签的源文件，两边都能看到井号、星号与行号" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　看两边的「林川」，星号都还在。右边也有行号，这是同一份原稿的另一个编辑视图。 <a href="assets/article-media/vscode-action-hierarchy/split.png">查看原尺寸</a></figcaption></figure>
+
+<p>长文里，你可以让左边停在开头的展品清单，右边滚到后文检查编号。把同一份稿子的不同位置放在眼前，解决了另一种对照需求。此时把右边渲染成排版结果，反而会拿走核对原稿时需要看到的标记。</p>
+<p>三张图放在一起，选择就变得具体了。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>我下一步想做什么</th>
+<th>原稿还要看吗</th>
+<th>另一处需要出现什么</th>
+<th>本次对应的操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>边改边看排版</td>
+<td>要</td>
+<td>排版后的内容</td>
+<td>在侧边打开预览</td>
+</tr>
+<tr>
+<td>通读一次成稿</td>
+<td>暂时不用</td>
+<td>把当前区域留给排版</td>
+<td>以预览方式打开</td>
+</tr>
+<tr>
+<td>同时核对首尾两段</td>
+<td>要</td>
+<td>原稿的另一处位置</td>
+<td>向右拆分编辑器</td>
+</tr>
+</tbody></table></div>
+<p>三项操作之间有两条彼此交叉的关系。第一项和第二项都能看排版，第一项和第三项都能得到两个区域。设计师如果只按功能名分组，两个预览理应放在一起。如果用户脑子里想的是「左右对照」，他也有理由先去点第三项。</p>
+<p>这解释了一个常见的现象。团队评审图标时，把每一枚单独放大，大家都能说出它画的是什么。缩回实际大小，和旁边几枚排在一起，选择却变得困难。一个人可以准确地认出「分栏」，同时对它右边会出现什么作出错误预测。</p>
+<p>我更愿意在评审时把三枚图标一起放回界面，遮住提示文字，问「你点完以后，原来的文字还在吗？右边能不能继续打字？」再让对方把鼠标移过去，读完命令名称后重新回答。第一次判断反映图形和位置给人的预期，第二次能看出名字有没有补足缺失的信息。若两次都答不清，继续修图标的线宽很难解决问题。</p>
+<p>这也是文字菜单有机会胜过常驻图标的地方。菜单多了一次展开，却能把「在侧边」「以预览方式」「向右拆分」这些决定后果的词摆出来，允许人在执行前比较。衡量入口时，值得把从看见按钮到确认应该按哪一个的时间也算进来。手指少动一次，眼睛可能已经在三个图形之间往返了好几趟。</p>
+<h2 id="section-3">三、低频操作执行完了，它的影响还在</h2>
+<p>展签写完，接下来打开展览导语。仍然沿用刚才左右对照的布局，左边改导语，右边会发生什么？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/follow.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/follow.png" alt="左侧打开导语文件，两边标题都变成等一班车，右侧标签标明预览导语" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　左边切到「导语.md」，右边也跟着换成《等一班车》。两边标题相同，右上方能看到 Preview 导语.md。 <a href="assets/article-media/vscode-action-hierarchy/follow.png">查看原尺寸</a></figcaption></figure>
+
+<p>假如我要逐份检查排版，这个行为很省事。每次打开下一篇，右边就给出下一篇的效果。整个过程中，我只需要在左边选文件。</p>
+<p>可现在我想做另一件事。导语写的是「二层西厅」，我想留着展签，对照导语里展厅的写法。如果左边一换文章，右边也跟着换，我刚才找到的参照就丢了。</p>
+<p>为此我先回到展签预览，用命令面板执行 Markdown: Toggle Preview Locking，把预览锁定在当前文档。再像前一次那样，在左边打开导语。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/static.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/static.png" alt="锁定预览后左侧为等一班车，右侧仍然显示雨后的车站，预览标签多出一对方括号" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　两边都能找到「二层西厅」，但来源已经不同。右侧标签变成了 [Preview] 展签.md。注意 Preview 外面多出来的方括号。 <a href="assets/article-media/vscode-action-hierarchy/static.png">查看原尺寸</a></figcaption></figure>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/languages/markdown">VS Code 的 Markdown 文档</a>说明了预览默认跟随当前 Markdown 文件的行为，也介绍了锁定命令和标签上的方括号。这里的锁定是让预览继续指向那份文件。它没有把某个时刻的文章内容冻结成一张不可变化的照片。</p>
+<p>请想象一个更难辨认的场面。左边打开中文展签的校订稿，右边锁定在原稿。两边标题都是《雨后的车站》，只改了照片尺寸的一个数字。现在图 6 和图 7 中最容易辨认的线索，也就是两个大标题的差别，已经不存在了。你得去看文件名、预览标识，或者记得自己刚才执行过锁定。</p>
+<p>如果隔一会儿回来，发现左边改了字，右边没有跟着变，人可能会先怀疑预览没有刷新。此时真正能帮他排除疑问的，未必是再给工具栏加一个刷新按钮。只要能迅速看清右边究竟在预览哪一份文件，他就知道下一步应该换对象，还是继续查刷新出了什么问题。</p>
+<p>这会改变我分配界面空间的方式。锁定命令可能一周才用一次，保留在预览自己的菜单或命令面板里有理由。锁定以后，预览和原稿的对应关系却会影响后续每一次校对。<strong>用户很少需要改变一个状态，却可能频繁需要知道自己正处在哪个状态。</strong></p>
+<p>如果我要为这样一项能力做设计，首先会保住当前预览的文件名，再验证用户能否看懂方括号的含义。如果他们看得见文件名，却无法解释预览为什么不再跟随，我会试着把锁定状态写得更明确，让查看原因与解除锁定的路径靠近。是否值得把切换按钮也一直留在外面，要看大家有多频繁地往返于逐篇校对和跨稿对照。</p>
+<p>有一种常见的需求可以用同样的办法处理。运营同事说「切换门店要放在最显眼的地方」，使用记录又显示大多数人一天只换一次门店。两边听起来矛盾。去实际看一眼，可能发现他们在每次调整价格前都要核实自己正在改哪家店。满足这个需要的第一步，是让当前门店的名字始终清楚，切换入口可以依附在名字旁边。换店频率并不能代替核对门店的频率。</p>
+<p>再往前问一步。若忙碌时误改另一家店的价格，很久以后才会有人发现，一个只在切换瞬间出现的成功提示能帮多少忙？操作员真正需要确认对象，是下一次准备提交价格的那一刻。入口放在哪里，状态保留多久，提交前要不要再次说明对象，这三笔空间开销应该分别做决定。</p>
+<h2 id="section-4">四、右击同一个名字，为什么会得到两套菜单</h2>
+<p>接下来有个不用记快捷键就能做的比较。先在左侧文件列表里找到「展签.md」，点右键。再去上方打开的标签里找到同一个名字，也点右键。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/tree.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/tree.png" alt="在资源管理器内右击展签文件，菜单有打开预览、复制路径、重命名和删除等操作" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　从文件列表打开菜单。上方有打开方式，中间有复制与路径，靠近底部的是重命名和删除。 <a href="assets/article-media/vscode-action-hierarchy/tree.png">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/tab.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/tab.png" alt="右击编辑器标签打开菜单，顶部有关闭、关闭其他、关闭右侧、关闭已保存和全部关闭，下方有固定和拆分等操作" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9　从标签打开菜单。排在上面的变成了一组关闭命令，下面还能看到固定标签、拆分和移到新窗口。 <a href="assets/article-media/vscode-action-hierarchy/tab.png">查看原尺寸</a></figcaption></figure>
+
+<p>两处写的都是「展签.md」，菜单里的动作却各有侧重。文件列表里的名字代表一份保存在文件夹中的材料。上方标签里的名字还代表这份材料在眼前工作区中占据的一个位置。</p>
+<p>你想把资料发给同事，可能要复制路径。想让工作台清爽一点，可以关闭标签。想清理已经废弃的草稿，才会考虑从文件夹里删除。三件事都可以从同一个名字开始，执行以后改变的对象完全不同。</p>
+<p>如果按「有关展签的功能都放在一起」整理需求，关闭和删除很可能排成邻居。界面也许很整齐，用户为了腾出一点阅读空间，却得先分辨一项会不会影响保存在电脑上的文件。图 8 和图 9 的分工让人可以顺着自己正在做的工作去找命令。</p>
+<p>有意思的是，两份菜单也没有彻底分家。「复制路径」在两边都找得到。我在文件夹中整理资料时，手就在文件名附近。我在写稿时被问到这份文件放在哪里，标签就在眼前。要求后一种人先切到文件列表，再在层层目录中定位当前文件，相当于让他重复说明一次已经明确的对象。</p>
+<p>这就是我会为重复入口保留空间的一种情况。<strong>两条路各自省掉了一次重新找到对象的工作。</strong> 反过来，在同一个标题栏放一枚复制路径图标，旁边再放一个文字按钮，两个都服务于相同起点、同一对象和同一结果，就需要更强的理由。</p>
+<h3 id="section-5">「关闭右侧」的右侧，到底从哪里算</h3>
+<p>图 9 里还有一处容易略过的细节。Close to the Right 是灰色的。此时标签栏里只有两份文件，被右击的「展签.md」正好在最右边。右侧没有可以关闭的标签。</p>
+<p>我再打开一份导语，让三个标签依次排成「展签.txt」「展签.md」「导语.md」。当前读的是最右边的导语。接着直接右击中间那个标签，不先切换文章。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/middle.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/middle.png" alt="最右侧导语仍是当前阅读对象，在中间展签标签上打开右键菜单，关闭右侧已经可用" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 10　从左侧文件列表和正文露出的标题，可以核对当前读的是导语。右键菜单从中间的展签标签展开，Close to the Right 已经可用。 <a href="assets/article-media/vscode-action-hierarchy/middle.png">查看原尺寸</a></figcaption></figure>
+
+<p>执行之后，导语标签关了，前两个标签留下来。左边文件列表里「导语.md」仍然存在。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/afterclose.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/afterclose.png" alt="执行关闭右侧后仅剩两份展签标签，左边的文件树中导语文件仍然存在" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 11　上方只剩下两份展签。「导语.md」还在左侧的「稿件」文件夹中。 <a href="assets/article-media/vscode-action-hierarchy/afterclose.png">查看原尺寸</a></figcaption></figure>
+
+<p>这是把一条命令留在右键菜单里的有力理由。如果把「关闭右侧」提到整个窗口的最上方，点之前就要约定从哪个标签算起。可能是正在读的，可能是鼠标先前指过的，也可能是刚选中的一组。右击中间的标签，本身已经告诉系统从这里开始算。</p>
+<p>有了这层关系，设计师就可以判断某些看似友好的「少一步」是否成立。若把局部动作搬到全局工具栏，用户为了明确参照物，还得先切过去。切换本身可能让当前阅读位置从眼前消失。减少一次展开菜单，换来一次选择对象和一次恢复阅读，整段任务可能更长。</p>
+<p>这类命令在需求表里常常只有两个字，「移动」「复制」「关闭」。我会要求自己把它补成一句完整的话，特别留意「谁的」「相对于谁」「包括哪些」这几个部分。如果一个入口所在的位置，恰好能替用户答出其中两项，这个位置就有独立价值。评审时可以把按钮挪到另一个位置，看看刚刚省掉的哪句话又得补回来了。</p>
+<h3 id="section-6">有的动作消失了，有的只是变灰</h3>
+<p>图 1 没有 Markdown 预览按钮。图 9 却留着暂时用不了的「关闭右侧」。这两种情况都可以笼统地写成「不可用」，对学习产品的人，含义相差很大。</p>
+<p>纯文本资料上，当前这套 Markdown 排版不适用。让每一种与它无关的能力都占住一个灰色位置，很难读。到了标签菜单，关闭某一侧的标签是这组操作里合理的一员，换到中间那个标签就能用。把它保留下来，用户还有机会从相邻的「关闭其他」「关闭已保存」推断出这套工具能怎样整理工作区。</p>
+<p>我会把「能不能靠一个看得见的动作恢复条件」作为判断依据之一。右侧有没有标签可以直接看见，原因比较容易猜。若按钮变灰是因为没有权限、后台仍在处理，或有一份材料尚未审核，用户很难凭灰色自己推断。此时多放一条能说明条件、帮助解开限制的信息，往往比严格统一所有禁用色更有用。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/api/ux-guidelines/context-menus">VS Code 的上下文菜单指南</a>建议按对象提供相关命令，把相似动作编组，并在一组内容过多时使用子菜单。用图 8 至图 11 读这几条建议，会发现「相关」可以说得很具体。它既包括文件类型是否适用，也包括用户从哪里指向它，以及那次指向已经替命令限定了什么。</p>
+<h2 id="section-7">五、用户手上已经有什么线索</h2>
+<p>写完展签，还需要为另外一张照片建一份稿子。回到图 2，试着在左侧文件列表上方找一下「新建文件」。</p>
+<p>找不到也很正常。截图那一刻，我正在右边改照片尺寸，左边的文件夹名称 gallery 旁边是空的。接下来我没有点文件夹，也没有把鼠标停在它的名字上。我用键盘把焦点移到资源管理器，再把指针移回文章区域。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/keyboard.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/keyboard.png" alt="用键盘进入左侧资源管理器后，文件夹标题行右侧出现四个操作" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 12　对照图 2，左边的 gallery 右侧多了新建文件、新建文件夹、刷新和全部折叠四个操作。右边的稿件仍然是「展签.md」。 <a href="assets/article-media/vscode-action-hierarchy/keyboard.png">查看原尺寸</a></figcaption></figure>
+
+<p>一个位置平时空着，等人来到这块区域再显示工具，可以从渐进披露的角度来理解。这个词很好懂，真正要设计的是那个「等」字。等到什么时候？需要使用的人，会不会在知道有这项功能之前，就自然地做出让它出现的动作？</p>
+<h3 id="section-8">眼睛看过去，和人已经走到那里</h3>
+<p>已经习惯先确定文件放在哪里的人，可能会把指针移到左侧，顺便看到新建按钮。这条路径里，找到文件夹本来就是创建的一部分，显示按钮的条件几乎没有给他增加额外工作。</p>
+<p>另一种同样合理的做法，是先写一份空稿，写完再想放到哪里。这个人也许已经用眼睛从上到下扫过左边，却始终把手留在键盘上。屏幕收到了键盘输入，收不到他的目光。期待他发现一枚要等指针靠近才出现的图标，就有点碰运气了。</p>
+<p>这两种人甚至可以是同一个人。整理几十张照片时，先打开对应展厅的文件夹，容易把稿件放对。突然想起一句适合写进导语的话，先有地方打字更重要。如果把前一种用法归给熟手，后一种归给新手，设计很容易走向「教育新手先学会找文件夹」，白白增加记录一个念头的成本。</p>
+<p>我会拿一个很简单的问题检查这类方案。<strong>把准备出现的按钮从图上擦掉，光靠眼前剩下的线索，用户还会往那里走吗？</strong></p>
+<p>用在一张已经列出姓名的成员表上，这个问题很实用。要给李明改名，人自然会先找李明那一行，沿着这一行提供编辑动作有依据。要邀请一位还不在表里的人，谁会先去指向李明？若「邀请成员」只能等某一行获得焦点才出现，名单恰好为空的第一天，团队连第一个人也很难加进来。</p>
+<p>还得单独走一遍键盘路径。能让工具出现，只证明人有机会发现它。接下来按键移向工具，工具会不会在焦点离开原位置时消失？能否辨认当前停在哪一项？执行后回到刚才那一行，还是得从第一位成员重新找？图 12 只能证明第一步。后面的每一步，都应该在可以操作的版本上验收。</p>
+<h3 id="section-9">知道自己想做什么，也未必知道该搜什么</h3>
+<p>假如已经在别处学过「预览」这个词，还可以打开命令面板搜索。我输入 Markdown: Open Preview，原以为可以直接回车。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/palette.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/palette.png" alt="命令面板中输入 Markdown Open Preview 后列出原位预览、锁定侧边预览、打开预览和在侧边打开预览等不同结果" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 13　看输入框下面的前四行。这次排第一的是 Open as Preview，想保留原稿并在旁边看排版，要找的是第四行 Open Preview to the Side。 <a href="assets/article-media/vscode-action-hierarchy/palette.png">查看原尺寸</a></figcaption></figure>
+
+<p>这一幕解释了为什么「让用户搜一下就行」省略了不少工作。来找命令的人需要先知道这是 Markdown 提供的一种能力，知道排版后的画面叫预览，最后还得从几条非常相近的结果中挑出符合目的的一条。熟悉的用户可以只输入几个词试探，不熟悉的人则可能从「左右」「并排」「对照」开始想。</p>
+<p>命令面板也有图标做不到的事。它把平常分散在不同位置的相近操作列了出来。上一次只会打开普通预览的人，这次有机会看到还可以锁定。第四项后面还写了快捷键，下回已经记得这项操作的人，可以省下打开面板、输入、核对和移动选中项的过程。</p>
+<p>这里有三种不同的帮助。图标可以让人意识到手上的文件还有别的看法。菜单和搜索结果可以帮人辨别几个近似结果。快捷键适合已经作出决定、只想尽快执行的人。同一条命令沿着这几条路都能到达，各自省去的工作不同。</p>
+<p>设计一套命令名称时，我会请同事先把产品界面关掉，用自己的话描述「让左边还能改字，右边能看效果」。把大家用过的词记下来，分成说对象的、说动作的、说结果的几组。看看名称里哪一组已经有了，哪一组只能靠猜。把「在侧边」留在可见名称中，能帮助读菜单的人区分结果。「并排看」之类的口语如果反复出现，可以拿去试做搜索别名，验证能否让人少改几次搜索词。</p>
+<p>别名也有成本。把「左右」同时配给拆分、移动、对照、预览，命中的项目会变多，排在前面的仍可能不对。验收时除了看能否搜到目标，还要看一起出现的前几项里，有没有看起来更像正确答案、执行后却会把人带到另一种布局的命令。</p>
+<h2 id="section-10">六、把按钮收起来，用户还能从原地找回它吗</h2>
+<p>我试着扮演一位只负责通读成稿的编辑。他看排版时希望页面宽一些，很少左右对照。先右击图 2 中的第一枚预览按钮。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/manage.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/manage.png" alt="右击在侧边打开预览按钮，显示隐藏该项的命令和三个带勾选状态的工具栏动作" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 14　上面两项可以配置快捷键、隐藏当前操作。下面列着工具栏里的三项动作，三项前面都有勾。 <a href="assets/article-media/vscode-action-hierarchy/manage.png">查看原尺寸</a></figcaption></figure>
+
+<p>执行 Hide &#39;Open Preview to the Side&#39;。按钮消失后，我点开同一行最右边的省略号。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/hidden-menu.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/hidden-menu.png" alt="工具栏只剩两枚操作图标和省略号，展开后第一项为在侧边打开预览，右侧保留快捷键" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 15　隐藏前，这份菜单从 Show Opened Editors 开始。现在 Open Preview to the Side 单独占了第一组，下面的分隔线把它和原有项目隔开。 <a href="assets/article-media/vscode-action-hierarchy/hidden-menu.png">查看原尺寸</a></figcaption></figure>
+
+<p>假如明天需要对照原稿和排版，我沿着记忆找到右上角，还能在旁边的菜单里执行这项命令。没有必要先恢复那枚按钮。这一点很容易被忽略。偶尔用一次和决定今后每天都要看见它，应该允许人分别处理。</p>
+<p>要让它重新常驻，我右击还在工具栏上的分栏按钮。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-action-hierarchy/recover.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-action-hierarchy/recover.png" alt="右击分栏按钮后的菜单中，在侧边打开预览一项前面没有勾，底部增加重置菜单命令" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 16　Open Preview to the Side 前面的勾消失了。可以单独勾回这一项。我选了底部的 Reset Menu，原来的三枚按钮重新出现。 <a href="assets/article-media/vscode-action-hierarchy/recover.png">查看原尺寸</a></figcaption></figure>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/custom-layout">VS Code 的布局自定义说明</a>把这几步写在了一起。读图时不妨把图 15 和图 16 各自当成一道问题。图 15 回答「今天怎么用一次」，图 16 回答「以后怎么让它一直在」。它们都从右上角出发，入口却有一个是单击，另一个是右击。</p>
+<p>这是我会保留疑问的地方。主动把按钮藏起来的人，曾经打开过图 14 的菜单，有机会记得怎么回去。接手别人配置过的电脑，或很久以后才发现少了一项的人，并没有这段记忆。他在图 15 找到了命令，却未必想到要右击另一枚看起来不相关的图标，才能把第一枚放回来。</p>
+<p>如果只能安排一次短测试，我会把电脑交给没有看过隐藏过程的人。先请他在旁边看一次排版。等他做完，再请他让负责下一班的同事明天一来就能直接点到。两次结果分开记。第一次成功、第二次失败，说明需要补的是恢复布局的线索，继续给预览图标做辨识度测试就偏了。</p>
+<h3 id="section-11">为什么不让系统把最常用的几项自动排在前面</h3>
+<p>设想我周一核对三十张展签，用得最多的是左右预览。周二通读导语，整天只看宽版。周三回来整理展签，如果首位按钮根据昨天的使用量换了身份，我很可能照着周一的习惯去点，却得到周二才需要的画面。</p>
+<p>这里可以参考 Leah Findlater 和 Joanna McGrenere 在 CHI 2004 发表的<a target="_blank" rel="noopener noreferrer" href="https://www.cs.ubc.ca/labs/edapt/papers/findlater2004.pdf">三种菜单对照研究</a>。研究请 27 位参与者使用三种菜单，顶部四项分别保持固定、由使用者调整，或由系统根据近期使用情况和频率调整。实验中，固定菜单明显快于系统自动调整的菜单。多数参与者总体上更喜欢可以自己调整的版本。</p>
+<p>这项实验测的是带有顶部快捷区的菜单。拿它给今天的编辑器规定「最多放四个按钮」，显然超出了证据能支持的范围。它更有启发的地方是，<strong>人可以同时希望位置稳定，也希望自己有权改变位置。</strong> 在自己选定的时刻改一次，和每次回来都要看一眼它有没有变，是两种不同的使用负担。</p>
+<p>再对照图 1 和图 2。文件类型由纯文本变成 Markdown，变化就发生在眼前，用户有线索解释为何多出两个按钮。系统根据昨天的点击记录调换两枚按钮，决定变化的原因藏在过去。做动态工具栏时，可以先问问，用户能从此刻的界面上指出哪件事刚刚发生了变化吗？如果连设计师都需要打开后台报表才能解释，就要慎重考虑让它改变一个已经用熟的位置。</p>
+<h2 id="section-12">七、假如只剩一个位置，我会留给谁</h2>
+<p>先把题目限定清楚。保留最右侧的省略号，三枚操作按钮只能直接显示一枚。眼下这批工作是编辑展签，每篇都要边改边看，最后才交给另一位同事通读。下面是我根据这项任务作出的设计判断，图中的 VS Code 仍然提供三枚按钮。</p>
+<p><strong>如果只收一枚，我先收起「以预览方式打开」。如果只能留一枚，我会留下「在侧边打开预览」。</strong></p>
+<p>做第一个选择时，我比较的是两种预览能否互相代替。通读的人打开侧边预览，虽然宽度不够理想，至少还能看到排版。想边改边看的人打开了占满当前位置的预览，手里的原稿从眼前消失了。他必须先回去，另找办法恢复对照。两种选错的后果有轻重。</p>
+<p>第二个选择更难。向右拆分的位置很稳定，其他文件里也有。把它收起来会破坏刚才很看重的连续性。之所以还会考虑这个取舍，是因为这批稿子每篇很短，几乎不需要同时核对原稿的开头与结尾。偶尔要分开看两份资料，还能从标签的右键菜单找到拆分。在这个场景里，我愿意让偶尔拆分的人多展开一次菜单，优先降低每张展签开始校对时选错的可能。</p>
+<p>但如果这是要交付给所有 VS Code 用户的默认布局，我会反对直接套用这个结论。一个人打开代码、日志和排版稿，可能每次都用同一块地方拆分窗口。把预览挪到分栏原来的位置，恰好会让最依赖位置记忆的人按错。<strong>在展签任务上选出一个好用的按钮，离证明它应该占用整个产品的固定位置，还差一次跨任务的比较。</strong></p>
+<h3 id="section-13">补上一条约束，答案就可能改变</h3>
+<p>假设「只能留一项」的原因是窗口太窄。看一眼图 3，作品说明已经在右边按新的宽度换行。要是再窄一点，排版预览里原本一行的作者和年份也被挤成两行，校对者就很难判断究竟是版式需要修改，还是工作台让它显得拥挤。</p>
+<p>这时我会先在真实屏幕上放进最长的作者名、最宽的照片尺寸和实际需要核对的说明。让编辑判断两个具体问题，年份有没有被挤到下一行，作品编号是否和展厅名称对齐。换到单栏以后再判断一次。若两种宽度反复给出不同结论，还要问清楚最后交付按哪种尺寸阅读。普通 Markdown 预览足以检查加粗和段落，印刷展签的最终换行还需要回到对应尺寸的排版稿核实。</p>
+<p>若狭窄窗口下的首要任务是通读，优先保留「以预览方式打开」就更合理。一个按钮的图形依旧清楚、触控区域也足够大，点开以后产生的工作空间却可能已经不适合这件事。很多布局检查只验收到按钮没有重叠，错过了更重要的后半步。</p>
+<p>还有一个容易忽略的约束。若两项预览必须频繁交替，三枚图标又确实难以区分，我会把「预览」作为一个带文字的菜单入口拿去比较。展开后分别说明「与原稿并排看」和「在当前位置看」。这是一项待验证的选择。它会牺牲熟手直接执行的速度，也有可能让第一次来的编辑少走一次回头路。评审时应当把这两笔得失都摊开。</p>
+<h3 id="section-14">怎样读一份功能点击报表</h3>
+<p>讨论到这里，团队往往会希望看数字。下面用一组假设数字演示，数据与 VS Code 的实际使用量无关。</p>
+<p>假设一周有一千次编辑任务，其中一百次涉及排版稿。有人在一百二十次任务中使用了拆分，在六十次任务中使用了侧边预览。若问整个工作台有多少任务用到了这些功能，结果分别是百分之十二和百分之六。若问一百次排版任务有多少用过侧边预览，答案变成百分之六十。</p>
+<p>现在能断定在排版稿里应该优先放预览吗？还差一个数。那一百二十次使用拆分的任务里，到底有多少次也在处理排版稿？假如有九十次，结论很可能不同。只给自己支持的功能换一个更有利的分母，是设计评审里很隐蔽的一种偏差。</p>
+<p>就算补上这个数，仍然要区分用户需要的结果和他们走过的入口。有人在三个图标里选错了分栏，关掉右边的原稿，接着才打开侧边预览。两条命令都会各记一次。只要两项都算成功，最令人困惑的布局也可能交出一张很热闹的报表。</p>
+<p>我会邀请分析同事把这段行为单独拿出来看。先拆分、随即关掉新开的区域、紧接着打开同一份文件的侧边预览，值得抽样观察。有人确实需要先看原稿再看效果，凭操作顺序无法认定每次都是误点。和当事人一起回看，问一句「当时以为右边会出来什么」，往往比设一个任意的秒数来定义误操作更有用。</p>
+<p>反过来，如果熟手一直用快捷键完成工作，工具栏点击少也完全可能是好事。评估一枚入口的价值，还需要找到原来不会做这件事的人，观察他第一次能否发现、下一次能否独立完成。已经学会怎么走的人留下的记录，解释不了多少人在门外就放弃了。</p>
+<h2 id="section-15">八、把取舍交给下一位设计师，他能接着做吗</h2>
+<p>下次评审时，可以先把需求里的动词逐个圈出来。打开、预览、拆分、锁定、关闭、恢复。然后给每个词补上执行以前的场面和执行以后应该留住的东西。下面这张表是我会拿去讨论的版本。前两列写任务，后两列写方案和它可能错在哪里。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>当时在做什么</th>
+<th>执行后还要留住什么</th>
+<th>优先尝试的入口</th>
+<th>出现什么情况就重看决定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>边改展签边看效果</td>
+<td>原稿和排版结果同时可见</td>
+<td>在当前稿件的工具栏直接提供侧边预览</td>
+<td>很多人看成拆分，或两栏窄到无法校对</td>
+</tr>
+<tr>
+<td>连续通读一批短稿</td>
+<td>足够的阅读宽度</td>
+<td>提供原位预览，让通读者能把它放到外面</td>
+<td>每份稿都要重复展开同一菜单</td>
+</tr>
+<tr>
+<td>固定展签，去读导语</td>
+<td>看得出预览仍指向展签</td>
+<td>锁定命令跟着预览，状态留在预览标题上</td>
+<td>用户以为预览坏了，反复刷新</td>
+</tr>
+<tr>
+<td>清理某个标签右侧的内容</td>
+<td>左侧标签和磁盘文件仍在</td>
+<td>在作为起点的标签上展开菜单</td>
+<td>用户误以为从正在读的标签算起</td>
+</tr>
+<tr>
+<td>临时使用已收起的工具</td>
+<td>用完后仍沿用自己的布局</td>
+<td>在原工具栏的更多菜单执行一次</td>
+<td>用户为了用一次，只能重置整套布局</td>
+</tr>
+</tbody></table></div>
+<p>这张表最重要的一列是最后一列。只有前面三列，项目做到开发阶段，「把侧边预览放在外面」就会变成一条很难再讨论的要求。补上第四列，走查时发现两栏窄到无法判断排版，就有人知道该把这个问题带回哪一次决定里。</p>
+<h3 id="section-16">用三段任务找出错误发生在哪里</h3>
+<p>第一段从还没有打开预览的展签开始。给参与者的任务可以写成「把摄影师的名字加粗。请让自己接下来每改一次文字，都能在旁边看到排版效果」。先不要用「拆分」「侧边预览」这样的界面原词。观察他第一眼看哪里，准备按哪一项，觉得点完会出现什么。让他做到能继续修改为止。</p>
+<p>如果第一步就开始逐个翻左侧的文件菜单，可能要重新考虑入口应该跟着文件还是跟着编辑区。如果他径直找到右上角，却在三枚图标之间反复停留，位置已经起了作用，问题更可能出在相邻操作难以区分。如果他一眼认准第一枚，点完却无法在两栏中核对年份，下一轮应该处理的是结果区域。把三个人统一记成「预览不好用」，后续很容易同时改动三个地方，再也分不清哪一次调整有效。</p>
+<p>第二段把人带回已经锁定的展签。让他打开导语，核对两篇文章中的展厅名称。中间穿插一件短事，再回来请他指出右边显示哪一份，接下来改左边哪几个字，右边会不会跟着变化。这里最值得记录的，是文件名答对了，变化却预测错了。一个标签可能把对象标得很清楚，仍然没有把两块内容之间的关系说清。</p>
+<p>第三段从图 15 的布局开始，收起工具栏上的侧边预览。先让人完成一次对照，再请他把入口留给下一次使用。若第一段和第三段由同一个人做，前面见过按钮会帮助他回忆位置。想考察初次发现，就要让一部分人从第三段开始。想考察找回熟悉工具的过程，则要特意保留他用过原布局的经历。决定参加者先看到什么，取决于你要回答哪一个问题。</p>
+<p>如果有两套方案可比，我会先固定文件内容、窗口宽度和目标，再分别记录第一次选择是否符合意图、选错后能否自行恢复、直到可以继续工作的时间。把搜命令、关掉开错的区域和重新找回原稿都算进去。熟手再做几轮，另看重复操作的代价。要求参与者边操作边解释的那一轮适合找原因，想比较速度，就另安排一轮正常工作，避免把说话的时间算成界面成本。</p>
+<p>最终做决定时，还要给错误分轻重。把原稿拆成两份，多数人一眼就能看见两边都有星号。把旧展签当成新稿的预览，界面看起来却可能完全正常。如果只统计顺利完成的用时，后一种错误甚至可能最快。对内容校对而言，带着错误结果离开比多展开一次菜单更值得优先处理。</p>
+<h2 id="section-17">九、换到自己的项目，先看那个很少有人按的按钮</h2>
+<p>假设你正在整理一款文档评审工具的标题栏。需求里有「添加批注」「查看全部批注」「结束共享」。团队想从中收起两项。按使用次数排，添加批注很可能胜出。试着像刚才读展签一样，把三项分别放回发生的那一刻。</p>
+<p>审稿人刚选中一句话，下一步要说的是「这里的单位不对」。此时选区既告诉系统批注属于哪一段，也帮审稿人记住自己在说哪里。让添加批注的入口靠近选区，有机会省掉视线往返。不过如果工具条遮住了上一行的数值，审稿人还得取消选择才能看清依据。验收时要放进跨行选区、靠近窗口边缘的句子，以及需要对照上下两行才能判断的内容。</p>
+<p>作者收到反馈，想用十分钟把所有没解决的意见过一遍。他从文档顶部进来，眼前这一页也许一条批注都没有。让他先选中一句话才能找到批注列表，就像要求先找到一条未知的意见，才允许他查看意见都在哪里。此时在文档层保留「查看全部批注」更有帮助。如果还要显示数字，得先说清它表示全部意见还是尚未处理的意见。这个数字会参与作者对剩余工作的判断。</p>
+<p>第三项要先请需求提出者把「共享」说完整。它可能指正在会议里共享屏幕，也可能指昨天发出了一条允许同事查看文档的链接。要结束前一种共享，用户可能马上就要切去看私人消息。要结束后一种共享，他更需要核对哪些人会失去访问资格。两个动作即便在报表上同样少见，也没有理由占用同一个位置。</p>
+<p>对正在进行的屏幕共享，我会让当前共享范围和停止入口在共享期间容易找到，并检查切换窗口后是否还能及时停止。对文档链接，我会让人从文档的共享设置进入，先辨认是哪条链接、谁通过它访问，再决定是否关闭。完成以后需要看得出还有哪些访问途径留着。把一项有影响的操作藏深一层，既不能帮人确认范围，也不能替代结果反馈。</p>
+<p>这样一来，最初要求「三项留一项」的前提也变了。批注可以跟着选区出现，批注列表属于整篇文档，停止共享只有在一次共享进行时才需要占位置。三项功能并不总要挤在同一条工具栏上争高低。有时，评审会上最有用的工作就是指出，哪两个按钮其实从来没有必要争同一个位置。</p>
+<p>再看最初那张展签。现在如果有人拿着图 2 问我，右上角的放大镜够不够像预览，我会先把图 3、图 4 和图 5 并排放到他面前，让他挑出接下来工作需要的画面。然后把三张图收起来，请他回到原稿，试着一次选中刚才的结果。</p>
+<p><strong>选得出自己要的画面，却选不出通往它的按钮，这中间的差距，就是操作层级设计要解决的问题。</strong></p>
+<p><a href="assets/article-media/vscode-action-hierarchy/gallery.zip" download="gallery.zip">下载文中使用的三份展览文字</a>，解压后用 VS Code 打开 gallery 文件夹，可以从「资料」中的纯文本开始，依次比较「稿件」中的展签和导语。</p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
