@@ -43,12 +43,14 @@
 <p>差异出在对「未读」的定义。一位把它当作可以随时进入的一份固定清单，另一位把它当作附加在当前结果上的条件。前者要说明用户切到了哪里，后者要让人看清还有哪些限制正在生效。</p>
 <p><strong>选择控件前，先把点击后的结果写出来。</strong> 如果团队对结果有两种解释，先找出哪一项旧选择被保留、哪一项被替换。这个决定往往比选项数量更能影响最终的界面。</p>
 <h2 id="section-1">同一个未读需求，Outlook 提供了几种入口</h2>
-<p><em>图 1　经典 Outlook 的两个预设筛选项。蓝线标记「全部」，「未读」始终可见。图源为 <a target="_blank" rel="noopener noreferrer" href="https://support.microsoft.com/zh-cn/outlook/view-only-unread-messages-in-outlook">Microsoft 支持</a>。</em></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/uiux-control-selection/old.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/uiux-control-selection/old.png" alt="经典 Outlook 邮件列表上方并排显示全部与未读，全部下方有选中线" width="518" height="78" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　经典 Outlook 的两个预设筛选项。蓝线标记「全部」，「未读」始终可见。图源为 <a target="_blank" rel="noopener noreferrer" href="https://support.microsoft.com/zh-cn/outlook/view-only-unread-messages-in-outlook">Microsoft 支持</a>。 <a href="assets/article-media/uiux-control-selection/old.png">查看原尺寸</a></figcaption></figure>
+
 <p>图 1 的设计有个好处。在尚未操作时，用户已经能回答三个问题。现在看到的是全部邮件，还有一份未读清单可看，切过去以后也知道从哪里回来。两个词互相解释，「未读」在这里指向列表里的一个子集。</p>
 <p>这两个选项占用的位置很小，却让「是否读过」获得了比发件人、附件和时间更高的可见性。对于每天反复清理未读邮件的人，这份优先级有价值。对于主要靠发件人找邮件的人，它就需要和其他入口竞争空间。</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://support.microsoft.com/zh-cn/outlook/view-only-unread-messages-in-outlook">新版 Outlook 的做法</a>是从筛选菜单选「未读」，随后筛选按钮的名称变成「未读」。再点这个按钮，就可以清除该筛选。这里有一个容易在画稿时漏掉的变化。初始入口负责展示有哪些筛选条件，选定后，同一位置开始展示当前条件，并提供退出的方法。</p>
 <p>如果只计算第一次进入，两项并列占优。若观察一段完整的查阅过程，用户还会离开收件箱，回复消息，几分钟后再回来。他可能忘记刚才只看了未读，误以为一封已经读过的邮件丢了。此时「未读」留在入口上，能帮助解释一封邮件为什么找不到。菜单节省了展示所有选项的空间，当前值仍然值得占一个位置。</p>
-<p><em>图 2　Outlook for Mac 官方示例。看右侧子菜单，「未读」与「具有附件」都可以从这里找到。图源为 <a target="_blank" rel="noopener noreferrer" href="https://support.microsoft.com/zh-cn/outlook/view-only-your-unread-messages-in-outlook-for-mac">Microsoft 支持</a>。</em></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/uiux-control-selection/omac.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/uiux-control-selection/omac.png" alt="Mac 版 Outlook 的菜单展开未读、标记、对我来说、具有附件和类别等选项" width="500" height="299" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　Outlook for Mac 官方示例。看右侧子菜单，「未读」与「具有附件」都可以从这里找到。图源为 <a target="_blank" rel="noopener noreferrer" href="https://support.microsoft.com/zh-cn/outlook/view-only-your-unread-messages-in-outlook-for-mac">Microsoft 支持</a>。 <a href="assets/article-media/uiux-control-selection/omac.png">查看原尺寸</a></figcaption></figure>
+
 <p>图 2 能说明这些操作从哪里进入。要判断能否同时启用两项，光看它们在菜单里排成一列，证据还不够。菜单可以容纳一组互斥选项，也可以容纳几个能独立勾选的条件。评审若只看菜单展开的截图，正好会漏掉开头那 12 封与 3 封之间的差别。</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://support.apple.com/zh-cn/guide/iphone/iph057d5e515/ios">苹果在 iPhone 邮件使用手册里</a>给出了明确的组合规则。选中「未读」和「仅带附件的邮件」后，显示同时满足两者的邮件。用户可以停用整个过滤器，也能单独取消一个条件。在开头的样本里，只取消「未读」应看到 20 封，关闭全部过滤则回到 80 封。</p>
 <p>这两个退出动作值得分别命名。尤其在窄屏里，若设计稿只画了一个叉号，测试时就应追问，点它会得到 20 还是 80？取消一个条件与放弃整套条件，可以分别写成「移除未读条件」和「清除全部筛选」。</p>

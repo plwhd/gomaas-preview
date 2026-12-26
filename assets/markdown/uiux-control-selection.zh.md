@@ -20,7 +20,7 @@ AI 辅助：Codex
 
 ## 同一个未读需求，Outlook 提供了几种入口
 
-*图 1　经典 Outlook 的两个预设筛选项。蓝线标记「全部」，「未读」始终可见。图源为 [Microsoft 支持](https://support.microsoft.com/zh-cn/outlook/view-only-unread-messages-in-outlook)。*
+<figure style="margin:1.5em 0"><a href="assets/article-media/uiux-control-selection/old.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/uiux-control-selection/old.png" alt="经典 Outlook 邮件列表上方并排显示全部与未读，全部下方有选中线" width="518" height="78" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　经典 Outlook 的两个预设筛选项。蓝线标记「全部」，「未读」始终可见。图源为 <a href="https://support.microsoft.com/zh-cn/outlook/view-only-unread-messages-in-outlook">Microsoft 支持</a>。 <a href="assets/article-media/uiux-control-selection/old.png">查看原尺寸</a></figcaption></figure>
 
 图 1 的设计有个好处。在尚未操作时，用户已经能回答三个问题。现在看到的是全部邮件，还有一份未读清单可看，切过去以后也知道从哪里回来。两个词互相解释，「未读」在这里指向列表里的一个子集。
 
@@ -30,7 +30,7 @@ AI 辅助：Codex
 
 如果只计算第一次进入，两项并列占优。若观察一段完整的查阅过程，用户还会离开收件箱，回复消息，几分钟后再回来。他可能忘记刚才只看了未读，误以为一封已经读过的邮件丢了。此时「未读」留在入口上，能帮助解释一封邮件为什么找不到。菜单节省了展示所有选项的空间，当前值仍然值得占一个位置。
 
-*图 2　Outlook for Mac 官方示例。看右侧子菜单，「未读」与「具有附件」都可以从这里找到。图源为 [Microsoft 支持](https://support.microsoft.com/zh-cn/outlook/view-only-your-unread-messages-in-outlook-for-mac)。*
+<figure style="margin:1.5em 0"><a href="assets/article-media/uiux-control-selection/omac.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/uiux-control-selection/omac.png" alt="Mac 版 Outlook 的菜单展开未读、标记、对我来说、具有附件和类别等选项" width="500" height="299" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　Outlook for Mac 官方示例。看右侧子菜单，「未读」与「具有附件」都可以从这里找到。图源为 <a href="https://support.microsoft.com/zh-cn/outlook/view-only-your-unread-messages-in-outlook-for-mac">Microsoft 支持</a>。 <a href="assets/article-media/uiux-control-selection/omac.png">查看原尺寸</a></figcaption></figure>
 
 图 2 能说明这些操作从哪里进入。要判断能否同时启用两项，光看它们在菜单里排成一列，证据还不够。菜单可以容纳一组互斥选项，也可以容纳几个能独立勾选的条件。评审若只看菜单展开的截图，正好会漏掉开头那 12 封与 3 封之间的差别。
 
