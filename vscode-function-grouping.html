@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="同排的功能可以分属几个小组，供人一起核对的内容也可能需要分别操作。从 VS Code 的文件树、大纲、复制和替换出发，讨论如何看出用户会把哪些选择、状态和后果联系在一起，并用送印校对练习检验布局取舍。"><meta name="robots" content="noindex,nofollow"><title>Visual Studio Code 的功能分组设计：为什么有些功能应该放在一起，有些应该分开</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="同样是按名称排序，为什么新增一条资料会落在两个不同的位置？从 Chrome 书签与 VS Code 大纲的实测出发，分析视觉分组、操作语义与判断依据，推导新建、排序和批量操作的布局。"><meta name="robots" content="noindex,nofollow"><title>UI/UX 设计中的功能分组：从格式塔理论、语义关系到界面布局决策</title>
 <script defer src="assets/article-return.js?v=2"></script>
 <link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
 </head>
@@ -31,314 +31,190 @@
     </nav>
   
   <div class="article-export" role="group" aria-label="文章操作" data-article-export>
-<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-function-grouping.zh.md" download="Visual Studio Code 的功能分组设计：为什么有些功能应该放在一起，有些应该分开.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-function-grouping.zh.md" download="UI/UX 设计中的功能分组：从格式塔理论、语义关系到界面布局决策.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的功能分组设计：为什么有些功能应该放在一起，有些应该分开</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-26">2026.12.26</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Visual Studio Code　·　功能分组　·　信息架构　·　视觉层级　·　操作范围　·　可用性走查</p></div><div class="article-content porter-article">
-<p>看左上角 gallery 旁的四个按钮。如果要在它们中间加一条竖线，你会加在哪里？</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/over.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/over.png" alt="VS Code 资源管理器的 gallery 标题右侧依次显示新建文件、新建文件夹、刷新与折叠四个图标" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　把指针移进文件树，标题旁出现新建文件、新建文件夹、刷新和折叠。前两个图标带加号，后面是一个环形箭头和两个叠放的方框。 <a href="assets/article-media/vscode-function-grouping/over.png">查看原尺寸</a></figcaption></figure>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>UI/UX 设计中的功能分组：从格式塔理论、语义关系到界面布局决策</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-26">2026.12.26</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：功能分组　·　格式塔心理学　·　视觉搜索　·　邻近相容性原则　·　交互设计　·　可用性测试</p></div><div class="article-content porter-article">
+<p>「新建」和「排序」应该放在一起吗？</p>
+<p>一种意见主张分开。新建会增加一项内容，排序只改变列表的显示方式。另一种意见主张放在一起。两者都能从眼前这份列表发起，用户在同一个地方就能找到它们。</p>
+<p>两种意见各有道理，却都省略了一个足以改变布局的细节。</p>
+<p><strong>按名称排过一次序，接下来新建的内容应该出现在哪里？</strong></p>
+<p>有的产品执行一次重排就结束，新加入的内容放在末尾。有的产品保留排序规则，下一项也按名称插入相应位置。前一种适合放进「整理」菜单，执行后告诉用户发生了什么。后一种值得和列表当前的显示条件放在一起，让人能随时查明新内容为什么出现在那里。</p>
+<p>这一区别很难从两个按钮的静态设计稿上看出来。下面用 Chrome 书签和 VS Code 文档大纲做一次对照，再看格式塔心理学和视觉搜索研究能为布局决策提供哪些依据。</p>
+<h2 id="section-1">同样叫「按名称排序」，一次操作和一项设置有什么区别</h2>
+<p>为筹备一次展览，先收藏四份资料。它们的名称带有字母编号，收藏顺序是 C、A、B、D。现在打开 Chrome 的书签管理器。这里讨论的是电脑上独立的管理页面，<a target="_blank" rel="noopener noreferrer" href="https://support.google.com/chrome/answer/188842?hl=zh-Hans&co=GENIE.Platform%3DDesktop">Chrome 帮助</a>还列出了侧边栏的另一套排序选项。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/organize.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/organize.png" alt="Chrome 书签管理器的整理菜单将按名称排序单列，下一组是添加新书签和添加新文件夹" width="920" height="490" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　第一项是「按名称排序」。下面两项都以「添加」开头。三项共用一个菜单，中间有一条分隔线。 <a href="assets/article-media/vscode-function-grouping/organize.png">查看原尺寸</a></figcaption></figure>
 
-<p>我的第一反应是画在第二个加号后面。新建文件和新建文件夹会往左边这棵树里添东西，刷新和折叠让人重新查看已有的东西。两边各有两个，连图标也配合得很好。</p>
-<p>可是，如果真的加了这条线，你能更有把握地回答下面这个问题吗？</p>
-<p>右边正在编辑《雨后的车站》，左边选中了「稿件」里的「展签.md」。现在要给这张展签补一份英文稿。点一下第一个加号，英文稿会建在最外层的 gallery 里，还是和中文稿放在一起？</p>
-<p>这件事比四个图标能不能分成两对更值得关心。按钮挨着 gallery，选中的却是下面一层的文件。用户得把按钮的位置、树里的选中状态和手里要做的事联系起来，才能判断点击之后会发生什么。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/create.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/create.png" alt="新文件的名称输入框出现在稿件文件夹内，与中文展签处在同一缩进层级" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　点新建文件，输入「英文展签.md」，尚未确认。看输入框左沿与「导语.md」「展签.md」的对齐关系。 <a href="assets/article-media/vscode-function-grouping/create.png">查看原尺寸</a></figcaption></figure>
+<p>这个菜单对开头的问题给出了一种实际做法。找整理工具时，新建和排序在一起。开始选择动作时，排序单独成组。用户需要在两种添加方式之间做选择，文件夹和书签紧挨着，便于直接比较。</p>
+<p>选择第一项，四份资料按 A、B、C、D 排好。随即添加一条名为「A0　展览总览」的书签。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/added.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/added.png" alt="Chrome 排序后新添的 A0 展览总览排在 D 布展时间表之后" width="920" height="490" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　新增的 A0 在最后一行。刷新书签管理器，顺序仍然如此。 <a href="assets/article-media/vscode-function-grouping/added.png">查看原尺寸</a></figcaption></figure>
 
-<p>这里，最能解释新建按钮的界面元素，离它有好几行远。输入框出现在「稿件」下面，和两份旧稿对齐。我可以先核对位置，再决定要不要按回车。即使刚才猜错了，也还有机会取消。</p>
-<p><strong>同一行可以只是为了用好有限的空间。同一组则意味着，用户能从其中一项推知另一项和自己手里的事有什么关系。</strong> 设计师要检查的是，这份推断在哪一步成立，又会在哪一步让人做错事。</p>
-<p>同一行可以容纳几个小组。两项功能即使隔着半个窗口，也可能需要一起设计。困难在于判断哪些关系值得用距离、边界和标题表达，哪些关系得等到用户选中一项、输入几个字，甚至准备提交时才能说清楚。</p>
-<p>接下来用一份摄影展的文字校样试一试。我们要补一份英文稿，核对展厅和集合点，最后把相关文件交给同事。样稿为演示编写，画面均取自实际运行的 Visual Studio Code。即使没写过代码，也可以顺着这几步读懂界面。</p>
-<h2 id="section-1">一、四个按钮为什么能共用一行</h2>
-<p>初看资源管理器，很容易把左侧一整栏叫作「文件区」。沿着这一栏从上往下读，会发现它至少给了三种不同的提示。</p>
-<p>最上面是 Explorer，说明眼下打开的是资源管理器。下一行是 gallery，这次打开的文件夹。再往下才是稿件、资料以及一份份具体文件。三个层次在水平方向只差一点缩进，放到工作里，问的却是三个不同的问题。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/views.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/views.png" alt="打开 Explorer 标题的省略号，菜单列出打开的编辑器、文件夹、大纲和时间线" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　Explorer 的菜单中，Folders、Outline、Timeline 前有勾，Open Editors 前没有。 <a href="assets/article-media/vscode-function-grouping/views.png">查看原尺寸</a></figcaption></figure>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/resort.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/resort.png" alt="再次按名称排序后 A0 移到 A 和 B 之间，左下角显示文件夹内容已排序和撤销" width="920" height="490" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　再次执行排序，A0 才移到第二行。左下角提示「文件夹内容已排序」，并提供撤销。 <a href="assets/article-media/vscode-function-grouping/resort.png">查看原尺寸</a></figcaption></figure>
 
-<p>点 Explorer 旁的省略号，我能决定在这一栏看见哪些视图。一个刚接手校对的人只需要看文件和文内标题，可以把注意力放在文件夹和大纲上。想找最近的变化时，又可能需要时间线。这时即使换了一份稿件，我刚才安排的几块地方依然有用。</p>
-<p>再看 gallery 这一行。四个按钮都可以从「我正在整理眼前这棵文件树」出发理解。这里的共同点有用到什么程度？假如同事告诉我「刚放进去一份文件，你刷新看看」，我有理由去文件树附近找。如果他让我「在这儿再添一份」，我也会回来。这一层关系足以让几个入口共用一块地方。</p>
-<p>可一旦手指要按下去，这个共同点就显得太宽了。</p>
-<p>要添一份英文稿，得先决定添一个文件，还是先建一个目录收纳几种语言。两个加号提供了可以比较的选择。选了新建文件，我会去找命名的位置。选了新建文件夹，我也会去找命名的位置。两项操作有共同的起点，用户可以带着同一个疑问读完两个选项。</p>
-<p>刷新和折叠的关系就弱一些。刚收到同事发来的文件，我要核对它有没有出现，刷新有用。树展开得太长，想先看最外层有哪些目录，折叠有用。两者都和查看有关。可同事说「我把新稿放进去了」，我几乎不需要比较一下刷新和折叠哪个更合适。把它们叫作「查看类」，对整理功能清单很方便，对临场选择帮助有限。</p>
-<p>这正是那条竖线很容易被高估的地方。前两个加号成对有充分理由，余下两项恰好排在后面，未必也要被解释成关系同样密切的一对。<strong>划出一组之后，剩下的功能可以各自独立。</strong> 视觉上的对称常常诱使我们给余下的部分也起一个听起来很完整的名字。</p>
-<h3 id="section-2">一条线究竟能替读者省下哪一步</h3>
-<p>把截图缩小，暂时看不清细节。两个加号仍有相似的轮廓。恢复原尺寸，纸张和文件夹又把二者区分开。图形的共同部分说明「都能添东西」，不同部分说明「添什么」。这里已经有了分组线索，额外的分隔线要和它比较收益。</p>
-<p>我会先保留这四个入口，维持两个新建动作连续，暂时不加线。理由很具体。四项在很短的一段距离内就能看完，用户可以同时看到两个创建选项，接下来最需要核对的是创建位置。增加分隔线并不能让选中的父目录更容易辨认。若有改动预算，我更愿意先拿两层同名目录去试一下，人能否在确认前发现自己走错了地方。</p>
-<p>换一种现场，判断就会变。假设后续增加了从模板生成文件、导入文件、同步目录和调整排列的命令，几种图标都有箭头，创建选项散在其中。此时最初的问题会重新出现。想往目录里添东西的人得先逐个辨认箭头，才能知道有哪些途径。把创建入口连续排好，必要时补上文字或边界，可以让他扫完一小段就放心停下。</p>
-<p>设计师可以在评审会上把两句话并排写出来。「这里有两类功能」说明自己分得出来。「找完这两项，用户就知道还有没有别的创建方式」才说清楚分组帮人做了什么。后一种说法也更容易被同事检验。如果还有一个常用的创建入口被遗漏在远处，读完这两项就停下的人恰好会错过它。</p>
-<h2 id="section-3">二、菜单里有三个 Copy，为什么中间要隔一条线</h2>
-<p>给同事发校样时，有人需要整份材料，有人只想知道它在哪儿。两种请求在聊天里可能只差几个字。「把稿件复制一份给我」和「把稿件的位置复制给我」。把这两句话带到文件夹的右键菜单里看，会发现一个很小、很有分量的设计决定。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/folder.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/folder.png" alt="稿件文件夹右键菜单中剪切复制粘贴连续出现，复制路径和复制相对路径由分隔线独立成组" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　从菜单中段往下读。Cut、Copy、Paste 在一起。下一段是 Copy Path 和 Copy Relative Path。再下一段是 Rename 和 Delete。 <a href="assets/article-media/vscode-function-grouping/folder.png">查看原尺寸</a></figcaption></figure>
+<p>两次操作之间，列表一直保留第一次整理的结果，却没有持续执行那条规则。<strong>结果能保留多久，和规则会生效多久，是两件不同的事。</strong> 仅凭刷新后顺序没变，很容易把它们混为一谈。</p>
+<p>这也解释了图 3 里「撤销」的意义。假设刚才的顺序是按讲解路线手工排好的，点一次按名称排序就会打乱它。此时用户需要恢复之前的具体次序。提供「按名称倒序」并不能恢复一条人为安排的路线。</p>
+<p>再换到 VS Code。只需要了解它的一项功能。写长文时，左边的<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/getstarted/userinterface#_outline-view">大纲</a>相当于一份自动生成的目录，点标题就能找到正文。这里沿用相同的四份资料，把它们做成手册里的四个小标题。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/mode.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/mode.png" alt="VS Code 大纲菜单按名称排序一项带有勾选标记，右边文档首个小标题仍是 C" width="890" height="686" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　左边 Outline 是大纲。Sort By 代表排序依据，Name 前面的勾表示正在按名称排列。横线以下有三种排序依据，可以互相切换。 <a href="assets/article-media/vscode-function-grouping/mode.png">查看原尺寸</a></figcaption></figure>
 
-<p>如果按动词归类，三个 Copy 理应连在一起。界面把普通复制留在剪切和粘贴之间，另两项挪到下一段。要理解这条线，最好把眼光移到菜单关掉以后。</p>
-<p>我在「稿件」上选普通复制，然后到另一个目录粘贴，期待看见的是一份可以打开的文件夹。做这件事之前，我可能犹豫要不要把原来的那份留在原地。图里的剪切和复制提供了两种选择。到了目标目录，再用粘贴完成操作。</p>
-<p>换成复制路径，接下来我会把一串文字贴进交接说明。在自己的电脑上定位文件，完整路径可能有用。两个人各自保存着同一套资料，最外层目录却放在不同位置，写「稿件/展签.md」就更方便对方从共同的起点往下找。此时值得比较的两个选项，是从哪里开始写这段地址。</p>
-<p>同一个菜单项可以有好几个近邻。Copy 和 Cut 让人比较要不要保留原件，Copy 和 Paste 衔接前后两步，Copy 和 Copy Path 则共享一个动词和眼前选中的文件夹。界面得在这些关系之间选择。这里最值得优先保护的，是用户能否预见自己带走了什么，接着该去哪里用它。</p>
-<p>有一个适合设计初期的练习。请同事只念出功能名称，你在纸上替用户接半句话，句子从「接下来，我会把它……」开始。遇到「复制」时，先别急着写「粘贴」。写到「把它放进另一份交付目录」或者「把它贴进发给同事的消息里」才停笔。加上去的那几个字通常比功能名称本身更能区分两件事。</p>
+<p>在正文最后补上「A0　展览总览」。这一次没有再次选择排序。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/inserted.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/inserted.png" alt="在手册文末写入 A0 后，左侧大纲把它放在 A 与 B 之间，正文中它仍在 D 后面" width="890" height="686" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　同一份文档有两种顺序。按名称检索时，A0 在大纲第二位。按正文阅读时，A0 在最后。 <a href="assets/article-media/vscode-function-grouping/inserted.png">查看原尺寸</a></figcaption></figure>
+
+<p>这里保留原文顺序有实际价值。编辑可以按编号查漏补缺，读者仍按策展人安排的结构阅读。校对结束，切回 Position，就能按每节在文中的位置浏览。要恢复的是一种浏览方式，文稿本身从未被重排。</p>
+<p>两处界面都把排序放进菜单，细节却不同。Chrome 给出一个能立即执行的动作。VS Code 让「按名称」和「按位置」等选项并列，并标出当前值。<strong>一次性命令需要交代执行结果，持续生效的规则需要让人能辨认当前状态。</strong> 至于这个状态要不要一直显示在菜单外，还得看它对下一步操作有多大影响。</p>
+<p>做竞品分析时，只截「操作前」和「操作后」，这两个例子会得到几乎一样的结论，列表都从 C、A、B、D 变成了 A、B、C、D。真正揭示差异的是第三张图，排完序以后再加入一项。它检验了系统会不会把旧选择继续应用于新对象。如果担心新增项只是暂时置顶或置底，还可以离开列表再返回，或者修改一项已有内容的名称，观察它会不会自动换位。这个办法也适用于「静音」和「全选」。静音后新来的消息还会不会响？全选后再加载一页，新增的条目算不算在内？</p>
+<h2 id="section-2">格式塔理论如何解释视觉分组</h2>
+<p>一份菜单有六项，为什么扫一眼就能看成几段？设计师通常会引用格式塔心理学中的接近律。这里恰好有个容易忽略的细节。回看图 1，「按名称排序」距「添加新书签」并不远。菜单里几乎所有文字都同样大小、左对齐，视觉上仍然有清晰的分组。单用距离解释，漏掉了边界和相似性。</p>
+<p>知觉分组指视觉系统把分散元素组织成整体的过程。在 <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3482144/">Wagemans 等人对格式塔知觉研究的综述</a>中，接近性、相似性与共同区域是可以分别考察、又会一起影响分组的线索。把它们用到界面上，最有价值的情形是几条线索指向不同的组。</p>
+<h3 id="section-3">接近性看相对距离</h3>
+<p>同样一段间距，放在紧密的图标之间可能像一道分界，放在疏松的工具栏里可能看不出任何区分。设计稿上单独标出「组间距 16」并没有说明分组是否清楚。还得看组内距离，以及图标自身有多少空白。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/over.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/over.png" alt="VS Code 文件区的标题栏，纸张加号与文件夹加号相邻，随后是刷新和折叠图标" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　看左上方 gallery 旁的四个按钮。从左到右是新建文件、新建文件夹、刷新、折叠。 <a href="assets/article-media/vscode-function-grouping/over.png">查看原尺寸</a></figcaption></figure>
+
+<p>图中四个图标的中心间距接近。若只留下四个等大的灰点，人很难从中读出哪两个属于一对。恢复图形，纸张和文件夹右下方重复的加号便提供了新的依据。</p>
+<h3 id="section-4">相似性要为差异留出位置</h3>
+<p>两个加号表达「新增」，纸张和文件夹的外形说明新增的对象。共同部分帮助识别类别，区别部分支持最后的选择。把两枚图标都简化成加号，视觉风格会更统一，用户却得等文字提示才能知道各自创建什么。</p>
+<p>这给图标规范提出了一个比线宽更具体的问题。系列图标中，哪些特征应该保持，哪些必须区别？若团队规定所有文件命令都用纸张轮廓，创建、复制和导出只靠右下角的小标记辨认，就得在实际显示尺寸上比较这几个标记。放大画板检查路径精度，看不出缩回工具栏后两个动作会不会混淆。</p>
+<h3 id="section-5">共同区域能改变人对距离的理解</h3>
+<p>再看图 1。整块白色浮层把六项命令包在一起，内部的线条和留白又划出小段。Stephen Palmer 在 1992 年提出的共同区域原则指出，同处一个有边界区域内的元素容易被看作一组。界面上的整块底色、外框和分栏可以利用这一倾向。</p>
+<p>试想在图 6 中，给新建文件夹与刷新加一块共同底色。加号仍在提示两种创建方式，底色却把其中一项拉向刷新。两套线索相互竞争。此时继续调整两个像素，很难回答用户应该相信哪一个信号。得先决定这块底色究竟表示一组操作、一个选中状态，还是仅为装饰。</p>
+<p>在设计评审里，可以先把截图转成灰度，再临时隐去文字，最后拿掉容器底色。每次只变一项，记录哪些关系随之消失。这个练习用来定位设计依赖的线索。至于用户理解出的关系是否正确，还要把文字和实际任务放回来。</p>
+<h2 id="section-6">功能的相似性，由谁来定义</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/api/ux-guidelines/context-menus">VS Code 的菜单设计指引</a>建议将相似操作放在一起。真正需要设计判断的地方，恰好是「相似」这个词。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/folder.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/folder.png" alt="文件夹菜单中 Copy 和 Cut、Paste 同组，Copy Path 与 Copy Relative Path 位于下一组" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　Copy 是复制文件夹。下方两项分别复制完整路径和相对路径。三个名字都含有 Copy，中间隔着一条线。 <a href="assets/article-media/vscode-function-grouping/folder.png">查看原尺寸</a></figcaption></figure>
+
+<p>假设同事需要「稿件」这个文件夹。你要在另一个目录里放一份副本，选择普通复制。若要告诉他材料在共享目录的什么位置，选择复制路径，粘贴进消息的是一段文字。</p>
+<p>有趣的是，同一个 Copy 向上和剪切相邻，向下和粘贴相邻，两边的逻辑还不一样。剪切与复制供人比较，问题是原位置要不要保留一份。复制和粘贴衔接前后步骤，后一项接着处理前一项带来的内容。复制路径和复制相对路径则共同回答，地址从哪里开始写。</p>
+<p>这三种关系在需求清单里，常被笼统地写成「相关功能」。拆开之后，对布局的要求各不相同。</p>
 <div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
 <thead>
 <tr>
-<th>操作对象</th>
-<th>比较什么</th>
-<th>在哪里核对</th>
+<th>关系</th>
+<th>选择时的疑问</th>
+<th>适合的组织方式</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>一份文件夹</td>
-<td>保留原件，还是移到另一处</td>
-<td>目标目录里有没有材料，原位置是否符合预期</td>
+<td>备选关系</td>
+<td>这几种办法选哪一个</td>
+<td>连续排列，名称突出差异，状态互斥时标出当前项</td>
 </tr>
 <tr>
-<td>一段文件地址</td>
-<td>从电脑上的完整位置写起，还是从共同目录写起</td>
-<td>粘贴出的文字能否让接收者定位</td>
+<td>前后依赖</td>
+<td>做完这一步，下一步拿什么继续</td>
+<td>保持操作顺序，保留上一步产物，交代何时可用</td>
 </tr>
 <tr>
-<td>新建的空白项</td>
-<td>接下来要写一份稿，还是收纳几份稿</td>
-<td>输入框的缩进、名称和父目录</td>
+<td>共同对象</td>
+<td>我能对这份材料做什么</td>
+<td>共享对象标题或入口，再按动作目的分组</td>
 </tr>
 </tbody></table></div>
-<p>表的最后一行也解释了为什么两个加号在右键菜单里仍挨在一起。入口换了，用户需要同时比较的选择还在。不过，右键点的是「稿件」本身，这次目标位置比在标题栏触发新建时明确。入口可以重复，两处入口各自在不同的时刻提供了便利。</p>
-<h3 id="section-4">同一条分隔线，放在两处，收益为什么不同</h3>
-<p>回到开头的四个按钮。把新建文件夹和刷新看成同一组，最坏的理解偏差可能只是多看一下提示。把三个复制命令全看成「复制文件夹的几种方式」，误解却可能一直持续到下一次粘贴。菜单消失，原来的线索也消失了。选错的人得从错误的粘贴结果倒推，回忆刚才在另一处做了什么。</p>
-<p>因此，我愿意在复制路径前保留一条线。它给了三个共享相同词根的动作一次重新断句的机会。它还需要完整名称来配合。试想把后两项都缩成一个复制图标，分隔线仍在，人却很难猜到线下面带走的是地址。分隔线能提示「接下来有区别」，区别的内容得由文字说明。</p>
-<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/api/ux-guidelines/context-menus">VS Code 的上下文菜单设计指引</a>建议把相似操作放在一起，也建议只在适用的文件类型上出现相关命令。实际设计时，「相似」得由团队补完。一个准备加入菜单的新功能叫「复制为分享链接」，如果它直接把一段已有地址放进剪贴板，靠近复制路径很容易解释。假如它还会创建一份外部访问权限，就得让人看见谁将获得访问权。再沿用同一个动词，很可能让人低估后果。</p>
-<h2 id="section-5">三、两个省略号，两个排序问题</h2>
-<p>现在同事只想核对展签上「本次展出」这一节。他记得标题，忘了它在文中排第几。展开左下方的大纲，右边文稿里散落的标题便挤到了一起。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/outline.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/outline.png" alt="文件夹、文稿大纲和展签正文同时展开，三个小标题按它们在文稿中的位置排列" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　左边上半部是一棵文件树，下半部是一棵标题树。右边第 3、7、12 行，能找到下方三个子标题。 <a href="assets/article-media/vscode-function-grouping/outline.png">查看原尺寸</a></figcaption></figure>
+<p>剪切和复制即使很少连续执行，也有理由紧挨着。复制和粘贴虽然经常先后发生，实际使用时却可能相隔两个窗口。设计师若只统计哪些命令常被连续点击，恰好会低估第一种关系，也可能误以为第二种关系必须靠缩短距离解决。</p>
+<h3 id="section-7">一组里的第一项，可能替整组做了介绍</h3>
+<p>Tim Halverson 和 Anthony Hornof 在 CHI 2008 的<a target="_blank" rel="noopener noreferrer" href="https://ix.cs.uoregon.edu/~hornof/downloads/CHI_2008.pdf">语义分组与视觉搜索研究</a>中，让参与者从多组词语里找目标。研究比较了同类词集中排列和随机排列，也考察了有无类别标签的差别。</p>
+<p>这项初步研究发现，在语义组织清楚的布局里，参与者寻找目标用时更短，所需注视次数也更少。相比之下，增加类别标签带来的平均搜索时间差异很小。研究者结合眼动数据提出一种解释，人可能用组内看到的某个词来推测整组内容，从而决定是否继续搜索。</p>
+<p>这对菜单设计有个不太直观的启发。分组帮助人的一种方式，是让他有把握地跳过一批选项。错误的分组也可能让人很有把握地跳过正确答案。</p>
+<p>假如图 7 把「复制路径」收到名为「分享」的菜单里，想把地址贴进私人笔记的人可能直接略过它。即使把「分享」做得更醒目，也可能只让他更快地排除这一组。这个推测可以通过一次找路径的任务检验。词语搜索实验本身无法替具体菜单作出结论。</p>
+<h2 id="section-8">为什么有些操作相隔很远，仍然属于同一组</h2>
+<p>在 Chrome 书签管理器里同时选中两条书签。此时请先找「删除」，再判断按下去会删几条。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/selected.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/selected.png" alt="Chrome 选择两条书签后，列表中两行底色变蓝，顶栏显示已选择两项和删除按钮" width="920" height="490" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　左侧的取消选择符号、已选数量和右侧的删除按钮占据同一条横栏。下方四条书签中，A 和 B 带有选中底色。 <a href="assets/article-media/vscode-function-grouping/selected.png">查看原尺寸</a></figcaption></figure>
 
-<p>两棵树长得很像。都有层级、缩进、展开箭头，点一个条目，都能帮人找到内容。假如把两棵树的管理功能集中放进最上方的菜单，再把同名项合并成「折叠」「排序」，界面还能少占一些地方。问题在于，这样做省去了几个图标，也拿走了一个名词。</p>
-<p>左边明明同时看得见两棵树，右边的正文里又有带层级的标题。我要按名称排列，究竟排什么？如果命令依赖最后一次点击，刚才点过正文，又回到左边找排序，这个过程中我还得记住最后一次点击落在哪里。界面本来可以把对象写在命令身旁，现在这份记忆工作落在了人身上。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/sort.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/sort.png" alt="大纲的省略号菜单中按位置排序已勾选，按名称和按类别排列在下方" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　展开紧挨着 Outline 的菜单。横线下面是三项排序方式，勾在 Position 前面。 <a href="assets/article-media/vscode-function-grouping/sort.png">查看原尺寸</a></figcaption></figure>
+<p>「已选择 2 项」和「删除」隔了很远。能否据此判断它们没有分好组？</p>
+<p>回看图 1，原先的顶部有搜索框和整理入口。选中两项后，顶部整块区域换成了选择工具栏。数量和删除共同出现，左右分别对齐下方列表的两端，其间没有别的操作插进来。距离只是线索之一。这里还有区域边界、对齐关系以及进入选择状态前后的整体变化。</p>
+<p>这张图可以引入人因工程中的<strong>邻近相容性原则</strong>（Proximity Compatibility Principle）。<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1518/001872095779049408">Wickens 与 Carswell 在 1995 年的论文</a>中讨论了任务要求与信息呈现的关系。当人需要把几份信息整合起来完成同一个判断时，界面应当在知觉上帮助他把这些信息联系起来。</p>
+<p>把这个原则用到删除操作，先要说明人究竟在核对什么。数量回答「几条」，下方的选中底色回答「哪几条」。要是用户本来想选 A 和 D，却选成 A 和 B，再把数字挪近按钮也发现不了这次错误。此时最有用的条件是，执行前仍看得清选中项的名称。</p>
+<p>换成一个很长的列表，其中一项已经滚出屏幕，判断就变了。顶部数字仍能提醒用户选了两项，却无法说明另一项是谁。在需要严谨复核的业务里，点击数量即可查看已选清单，可能比增加一遍「确定删除 2 项吗」更有帮助。后者把同一份信息重复了一次，前者补上了缺失的对象。</p>
+<h3 id="section-9">同一张图里，还藏着一个相反的问题</h3>
+<p>保持两项选中，点 A 这一行最右侧的省略号。平时，点某一行的菜单意味着管理这一项。现在有两个互相竞争的解释。菜单贴着 A，似乎只管 A。两行又有连续的蓝色底纹，看起来都在操作范围之内。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/multi.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/multi.png" alt="从两条选中书签之一打开菜单，下方多个打开网址的选项写明两个网址，上方的删除项没有显示数量" width="920" height="490" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9　菜单下半部分多次标出「2 个」网址。最上方的「删除」旁没有数量。 <a href="assets/article-media/vscode-function-grouping/multi.png">查看原尺寸</a></figcaption></figure>
 
-<p>点大纲这一行的省略号，选择按名称排序。先不要看勾移到了哪里，看看「作品信息」去了哪里。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/byname.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/byname.png" alt="切换为按名称排序，左侧作品信息移至同级末尾，右侧文稿仍保留原来的标题顺序" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　Name 前出现勾。「作品信息」从大纲的同级首位移到末尾，正文里仍在第 3 行。上面的文件列表顺序也没变。 <a href="assets/article-media/vscode-function-grouping/byname.png">查看原尺寸</a></figcaption></figure>
-
-<p>这个变化有两层意义。大纲把排序命令收在自己身边，先缩小了人要考虑的范围。排序后，文稿仍留在原处，给人一份现成的参照。即使第一次用这个菜单，也能通过左右两边的差异读懂这项操作。为了查找方便，可以按名称浏览。要核对实际阅读顺序，再切回按位置排列。</p>
-<p>菜单内部也值得多看一眼。上面的 Follow Cursor 和 Filter on Type，分别涉及大纲怎样跟随光标、键入时怎样筛选。下面三个选项都从 Sort By 开始。图里同时出现了两个勾，一个在横线上面，一个在下面。光凭勾的形状，分不出哪些选项可以分别开关、哪些是在争同一个位置。重复的句首、连续的排列和那条横线，一起让人读出「下面这三个在回答同一个问题」。</p>
-<p>把 Sort By 只写一次，做成一层子菜单，视觉上还可以更整齐。代价是人得多打开一层才能读到当前选项。菜单很短时，重复几个字有它的价值。视线从任意一行进入，都能知道这一行管排序。等到排序维度多得挤掉其他操作，才有足够的理由重新比较这两种安排。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/closed.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/closed.png" alt="折叠文件夹之后只剩第一层的稿件、资料和校对清单，大纲仍展开，右侧正文保持可见" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　使用 gallery 旁边的折叠按钮。「稿件」与「资料」收起，下方大纲仍然展开，刚才选的名称顺序也留着。 <a href="assets/article-media/vscode-function-grouping/closed.png">查看原尺寸</a></figcaption></figure>
-
-<p>折叠让这种分工更加直观。如果我整理完目录，想集中精力读一份文件，收起上面的子目录很有用。假如下面的大纲也跟着一起关了，刚刚为阅读准备好的索引就没了。两个动作看起来都叫折叠，用户却有充分理由希望一个收起来、另一个留着。</p>
-<p><strong>判断两个功能能不能合并，先给它们各安排一个相反的目标。</strong> 一边按名字找，一边按原顺序读。一边收起，一边展开。只要这两件事在同一段工作里都很自然，设计就得给两份状态留出独立的位置。至于是否保留一个能同时控制两者的总入口，还要看有没有人需要一起改变它们。</p>
-<h3 id="section-6">文件排序为什么又能在设置里找到</h3>
-<p>到这里，很容易得出一条过于利落的规则。所有列表都应该在自己的标题旁边放排序。可我们回头找一找最上面的四个按钮，那里并没有排序图标。打开设置，搜索「@id:explorer.sortOrder」，能找到另一份排序规则。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/order.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/order.png" alt="VS Code 设置页显示 Explorer Sort Order，选中 User，当前值为 default" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9　Explorer 的 Sort Order 管文件与文件夹。上方还可以看见 User 和 Workspace 两个设置范围。 <a href="assets/article-media/vscode-function-grouping/order.png">查看原尺寸</a></figcaption></figure>
-
-<p>这里有两种听起来都合理的工作习惯。有人每次打开目录都先扫文件夹，希望各处一直沿用熟悉的排列。有人接手一批不断更新的材料，先要看最近改过什么，再按文件名逐项核对。这两个人需要的排序选项可能完全相同，对入口的期望却不同。</p>
-<p>前一位会把它当作阅读习惯。找到一次、设好、以后照旧就够了。后一位在一段工作里来回换好几次，如果每次都要离开文件列表，到设置里找一个记不住全名的选项，才刚建立起来的对照就容易断。给他一个就地切换的理由，有多强，取决于这类来回切换在工作里到底多重要。</p>
-<p>设置面板还提醒我们注意一个风险。在用户级别改一个值，可能影响其他工作区里没有另行指定的文件树。假如把这项设置原封不动搬到一份材料的标题旁边，人容易把它理解为「只换一下眼前的顺序」。入口看起来更近，影响却可能更远。设计师在提「挪出来」之前，要和工程师先说清这一点。</p>
-<p>可以把讨论写成两份具体的方案。其一，提供「文件排序设置」的就近入口，打开时仍能看见设置范围。适合经常找不到设置、找到后基本不再动的人。其二，给当前浏览任务提供临时排列，并留出恢复默认顺序的办法。这需要多记录一份临时状态，还要约定切目录、关窗口、再次打开时怎样处理。它适合反复切换确实妨碍工作的情况。</p>
-<p>这两份方案解决的困难不同。观察到「用户在菜单里找排序」，至多能说明他预期这里有路可走。还得跟着看他改完以后做什么，隔多久会改回来，下次打开其他资料希望看到哪种顺序。只凭第一次没找到，就增加一套临时排序，可能把原来一个入口难找的问题扩成两套规则互相覆盖的问题。</p>
-<h3 id="section-7">如果把新建和排序放在同一行</h3>
-<p>假设要在文件树旁增加一个临时排序入口，我愿意让它和新建共用标题行。两者都能从这棵树找到，但我会把两个加号排在一处，把排序依据靠近文件列表的说明。前者回答「要添什么」，后者回答「眼前是按什么顺序看的」。一边是随时可以发起的动作，一边是一直生效的状态，视觉上不必做成几颗完全一样的按钮。</p>
-<p>真正能考验这份安排的，是建完文件的下一秒。假设当前按名称排列，一个名字靠后的文件确认后移出了可见范围。人会怀疑刚才没有建成。如果当前顺序看得见，新文件又能获得定位或可追踪的反馈，他就有依据理解这次移动。新建与排序在选择时各管一件事，在解释结果时却又互相需要。这是让两者共享一个区域，同时保留各自边界的理由。</p>
-<h2 id="section-8">四、查找和替换，关系很近，为什么还能收起一半</h2>
-<p>给展签做最后一轮校对。展厅从三层东厅改到一层南厅，讲解员仍在原来的入口接人。文稿里有两处「三层东厅」，只有一处要改。</p>
-<p>这段工作有一个微妙的转折。一开始我只想知道旧地名出现过几次。读完两行之后，才知道接下来能不能一起改。设计师在流程图上可能画了两个节点，先查找，再替换。实际操作中，还有一段判断夹在中间，这段判断决定了两个功能怎样放在一起才有用。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/find.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/find.png" alt="展签编辑器查找三层东厅，右上角显示第一处共两处，第九行与第十行各有一个匹配" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 10　查找框里只有一行。计数是 1 of 2，往左下看，两处地名前面分别写着「展厅」和「集合点」。 <a href="assets/article-media/vscode-function-grouping/find.png">查看原尺寸</a></figcaption></figure>
-
-<p>查找框负责告诉我有没有漏看，真正让我决定动哪一处的，却是高亮前面那几个没被高亮的字。把眼前的界面当作一份信息清单，就会发现它分工很清楚。查找词用来确定相同之处，正文用来读出不同之处，计数提醒还有多少地方值得核对。</p>
-<p>这也解释了为什么把所有相关信息都搬进查找框，未必是个好主意。假设查找框列出两条「三层东厅」，每条都跟一个替换按钮，看起来相关操作全齐了。如果空间只够显示命中词，读者还得回到正文，把第一条和第二条分别对上号。设计表面上缩短了从词到按钮的距离，却拉长了从证据到判断的距离。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/replace.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/replace.png" alt="展开替换后查找条件和计数仍在上行，下行新增一层南厅及两个替换动作" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 11　展开左边的小箭头，在第二行填「一层南厅」。查找词、两处匹配和正文的行号仍可对照。 <a href="assets/article-media/vscode-function-grouping/replace.png">查看原尺寸</a></figcaption></figure>
-
-<p>从一行展开到两行，最值得保留的是前面已经完成的工作。我花了时间读过两处地名，知道眼下应当处理展厅。如果另开一个替换窗口，哪怕查找词自动带过去，只要当前位置悄悄跳到下一处，我也得重新确认一次。</p>
-<p>在设计文件里，可以把这类要求写得比「支持展开和收起」更具体。展开之前，用户已经用什么条件，找到几个结果，正在看哪一句。展开之后，哪些条件继续有效，哪一处正等待处理，输入新内容时原文是否还看得见。这样写，研发和测试就能发现一种视觉走查很难发现的偏差。两张图的位置、字号和间距全都对，展开时选择对象却换了。</p>
-<p>把两个动作放在一个控件里也不代表要让它们获得一样多的空间。只来读一眼的人，在第一行就能完成整件事。准备改的人，得带着第一行已经确定的条件进入第二行。两者之间有方向，查找可以单独成立，替换要知道对哪些内容动手。这种关系适合让基础部分独立可用，补充部分按需展开。</p>
-<h3 id="section-9">两个都管大小写的开关，应该并排吗</h3>
-<p>把展签暂时放在一旁。在一个空白文档里分三行写下 frame、Frame、FRAME。查找 frame，准备换成 print。这个小例子能把中文展签里不明显的一层分组显出来。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/match.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/match.png" alt="上方查找框的 Aa 选中，三个大小写不同的单词中只匹配小写 frame" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 12　上行打开 Match Case，查找框右边显示 1 of 1。第二、三行仍看得见，却没进入匹配结果。 <a href="assets/article-media/vscode-function-grouping/match.png">查看原尺寸</a></figcaption></figure>
-
-<p>上面的 Aa 决定查找时是否区分大小写。我要是只处理完全小写的 frame，就需要它。下面的 AB 也和大小写有关。试着先关掉上面的 Aa，计数立刻从一处回到三处。再打开下面的 AB，计数仍是三处。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/preserve.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/preserve.png" alt="查找框未区分大小写，替换框的 AB 选中，计数显示第一处共三处" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 13　下行打开 Preserve Case。由于上行已取消区分大小写，三处都匹配。新词只输入了一种写法 print。 <a href="assets/article-media/vscode-function-grouping/preserve.png">查看原尺寸</a></figcaption></figure>
-
-<p>此时如果点全部替换，结果是三行一模一样的 print，还是三种写法？</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/printed.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/printed.png" alt="执行全部替换后文档从上到下分别是 print、Print 和 PRINT" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 14　实际结果是 print、Print、PRINT。右上角提示找不到原来的 frame，左边三行保留了各自的大小写形式。 <a href="assets/article-media/vscode-function-grouping/printed.png">查看原尺寸</a></figcaption></figure>
-
-<p>上面的开关筛出哪些文字参加这次操作，下面的开关决定新写进去的文字长什么样。一个影响数量，一个影响写法。按术语整理，两者都属于「大小写」。按用户做决定的顺序整理，它们各有一个更好的邻居，就是自己所修饰的输入框。</p>
-<p>设计师在安排表单选项时，可以先做一个很小的实验。保持其他条件不动，只翻转一个开关。最先应该变化的东西是什么？是入选条数、价格、生成内容，还是接收人？把预期先写在纸上，再看界面能否及时呈现这个变化。</p>
-<p>这里尤其能看出反馈的差别。切换上面的 Aa，看计数就能核对影响。下面的 AB 即使点亮，输入框里仍只有一个小写的 print。从开关本身很难读出第二行将变成 Print。对熟悉它的人，一个短图标足够节省空间。对第一次处理大量专有名词的人，倘若后果难以复核，一对替换前后的样例会比再加一个「文字选项」标题更有帮助。</p>
-<p>分组做对了，仍可能留下一处理解困难。此时把两个开关搬近、统一图标、放进同一个弹层，能让人更快找到「大小写」，却很难帮助他预测第二行。先分清困难发生在寻找、理解还是确认，能省掉几轮无效的布局调整。</p>
-<h2 id="section-10">五、最容易看错的一组，隔着半个窗口</h2>
-<p>展签里只改一处就够了，摄影展的导语和路线说明却也可能写了旧地址。我把同样的查找词和替换词填进工作区搜索。现在手边有三份文件，四个命中位置。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/many.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/many.png" alt="侧栏搜索三层东厅并预填一层南厅，四个匹配按导语、展签和路线三个文件列出" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 15　左边总计 4 处、3 个文件。文件名后面的数字依次是 1、2、1。右边仍显示原文。 <a href="assets/article-media/vscode-function-grouping/many.png">查看原尺寸</a></figcaption></figure>
-
-<p>从电脑看，四处文字完全相同。从文件看，它们归属三份材料。从校对人的工作看，又可以分成另外几组。导语和展签里的展厅要更新。集合点要保留。路线里的「请从南侧楼梯到达三层东厅」得请现场同事确认，直接改地名可能连怎么走都说不通。</p>
-<p>光是一列结果，就有三种分法。哪种最适合变成界面的第一层？</p>
-<p>按文件分，优点是边界明确。一个命中属于哪份稿件，系统知道，用户也能打开原文验证。文件还提供了一段语境，看见「路线.txt」，我会留心通往展厅的路。缺点是文件并不代表同一份决定。「展签.md」里恰好有两处，一处要改，一处要留。即使界面把文件分组做得十分清楚，我仍然需要打破这一组。</p>
-<p>这时最小的操作单位就有意义了。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/codebasics#_search-and-replace">VS Code 的查找与替换说明</a>列出了整个搜索范围、单个文件和单处结果上的替换。先把注意力放到「展厅」那一条，看看两边分别出现了什么。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/chosen.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/chosen.png" alt="左侧选中展厅一行并显示替换与移除图标，右侧展签预览同时展示展厅和集合点两处差异" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 16　左边灰底落在「展厅」这一行，行末有替换按钮。右边的 Replace Preview 同时列出第 9、10 行的候选改动。 <a href="assets/article-media/vscode-function-grouping/chosen.png">查看原尺寸</a></figcaption></figure>
-
-<p>请在这里停一下。右边有两行旧文字、两行新文字。左边「展签.md」旁是数字 2，下面只有「展厅」一行带灰底。现在按这一行末尾、叉号左边的替换按钮，会改几处？</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/afterone.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/afterone.png" alt="执行单行替换后结果总数为三，展签只剩集合点一条，第九行已写入一层南厅，第十行仍在对照" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 17　总数从 4 减到 3，「展签.md」从 2 变成 1。右边第 9 行已是普通正文，第 10 行还在显示候选差异。 <a href="assets/article-media/vscode-function-grouping/afterone.png">查看原尺寸</a></figcaption></figure>
-
-<p>我又核对了磁盘里的展签。第九行写着「展厅：一层南厅」，第十行仍是「集合点：三层东厅入口」。实际只改了一处。</p>
-<p>这两张图给分组设计出了一个难题。用户为了判断一行该不该改，需要看见比这一行更多的内容。系统为他展示了整份文件里可能发生的变化。与此同时，真正发出命令的按钮又紧贴其中一个结果。<strong>阅读时需要放进同一组的内容，动手时可能必须分开。</strong></p>
-<p>如果为消除歧义，只让右边显示准备修改的那一行，会失去什么？我可能就看不到紧挨着的集合点，无法及时察觉展厅和集合点不再相同。反过来，如果规定右边预览几处，点下去就一律改几处，单独保留集合点又会变得困难。只让两边的数字相等，解决不了校对工作本身的需要。</p>
-<p>更有价值的改进方向，是让人能在执行前区分「供我检查的几处」和「这一下会写入的几处」。例如，在需要频繁审阅差异的界面里，可以让当前待处理行在预览中有独立定位标记，保留周围差异作参照。在操作名称里读出「仅替换此处」或「替换本文件中的两处」。如果担心每行文字挤掉正文，可以先在键盘聚焦、指针停留和读屏名称里补全表达，再观察人是否仍会看错。</p>
-<p>还有一个容易漏掉的瞬间。对照两张图左边的同一高度。刚才「展厅」占的位置，操作后已经由「集合点」顶上来。连续校稿的人如果刚点完就想再点一下，鼠标几乎不用挪动，决定的对象却换了。把按钮固定在每一行末尾，方便快速处理，也让下一次点击更值得留意。</p>
-<p>该不该让列表暂时留住刚处理的行？在逐项核销、每次都要重新看证据的工作里，保留一行已处理记录，能给眼睛一个重新定位的机会。在一批确认过的机械替换里，原地连续点击反而省力。要作取舍，得先弄清接连两次点击之间，用户是否还需要读一句新的话。</p>
-<h2 id="section-11">六、哪些关系靠留白就够，哪些要写出来</h2>
-<p>有了上面这几组对照，再来评审一张界面，可以把常用的视觉手段按它们能说清的事情分别看待。</p>
-<p>距离很擅长告诉人「这两项值得连着读」。两个新建按钮紧挨，视线从一个加号移到另一个加号，纸张和文件夹的差异就显出来了。这里不必再写一遍「创建」。如果把第二个图标换成一个没有明显含义的星形，即使贴得再近，人也很难判断它是从收藏创建，还是给文件夹加星。留白只能组织已经可读的内容。</p>
-<p>边界能把一块地方圈出来。看图 11，Aa、整词匹配和正则表达式在查找输入框里面。上一个、下一个的箭头在框外。即使暂时叫不出正则表达式的名字，也可以据此猜想，框里的东西会调整怎么找，箭头用来在已经找出的项目之间移动。输入框本身就承担了部分说明工作。</p>
-<p>标题能做得更远。它让人还没读完下面所有选项，就决定要不要继续往下找。一个范围准确的标题能省下阅读，范围含混的标题也可能让人过早放弃。把路径相关的命令放进「共享」，想在自己电脑上记下地址的人，可能就不会打开这一组。设计师心里想的是所有传递文件信息的方式，读者心里想的可能是会不会把资料交给别人。</p>
-<p>Tim Halverson 和 Anthony Hornof 在<a target="_blank" rel="noopener noreferrer" href="https://ix.cs.uoregon.edu/~hornof/downloads/CHI_2008.pdf">一项关于语义分组与视觉搜索的研究</a>里，让参与者在按类别组织或随机组织的词语中找目标，并比较了有无类别标签的情况。初步结果提示，当一组词本身很能说明类别时，有标签和没标签的搜索方式可以相近。参与者也表现出对类别标签的信赖。</p>
-<p>这项研究用的是词语查找。拿它来审菜单，我会做一个小试验。先遮住标题，只给同事看这一组里的前两项，问他还会期待什么。再只给另一位同事看标题，问他想找的命令可能在哪。两边期待接近，说明文字和内容相互支持。两边差得很远，就要先查标题是否替一组不相干的功能制造了联系。</p>
-<p>比如只读「剪切、复制」，接下来猜到「粘贴」并不难。若标题写「文件传输」，有人可能改猜上传和下载。多写的四个字反而把熟悉的关系带偏了。设计语言越肯定，越值得检查它有没有把人送往错误的地方。</p>
-<h3 id="section-12">视觉权重和功能关系可以分别调整</h3>
-<p>再设想有人提出，四项里新建文件最重要，应该单独做成一颗醒目的按钮。这里要把优先级和归属分开评估。一个操作得到更多视觉重量，是希望进入界面时更快被发现。它与哪个动作靠近，是希望人在发现它之后能顺便理解还有什么选择。两者可以同时成立。</p>
-<p>如果主要困难是初次进入空目录，不知道从哪里开始，新建文件可以暂时在空白处得到清晰的文字入口。目录有内容后，保留它和新建文件夹的紧密关系。若工作中一直需要在两种创建方式之间选择，突出其中一项到让另一项看起来像无关的管理命令，就值得谨慎。此时可以同时增加两项的可读性，只给常用项稍高的权重。</p>
-<p>我会在草图上分别画两遍。第一遍拿掉颜色，只留标题、顺序和间距，看同事能否读出有哪些选择。第二遍恢复强调色，观察他在找到主操作后还看不看得见替代选择。如果黑白稿里能找到两项，上色后却漏掉一项，下一轮先调整对比度。重新划分功能可能解决不了这个问题。</p>
-<h2 id="section-13">七、把侧栏拖窄，看看分组还剩下多少</h2>
-<p>前面的截图里，「展厅」这条结果能把改前、改后和两个操作都放下。保持窗口宽度不动，把左边的搜索栏往回拖一点，再看一次相同的结果。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/narrow.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/narrow.png" alt="搜索侧栏变窄，展厅行旁仍有操作按钮，改前与改后的地名被截断，右边仍显示两处差异" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 18　再看左侧灰底这一行。「展厅」两个字还在，地名的位置只剩省略号。下一行还能读到「集合点」和原地名。 <a href="assets/article-media/vscode-function-grouping/narrow.png">查看原尺寸</a></figcaption></figure>
-
-<p>按钮仍旧贴着这一行，读者却要去右边核对新旧地名。右边有两处变化，他得借助「展厅」两个字重新对齐。幸好这一次区分两条结果的词写在最前面。假设两句分别写成「三层东厅是原定展厅」和「三层东厅是讲解集合点」，截去末尾以后，最值得分辨的差别就藏起来了。</p>
-<p>再把「展签.md」这一组收起，点到文件名这一行。</p>
-<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-function-grouping/shorter.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-function-grouping/shorter.png" alt="窄侧栏中展签文件收起，灰底和操作图标出现在文件名所在行，右侧两处差异保持不变" width="1100" height="690" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 19　两个图标往上挪到了文件名旁边。两条子结果没有显示，右边仍是同一份两处差异的预览。 <a href="assets/article-media/vscode-function-grouping/shorter.png">查看原尺寸</a></figcaption></figure>
-
-<p>两张图之间，右边几乎没有变化。左边发生的变化很小，动作却从替换一处变成了替换这一文件中的全部匹配。仔细看灰底左边。上一张是缩进更深的一行文字，这一张是一个向右的展开箭头、文件图标和截短的文件名。用户要凭这些线索认出，自己现在站到了上一级。</p>
-<p>这里有个很实际的取舍。列表平时在行尾显示数量，有操作时要腾地方给按钮。恰好在人决定要不要执行的那一刻，数量也有用。若一组里只有一条记录，文件级和单条替换的结果碰巧相同。若一组里有四十条，错读同一个图标的代价就完全不同。</p>
-<p>这也是为什么做走查时，我宁可要一张放满相似文字、已经收起部分条目的窄屏截图。它能暴露正常样稿经常掩盖的问题。除了核对最小宽度，还要试着回答一个问题。最少留下哪些信息，人仍能认出操作对象？</p>
+<p>这里可以观察到同一个菜单对作用范围的两种表达。想打开网页的人，从命令本身就能核对数量。只读到第一项便准备删除的人，得把菜单和背景里的选中状态联系起来。测试时这个入口的无障碍名称也从针对一条具体书签，变成「可对所选项执行的更多操作」。屏幕上仍是那三个点。</p>
+<p>若要改善这一处，我会先试「删除所选的 2 项」。它在做决定的位置补齐了作用对象，也说明了为什么多选后命令名称要变。把删除移到菜单底部，或单独改成红色，分别影响发现顺序和警示程度，都没有直接回答会删几项。</p>
+<p>这个例子也给邻近相容性原则补上了使用条件。如果人需要同时看清数量与命令，把两者写在一起很有效。如果人要逐个核对名称，就得提供可检查的清单。如果用户根本不知道行内菜单能处理多项，还要优先消除入口本身的歧义。同样是「删除容易误解」，三种情况要调整的是不同的界面关系。</p>
+<p>还有一个可以直接用在设计评审里的区分。格式塔原则帮助判断「哪些东西看起来是一组」，语义搜索研究关心「读到这里，会继续找还是跳过去」，邻近相容性原则则追问「做出这次决定要整合哪些信息」。三者可能指向不同的布局。图 9 的省略号归在单行里很好找，却要借助两行的选中信息才能解释它。保留入口位置、把所选数量写进命令，就能分别满足查找和判断的需要。</p>
+<h2 id="section-10">从需求清单推导布局，先看哪些关系会改变</h2>
+<p>回到实际工作。假设要设计一页展览资料清单，需求只有六项。新增资料、按名称排列、只看未核对、调整讲解顺序、导出、删除。</p>
+<p>在纸上很容易把六项分成三对。新增与删除都在增减资料，按名称排列与调整讲解顺序都涉及先后，剩下筛选和导出。分到第三对时，问题已经暴露。前面两对都能找到共同词义，却没有说明人为什么要在同一刻看到它们。</p>
+<h3 id="section-11">第一步，给可能混淆的功能安排相反的结果</h3>
+<p>问策展人一个具体问题。「我把资料按名称排好，明天讲解员打开手册，也从字母 A 开始讲吗？」</p>
+<p>如果策展人希望按名字找资料，讲解员仍要从入口附近的作品开始讲，系统就得同时容纳两种顺序。手头的列表是核对工具，讲解顺序则属于交付内容。把两者放进同一个「排序方式」下拉框，会暗示选定一个就要放弃另一个。</p>
+<p>再问一句。「我只看未核对的资料，昨天选好准备导出的八份材料，今天应该剩几份？」这一步需要业务上的明确约定。假设团队希望跨多次筛选累计挑选，筛选后只看得见三份，导出仍应包含八份。此时要保留的关系已经很清楚。</p>
 <div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
 <thead>
 <tr>
-<th>关键判断</th>
-<th>宽屏线索</th>
-<th>窄屏检查</th>
+<th>功能</th>
+<th>会改变什么</th>
+<th>需要保护的独立结果</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>我在处理文件还是其中一句</td>
-<td>文件名、图标、缩进、整行文本</td>
-<td>按钮出现后，父子层级能否一眼分清</td>
+<td>按名称浏览</td>
+<td>眼前清单的次序</td>
+<td>讲解手册的实际顺序</td>
 </tr>
 <tr>
-<td>这两句究竟差在哪儿</td>
-<td>每处结果前后的完整文字</td>
-<td>只有末尾不同，能否在执行前读到区别</td>
+<td>只看未核对</td>
+<td>当前可见的资料</td>
+<td>跨筛选累计的八份选择</td>
 </tr>
 <tr>
-<td>当前动作会改几处</td>
-<td>文件旁的数量和下方展开的结果</td>
-<td>收起后再聚焦按钮，能否取得对应数量</td>
+<td>调整讲解顺序</td>
+<td>交给讲解员的阅读次序</td>
+<td>校对人员正在使用的浏览方式</td>
 </tr>
 <tr>
-<td>上一处已经改好了吗</td>
-<td>命中总数、文件内计数、右侧差异</td>
-<td>行往上补位后，是否还能辨认刚处理的对象</td>
+<td>导出所选</td>
+<td>生成一份交付文件</td>
+<td>导出范围能与已选清单逐项核对</td>
 </tr>
 </tbody></table></div>
-<p>把表中第三项交给研发时，我会先说明目的，再谈形式。若文件级操作能在聚焦时说明文件名和匹配数，列表平时可以保持紧凑。如果核对数量是每次都会发生的动作，藏进悬停提示就会让人反复等候，值得直接给数字留位。两者的成本要用一段连续工作来比较。</p>
-<h3 id="section-14">换成键盘，再走一遍</h3>
-<p>视觉稿里用一条线分开的两组操作，键盘用户未必经过这条线。拿掉鼠标以后，试着逐步记录自己每次移动焦点都知道些什么。落到第一个操作时，能否知道属于哪一块？从一条结果移到文件名时，能否分辨动作已经变了？这一条消失以后，接下来按键会作用在哪儿？</p>
-<p>对于网页上的组合工具栏，<a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/">W3C 的工具栏模式</a>给出一种具体做法。用可识别的工具栏名称说明这一组的用途，Tab 负责进出，组内可用方向键在控件间移动。如果某个输入框自己需要左右键移动插入点，设计还要避免让同一个按键同时负责离开输入框。</p>
-<p>这套做法有明确适用对象。上面那棵可以展开的搜索结果树，仍要考虑父项、子项和展开状态，不能因为行尾有两个按钮就把整棵树当作一排工具栏。真正能迁移的是检查顺序。先确定人在这一刻操作的是哪种对象，再决定如何进入、如何在内部移动、完成后回到哪里。分组的边界要能用眼睛看出来，也要能在操作过程中感受到。</p>
-<h2 id="section-15">八、换到实际项目，怎样从一张功能清单走到布局决定</h2>
-<p>沿着摄影展再往下走一步。假设现在要为校对人员设计一页送印前的检查工具。这个练习只给工作条件，先不画图。</p>
-<p>同事要核对一批展签，按展厅依次看，也会只看尚未确认的稿件。看到可疑的地址，要对照上一版，必要时把这一份退回修改。确认无误的几份可以交给印务。有人要把列表按作品名称排，方便和纸质清单逐条对照。负责现场布置的人则要求，最终打印的展签必须按上墙顺序装箱。</p>
-<p>现在功能清单上有两项都叫「排序」。要不要合成一个？</p>
-<h3 id="section-16">先找一个两种顺序必须不同的时刻</h3>
-<p>校对员拿着按作品名称排列的登记表，正在打最后一遍勾。楼下印务等着按展墙顺序分装。两边都在看同一批展签，各自需要的顺序都合理。这个时刻就足以说明，数据里至少要能保留两种顺序，界面也需要让人区分它们。</p>
-<p>如果访谈时只问「平时喜欢按什么排序」，两个人一个答名称，一个答展墙，很容易被整理成同一个下拉框里的两项选择。追问「你换了顺序，哪一份结果应该跟着变」，分歧才真正出现。这比收集偏好更能帮助设计师决定控件的归属。</p>
-<p>可以把这个问题稍微改一下，用到别的工作里。「我把这一列隐藏，同事导出的表还要有它吗？」「我调大眼前的字，打印出来也要变大吗？」「我只看待确认的内容，交付时已经确认的部分还在吗？」这样问，谈话就从控件长什么样，转到了用户希望保留哪些独立的结果。</p>
-<h3 id="section-17">把每项功能写到能看出后果为止</h3>
-<p>我会把原来写着「排序」的一张卡片拆成两张，和筛选、对照、送印放到同一张表里。卡片上保留用户工作时会说的话。下一列写下他要看着什么才能做决定。最后一列写清一件尤其不能连带改变的事。</p>
+<p>如果「导出」一行没人写得出范围，先确认导出全部、当前筛选结果还是已选项。三种答案各自有一个合适的邻居，分别是资料库、筛选条件和已选数量。<strong>一个按钮的归属，有时取决于需求里省略的宾语。</strong></p>
+<h3 id="section-12">第二步，把操作放回任务发生的时刻</h3>
+<p>没有勾选时，新增资料和浏览顺序可以共用标题行。新增用动词说明点击后的动作，浏览顺序直接显示当前值，靠近「只看未核对」。即使三项控件高度一致，用户也能从文字和间距读出一项用于创建，另两项说明当前看到的内容。</p>
+<p>选中第一份资料后，再决定导出和删除如何出现。两者都跟着当前选择走，适合共享「已选」这份说明。不过两者对错误的容忍度不同。漏导一份往往可以重做，误删一份的代价取决于能否恢复。若删除难以恢复，我会在选择区域保留导出主入口，将删除放进有明确对象说明的更多菜单，并在执行前允许核查所选内容。</p>
+<p>讲解顺序则需要单独处理。这里有一个仅靠拉开距离解决不了的冲突。列表正按名称排列时，用户把 C 拖到 A 前面，界面究竟应该让它留在新位置，还是立即按字母排回去？前者破坏当前排序承诺，后者让拖动看起来失效。</p>
+<p>比较稳妥的方案是提供「编辑讲解顺序」入口。进入后展示实际讲解次序，允许拖动。完成后回到原先的核对视图，保留浏览条件，并说明已更新讲解手册。多出一步的代价是进入和返回需要操作，收益是拖动时看见的顺序与最终交出去的顺序一致。</p>
+<h3 id="section-13">第三步，用同一个困难比较排法</h3>
+<p>现在只比较「已选 8 份，当前可见 3 份」这个状态。固定文案、屏幕宽度和可用功能，改变选择工具与浏览工具的组织方式。</p>
 <div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
 <thead>
 <tr>
-<th>工作目标</th>
-<th>同时看什么</th>
-<th>保持不变</th>
+<th>方案</th>
+<th>哪种工作更顺手</th>
+<th>应重点检查的风险</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>按作品名排，方便勾清单</td>
-<td>列表名称、当前排列依据</td>
-<td>印务收到的装箱顺序</td>
+<td>同一行，浏览条件与已选操作分居两侧</td>
+<td>在宽屏上频繁筛选和挑选</td>
+<td>误把可见三份当作导出范围</td>
 </tr>
 <tr>
-<td>只看还没确认的稿</td>
-<td>筛选条件、剩余数量</td>
-<td>之前选定的送印范围不能悄悄改变</td>
+<td>保留浏览行，另起一行显示已选数量和操作</td>
+<td>跨多个条件累计挑选</td>
+<td>工具行出现时推动列表，下一次点击错位</td>
 </tr>
 <tr>
-<td>看看这一张上次写在哪儿</td>
-<td>当前展签、上一版、差异位置</td>
-<td>两个版本的内容</td>
-</tr>
-<tr>
-<td>这份退回去改</td>
-<td>具体稿名、待修正的句子、接收人</td>
-<td>同批其他展签的确认状态</td>
-</tr>
-<tr>
-<td>按展墙顺序交给印务</td>
-<td>交付清单、份数、首尾几张的顺序</td>
-<td>校对员眼前的阅读顺序</td>
+<td>进入独立的已选清单再导出</td>
+<td>交付前要逐项核对名称和先后</td>
+<td>多一步往返，回去补选时可能丢失位置</td>
 </tr>
 </tbody></table></div>
-<p>最后一列很容易引发一次真正有用的争论。筛选之后，要不要保留刚才勾选的稿件？如果大家都习惯跨展厅挑选，筛掉上一厅就把已选项清空，会白费前面的工作。反过来，若工作人员以为只会交出眼前这批，保留看不见的选择又会带来误送风险。</p>
-<p>要让这个决定落地，可以给出一组具体数字。假设先选了八张，换一个筛选条件，眼前还看得到其中三张。此时让同事各自写下，点击送印会送几张。有人答三，有人答八，先不用调按钮颜色。团队连用户将得到什么结果都没约定好，任何一版视觉稿都可能在掩盖分歧。</p>
-<p>在这个练习里，我选择支持跨展厅连续挑选。已选八张保留，送印入口旁写明「已选 8 张，其中 5 张不在当前列表」，允许先查看全部已选稿件。这样，筛选和列表排列可以归在一起，送印则跟着已选清单走。若实际业务限定每次只能交一个展厅，就应该在切换展厅时先处理原来的选择，不能照搬这个方案。</p>
-<h3 id="section-18">用同一组工作条件比较三种排法</h3>
-<p>第一种，同排，分成两组。列表左侧放筛选和浏览顺序，右侧放已选数量、查看已选和送印入口。靠近列表的一组负责调整眼前所见，靠近数量的一组负责处理选中的材料。校对员在宽屏上反复挑选时，两个数字可以同时看见，手也不用离开列表太远。</p>
-<p>这种排法最容易出问题的地方，在于人可能把同一排上的筛选条件读成右侧操作的范围。特别是筛选后只剩三张，右边又只写「送印」，看得见的三张很容易成为默认答案。若要保留这一行，我会优先保住「送印 8 张」这样的完整表达，哪怕因此要把不常用的显示选项往菜单里收。</p>
-<p>第二种，把操作放进一个跟随选择出现的区域。平时列表上方只留浏览工具，选中第一张后，在稳定的位置显示已选数量和送印动作。这样更容易说明，动作随选择而来。它适合平时大部分时间只读，偶尔才集中交付的工作。代价是还没选择时，看不到后续能做什么。第一次来的同事如果找不到从哪里开始，需要在选择处补一条能读懂的提示。</p>
-<p>第三种，单独核对交付清单。校对页只负责挑选，进入清单才能调整装箱次序、核查遗漏和交付。它多了一步，却能同时摆出原本藏在不同筛选条件下的八张稿。对要把材料交到另一拨人手里的工作，这一步有明确产出。若只是给自己临时打一份校样，每次强制进入清单就显得沉重。</p>
-<p>按前面的工作条件，我会在校对页保留同排的两组，右侧入口写成「核对已选 8 张」，最后的送印放到清单里。这里组合了第一种和第三种。人还在挑选时，两组数字有必要放在一起看。准备交付时，最重要的参照换成了完整清单，原来的筛选条件反而可能误导人。界面该跟着这一处变化重新分组。</p>
-<h2 id="section-19">九、评审时，怎样知道到底是哪一组出了问题</h2>
-<p>把两版稿子并排给人看，问更喜欢哪个，容易收到「这个舒服一点」「另一个比较清爽」的回答。我更想知道，哪一版让人在关键时刻多做了错误的推断。准备一次短走查，可以先用图 16 那样的场景热身。</p>
-<p>把操作前的画面给同事看。告诉他展厅搬了，集合点没搬，请他指出下一步准备按哪里。不要提示左侧有单行按钮。等他指出入口，再请他说出操作之后第九行和第十行会分别写什么。最后让他实际执行，指出哪里能确认结果。三次回答分开记。</p>
-<p>有人一直在上方找按钮，没看到结果行里还有操作。有人直接指对了按钮，却认为右边列出的两处都会修改。还有人事前判断完全正确，执行后看到集合点的绿色候选文字，以为也被改了。这些都是为了准备走查而设想的表现，分别对应入口发现、作用范围和结果反馈。只记一个「替换遇到困难」，下轮就不知道该改哪里。</p>
-<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
-<thead>
-<tr>
-<th>走查表现</th>
-<th>先试什么</th>
-<th>哪些反例值得追查</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>一直在全局入口附近找</td>
-<td>让局部动作在结果行上更早可见</td>
-<td>指给他看后，仍觉得那是文件级操作</td>
-</tr>
-<tr>
-<td>指对了入口，却预测会改两处</td>
-<td>把对象和数量写进操作说明，同时标出当前行</td>
-<td>能复述说明，仍把右侧所有差异当成执行范围</td>
-</tr>
-<tr>
-<td>改完一处，以为另一处也生效了</td>
-<td>区分已经写入的正文与仍待处理的预览</td>
-<td>不看预览、只读原文时也分不清两句话的业务含义</td>
-</tr>
-<tr>
-<td>同一位置连续误点</td>
-<td>让处理结果短暂保留，观察下一次定位</td>
-<td>列表没有移动时仍连续点击，用户在等第一次响应</td>
-</tr>
-</tbody></table></div>
-<p>最后一行尤其值得保留。连续点两下这个现象，可能源于两条结果补位，也可能源于第一次点完没有反应。要分辨它们，得把第一次点击、界面反馈和第二次点击的先后看清。前一种值得试着稳定列表，后一种要先让用户及时知道操作已经收到。两个方向都会影响下一版的布局和状态，不能靠一张静态截图替团队做决定。</p>
-<h3 id="section-20">怎样比较一条分隔线有没有价值</h3>
-<p>假如团队最想知道的仍然是四个按钮中间要不要加线，就让两版只差这一条线。文案、图标、按钮次序和可点击面积都保持一致。要是这一版顺带换了图标，另一版又补了文字，最后很难把变化归给分隔线。</p>
-<p>给每个人一个他没做过的任务，先看第一次在哪里找，再记录有没有漏看另一种选择。若同一个人必须看两版，可以调整先后顺序，用难度相近的另一份材料，单独记下他是否已经记住位置。熟悉快捷键的人也值得观察，不过要分开记录他是靠位置、名称、快捷键，还是靠分组认出来的。</p>
-<p>走查记录里，我会同时保留首次选对的人数、操作前能准确说出结果的人数，以及误操作之后有没有自行发现。时间从读完任务到找对入口单独记，再从找到入口到确认结果单独记。有人慢在认真核对两处地名，把这段时间也当作寻找成本，就可能奖励一版让人更快跳过核对的设计。</p>
-<p>如果两种排法下大家都能找到两个加号，却反复把文件建错目录，这次评审就已经有了值得执行的结论。先保留原来的排列，去检查新建时父目录是否可辨。要是找入口的人持续漏掉新建文件夹，加线后能发现，再回到真实宽度核对这条线有没有挤掉目录名。几次走查可以帮助定位问题，不能据此承诺对所有人都能提升多少效率。</p>
-<h2 id="section-21">十、把分组决定写成同事能接手的一段话</h2>
-<p>一份设计说明如果只写「同类功能放在一起，组间加大间距」，下一位接手的人遇到新需求，还得从头猜一遍什么叫同类。可以把刚才的送印决定写得更清楚一些。</p>
-<blockquote>
-<p>校对人员会跨展厅挑选稿件。筛选和按名称排列只改变当前列表，切换筛选后保留已选项。列表上方可同时放浏览工具和已选清单入口。入口始终标明已选总数，有隐藏项时说明数量。进入清单后按装箱顺序核对，再送印。窄屏放不下时，清单入口可以另起一行，数量跟入口一起移动。</p>
-</blockquote>
-<p>这段话里没有规定组间距是多少，却给后续接手的人留了判断依据。要加「只看有批注的稿件」，它和筛选一起走。要加「导出已选稿件」，它和已选数量一起走。要加「按当前顺序生成装箱单」，就得重新讨论。它第一次把前面刻意分开的两种顺序连在一起，会改变原有约定。</p>
-<p>回到开头的竖线。我仍然会把两个加号留在一起，也愿意让刷新和折叠待在同一行。更值得我在交稿前亲手试一次的，是选中一份旧稿，新建另一份，看看自己能不能在按下回车前说准它会落到哪里。</p>
-<p>下一次觉得两个功能放在一起有点奇怪，试着替用户补完一句话。</p>
-<p><strong>「它们挨得这么近，我以为……」</strong></p>
-<p> 如果后半句是「我可以在这里选文件或文件夹」，分组帮人发现了选择。如果后半句是「我以为预览里的两处都会改」，就找到了一个具体的误解。知道这句话错在哪儿，才知道该移动按钮、补上对象、保留参照，还是干脆让这一行维持原样。</p>
+<p>按当前假设，我会选第二种，并让「已选 8 份」可以展开查看，其中五份标明不在当前筛选结果内。理由是校对员还要继续改筛选条件，若照搬图 8 的工具栏替换方式，原来的筛选入口可能在第一次勾选后就消失。两组操作需要同时可用，这足以改变布局。</p>
+<p>如果工作变成每次只交付一个展厅，离开当前展厅就必须完成交接，保留跨展厅选择反而容易混入错误资料。这时应先明确切换展厅怎样处理未完成选择，再重做比较。前一版最有价值的便利，可能恰好是下一版最需要限制的行为。</p>
+<h2 id="section-14">如何检验分组有没有帮助用户</h2>
+<p>静态稿适合检验入口是否容易找到。若要验证分组会不会让人误判后果，至少要准备前后两个状态。以资料清单为例，可以把下面三项任务交给没有看过设计说明的人，先不解释怎样操作。给不同的人试不同排法时，保持名单、初始顺序、已选数量和任务用语一致。若有人试过第一版就记住了资料的位置，可以在下一轮换一批名称相近、数量相同的材料，避免把熟练之后的表现全归功于布局。</p>
+<h3 id="section-15">找入口</h3>
+<p>「明天要带参观者沿展墙走一圈，第一站换成作品 B。请把它调到讲解手册最前面。」记录对方先去找浏览排序，还是找到讲解顺序。如果他先打开排序菜单，可以追问他原以为调完后谁会看到变化。这有助于区分两种困难。他可能理解两份顺序的区别，只是期待入口放在一起。也可能一直以为清单的先后就是手册的先后。前者可以补入口，后者需要给两种顺序明确命名。</p>
+<h3 id="section-16">预测结果</h3>
+<p>请对方在第一次筛选中挑好八份资料，随后切换条件，让列表中只剩三份已选资料可见。等他找到导出按钮，先请他指出即将交出去的是哪几份，再允许执行。只答出「八份」还不够。若他说不出另外五份在哪里核对，界面解决了数量提示，复核路径仍然有缺口。</p>
+<h3 id="section-17">检查变化</h3>
+<p>让对方按名称浏览，再新增一份按字母应当排在中间的资料。观察保存后他先去哪里找，能否解释为什么会出现在那里。若他准确预测了位置，却因列表没滚到目标而重复新建，优先补充新增后的定位反馈。再调整工具栏分组，可能碰不到真正的困难。</p>
+<p>这三项任务分别检查了能否找到、能否预判和能否核实。记录时保留第一次选择、执行前的解释和最后的实际结果。即使两版设计最后都能完成任务，也可能只有一版让人从头到尾知道自己正在改什么。对涉及共享内容、批量操作和难以恢复的数据，这种差别比快一两秒更值得追查。</p>
+<p>回到开头，新建和排序可以共用一行。决定它们要不要靠得更近，可以看用户在新建时是否需要参考当前排序。决定它们要不要共用一种控件样式，则要看用户能否分清一次性命令和持续生效的规则。</p>
+<p>评审时，把两张外观相似的方案都推进到新增 A0 的那一步。一张让它留在末尾，另一张让它插入第二行。如果界面事先没有给出任何线索，两张稿子却都能被解释为「符合预期」，需要补上的就是那条始终没有说清楚的排序规则。</p>
 <hr>
-<p>文中截图取自 macOS 上的 Visual Studio Code 1.151.1，使用浅色主题与独立配置。可<a href="assets/article-media/vscode-function-grouping/gallery.zip" download="gallery.zip">下载摄影展文字样稿</a>，解压后用 VS Code 打开 gallery 文件夹。要复看图 16，可在跨文件搜索中查找「三层东厅」，把「一层南厅」填入替换框，展开「展签.md」后点「展厅」这一行的文字。先看预览，再决定是否替换。</p>
+<p><em>图 1 至 3、8、9 为 Chrome 159 桌面版书签管理器，图 4 至 7 为 Visual Studio Code 1.151.1。均在 macOS 独立配置中实测截图，展览资料为示例。文末资料清单是用于比较布局的设计练习。</em></p>
 </div></article></main>
 <footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
 </body></html>
