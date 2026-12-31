@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的编辑器布局：片段、命令和设置为什么放在不同位置</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-08">2026.12.08</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　信息架构　·　编辑器布局　·　代码片段　·　操作作用域　·　阅读设置</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的编辑器布局：片段、命令和设置为什么放在不同位置</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-08">2026.12.08</time></span><span class="reading-time">预计阅读 25 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　信息架构　·　编辑器布局　·　代码片段　·　操作作用域　·　阅读设置</p></div><div class="article-content porter-article">
 <p>在 VS Code 里，想插入一段循环模板，可以从命令面板挑选，也可以在光标处输入几个字符等候补全。想看某个函数的参数，鼠标停在函数名上便有解释。到了整理代码，编辑器右键菜单又提供格式化。调整字号时，用户进入的是另一个带搜索和作用域的设置页面。这些行为都发生在一次编辑工作里，有的入口贴着代码，有的出现在工作台上方，有的被放进独立页面。</p>
 <p>这组位置差异，首先解释了每个功能处理的对象。片段供人选择内容，插入要确定目标与落点；悬浮解释依附于一个具体符号；格式化需要知道要改一段还是整份文件；字号管理的是编辑器呈现，设置保存到哪里则决定谁会受到影响。决定入口放在哪一边、哪一层之前，可以先问用户此刻手里已有哪条线索，又有哪些判断仍需要界面帮助。</p>
 <p>前两篇分别研究了小地图为什么靠近代码右缘，以及一次长距离定位后怎样回到原段。本文继续考察编辑任务中更短的往返：暂时离开文字去找材料、查证、执行命令或调整阅读条件，再回到刚才想写的地方。小地图处理文件的空间位置，编辑辅助还需要保住文件身份、目标范围和继续输入的位置。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-minimap-layout.html">《Visual Studio Code 的编辑器小地图》</a> · <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-long-file-navigation.html">《长文件定位与回程》</a></p>

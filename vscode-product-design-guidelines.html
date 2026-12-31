@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的产品设计规范：一条设计说明怎样成为团队规则</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-15">2026.12.15</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：产品设计规范　·　设计说明　·　Visual Studio Code　·　体验一致性　·　视觉语言　·　设计验收</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的产品设计规范：一条设计说明怎样成为团队规则</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-15">2026.12.15</time></span><span class="reading-time">预计阅读 29 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：产品设计规范　·　设计说明　·　Visual Studio Code　·　体验一致性　·　视觉语言　·　设计验收</p></div><div class="article-content porter-article">
 <p>假如你在设计稿旁写了一句「文件改名后弹出确认框，点击确定更新引用，点击取消则不做修改」，研发拿到这句话，可能马上就会问你，取消之后，文件名要不要改回去？</p>
 <p>这个问题很容易被忽略。设计稿上只有一个弹窗，这次流程却涉及两件有先后关系的事。用户先给一个文件换了名字，编辑器随后询问，要不要顺便修改其他文件里用到这个名字的地方。此时的「取消」，可能指放弃第二件事，也可能被理解为撤销刚才发生的一切。</p>
 <p>把这次操作写清楚，是一份设计说明的工作。过一周，另一位设计师接手文件移动功能，遇到了几乎相同的疑问。他需要判断哪些改动已经生效，哪些需要另行征求同意，用户拒绝以后还能保留什么。<strong>产品设计规范的价值，在于让后来的人遇到相似问题时，有依据做出一致的决定，也知道情况变到什么程度应该换一种处理。</strong></p>

@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的工作台布局设计：用户任务如何决定功能分区、空间分配与操作路径</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-18">2026.12.18</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：工作台布局　·　交互设计　·　信息架构　·　空间分配　·　认知负荷　·　可用性测试</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的工作台布局设计：用户任务如何决定功能分区、空间分配与操作路径</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-18">2026.12.18</time></span><span class="reading-time">预计阅读 30 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：工作台布局　·　交互设计　·　信息架构　·　空间分配　·　认知负荷　·　可用性测试</p></div><div class="article-content porter-article">
 <p>在 VS Code 里跨文件搜索一个词，默认会在左侧看到结果。点开其中一条，右边就能读到对应的代码。假如要查清五个文件里同一个词的用法有什么不同，VS Code 还提供了另一个去处。整份搜索结果可以进入编辑区，像一个文件那样占有自己的标签页，连同匹配行前后的代码一起展开。</p>
 <p>同一批信息，为何值得安排两种位置？找文件时，读到足以辨认目标的几个字就可以离开。比较用法时，一条结果上下各两行的内容，可能恰好决定了该改哪一个文件。<strong>工作台布局中最重要的判断，是用户做下一步决定时，手边还需要留着什么。</strong> 这个判断会影响两个区域应该轮流出现还是同时出现，也会影响谁能多占一些空间。</p>
 <h2 id="section-1">一、把问题列表移到左侧，能多看见什么</h2>

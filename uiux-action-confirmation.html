@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>UI/UX 设计中的操作确认：什么时候需要二次确认，什么时候应该允许撤销？</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-28">2026.12.28</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：操作确认　·　错误预防　·　撤销　·　习惯化　·　可逆性　·　Visual Studio Code</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>UI/UX 设计中的操作确认：什么时候需要二次确认，什么时候应该允许撤销？</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-28">2026.12.28</time></span><span class="reading-time">预计阅读 17 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：操作确认　·　错误预防　·　撤销　·　习惯化　·　可逆性　·　Visual Studio Code</p></div><div class="article-content porter-article">
 <p>编辑在一份影展参观指南里，把三处「西馆」全部改成了「东馆」。他发现其中一处不该改，按了一次撤销。屏幕上三处都变回了西馆。现在从文件夹里取出这份指南，作为附件发给同事，对方会读到哪个馆？</p>
 <p>在 Microsoft Visual Studio Code（下文简称 VS Code）里，我用两份相同的指南做了测试。从文件夹直接取用，一次读到西馆，另一次读到东馆。差别始于用户从哪里发起替换。两条路径中，恰好有一条会在执行前要求确认。</p>
 <p><strong>当我们准备用撤销代替二次确认时，要先说清楚，撤销能把谁手里的哪一份内容恢复到什么状态。</strong> 如果发现错误时仍来得及完整恢复，可以优先考虑直接执行并允许撤销。如果错误可能在被发现前就影响别人，应该把关键的核对机会放到执行之前。</p>

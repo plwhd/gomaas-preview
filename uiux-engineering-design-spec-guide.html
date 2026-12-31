@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>UI/UX 与工程协作设计说明详解：从需求到验收</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-04">2026.12.04</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：设计交付　·　工程协作　·　Given–When–Then　·　验收标准　·　无障碍</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>UI/UX 与工程协作设计说明详解：从需求到验收</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-04">2026.12.04</time></span><span class="reading-time">预计阅读 30 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：设计交付　·　工程协作　·　Given–When–Then　·　验收标准　·　无障碍</p></div><div class="article-content porter-article">
 <p>订单后台里，「待处理」列表混进了一笔已经取消的订单。这个故障曾出现在本站讨论 VS Code 与 Codex 工作区布局的案例里。开发者需要对照 <code>filter.ts</code> 的筛选规则与 <code>status.ts</code> 的状态定义。但即使找到了代码，如果任务只写「修复待处理筛选」，仍可能有两种改法：去掉已取消订单，或将筛选收窄到某一个状态值，连退款后已恢复待处理的订单也一起排除。两种改法都可能让取消订单从演示里消失。写清哪类订单应当留下，才能判断修复是否完整。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/workbench-workflows.html">《从编辑到审阅：VS Code 与 Codex 的工作区布局》</a></p>
 <p>本文依照《通用 UI/UX 与工程协作设计说明规范》的原有顺序，从文档元数据与版本控制讲到背景与需求、架构与流程、交互与视觉，再到原型与交付。全文用同一个订单故障说明，怎样把「修好筛选」变成各方能理解、实现和验收的约定。原案例给出故障和相关文件。为便于示范，本文补充了具体订单、用户回程、网络故障和权限条件，作为说明用数据与设计假设。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/uiux-engineering-design-spec.html">原文《通用 UI/UX 与工程协作设计说明规范》</a></p>
 <h2 id="section-1">一、文档元数据与版本控制（Metadata &amp; Versioning）</h2>

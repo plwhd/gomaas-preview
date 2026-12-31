@@ -32,7 +32,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>制作一个动态镜头的用户旅程：Houdini 的工作区体验设计</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-26">2026.11.26</time></span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：Houdini　·　用户旅程　·　工作区设计　·　交互设计　·　节点工作流　·　Solaris</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>制作一个动态镜头的用户旅程：Houdini 的工作区体验设计</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-26">2026.11.26</time></span><span class="reading-time">预计阅读 30 分钟</span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：Houdini　·　用户旅程　·　工作区设计　·　交互设计　·　节点工作流　·　Solaris</p></div><div class="article-content porter-article">
 <p>一批彩色糖球从杯口上方落下。有的留在杯里，有的弹到地面。做这个镜头的人先要决定杯腹鼓起多少，再决定糖球从哪里掉下、会撞到什么，最后才轮到观众从哪个角度看见它们。成片里只有一只杯子，制作时却有好几个关于杯子的问题。屏幕上能看见它，模拟是否已经把它算进去了？杯口明明敞开，糖球为什么停在上面？导演想换回昨天的杯型，已经调好的灯和机位还要再做一遍吗？</p>
 <p>SideFX 的《Houdini 22 Foundations · Welcome to Houdini》把这些问题放进同一个练习。前半段做杯子和糖球，后半段拍摄、打光、渲染，最后客户要求把圆糖换成蛋形糖。沿这个过程观察，软件有几处设计特别值得细看。它允许人用最接近创作意图的方式动手，又把动作留在可以重新找到的位置。更困难的是，当用户以为已改对，屏幕也给出了一个貌似合理的结果，工作区有没有办法告诉他，此刻看见的究竟是哪一份结果？</p>
 <figure style="margin:1.5rem auto;max-width:2548px"><a href="assets/article-media/houdini-shot-journey/fig-01.webp" target="_blank" rel="noopener" aria-label="放大图 1"><img src="assets/article-media/houdini-shot-journey/fig-01.webp" width="2548" height="1372" alt="成片造型示意。留意杯口内的糖、散落在杯脚周围的糖和它们在画面中的重叠。制作时，这三种视觉关系要分别在建模、模拟与相机视角下确认。" loading="eager" style="display:block;width:100%;height:auto"></a><figcaption>图 1　成片造型示意。留意杯口内的糖、散落在杯脚周围的糖和它们在画面中的重叠。制作时，这三种视觉关系要分别在建模、模拟与相机视角下确认。（SideFX 教材，第 20 页）</figcaption></figure>

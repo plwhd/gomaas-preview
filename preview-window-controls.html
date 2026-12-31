@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>预览窗口的交互设计：从 Godot 与 VS Code 看运行控制、全屏与对象操作</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-13">2026.12.13</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：预览窗口　·　交互设计　·　Godot　·　Visual Studio Code　·　运行控制　·　对象选择</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>预览窗口的交互设计：从 Godot 与 VS Code 看运行控制、全屏与对象操作</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-13">2026.12.13</time></span><span class="reading-time">预计阅读 30 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：预览窗口　·　交互设计　·　Godot　·　Visual Studio Code　·　运行控制　·　对象选择</p></div><div class="article-content porter-article">
 <p>在 Godot 的嵌入运行窗口里，按下暂停，项目仍然可以接收输入。要用鼠标选中画面里的二维节点，还得看工具栏上选的是 Input 还是 2D。</p>
 <p>这两个控件之间的区别，直接关系到预览窗口的布局。暂停决定时间是否继续推进，交互模式决定下一次点击交给谁。一个人停住画面，准备查看刚才发生了什么，如果把这两件事当成同一件，第一次点击就可能改变原本想要检查的现场。</p>
 <p>Visual Studio Code 的调试工具栏提供了另一个观察角度。同一段程序停在同一行，调试按钮浮在编辑区上方时可以直接点到。把它们停靠在侧栏里，再收起侧栏，代码仍然高亮，停止按钮却一起消失了。<strong>一个控件放进哪个区域，也就继承了这个区域何时出现、何时收起的规则。</strong></p>

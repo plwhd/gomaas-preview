@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>长文件定位与回程：代码阅读工作台的交互设计</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-07">2026.12.07</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：编辑器　·　交互设计　·　文件内导航　·　操作反馈　·　异常恢复</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>长文件定位与回程：代码阅读工作台的交互设计</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-07">2026.12.07</time></span><span class="reading-time">预计阅读 15 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：编辑器　·　交互设计　·　文件内导航　·　操作反馈　·　异常恢复</p></div><div class="article-content porter-article">
 <p>评审一份策略文件时，读者可能临时跳到后面查一条规则，再回来接着核对当前段落。第一次跳转只解决了「找到目标」。整段工作还取决于读者能否辨认落点，并带着原来的上下文继续读。文件在这段时间里若有更新，工作台还要说明原位置是否仍然可靠。</p>
 <p>这个案例从 <a href="vscode-minimap-layout.html">VS Code 小地图的布局实测</a> 出发，设计一套独立的桌面代码阅读工作台。方案把探索、精确定位和返回分开，规定每次操作改变哪项状态，怎样反馈，以及在原位置已变化时由谁决定下一步。</p>
 <p><a href="assets/article-prototypes/vscode-long-file-navigation.html">打开交互原型</a>。可以先滚到样例文件中段，点击「标记段首」，输入 <code>compactMode</code> 并按 Enter，再点「返回阅读位置」。如果想看异常分支，完成一次远距离跳转后展开「验证异常分支」，模拟移除原位置。</p>

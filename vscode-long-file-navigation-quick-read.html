@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>长文件定位与回程：400 字速读</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-11">2026.12.11</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　编辑器导航　·　长文件　·　阅读回程　·　交互设计</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>长文件定位与回程：400 字速读</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-11">2026.12.11</time></span><span class="reading-time">预计阅读 1 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　编辑器导航　·　长文件　·　阅读回程　·　交互设计</p></div><div class="article-content porter-article">
 <p>代码评审常有一个往返任务：读到一半，跳到远处核对规则，再回到原段继续比对。文章从 VS Code 小地图的布局实测出发，提出一套独立的编辑器设计，把<strong>探索、精确定位和返回</strong>交给不同入口。</p>
 <p>右侧概览提供全文的位置线索，适合只记得大致位置时使用，也能保留左侧行号和代码的阅读起点。知道行号或关键词时，可以直接定位。窄窗收起概览，把宽度还给正文，同时保留行号跳转、查找和返回。</p>
 <p><strong>返回依赖当前文件的导航历史。</strong> 普通滚动和拖动预览不写入历史，确认跳转并实际移动后才记录出发位置。返回时恢复原段的阅读位置，保留用户主动设置的比对标记。如果文件更新导致原位置失效，界面提示「原位置已变化」，由用户选择查看附近或留在当前段落。</p>

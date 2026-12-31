@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的问题诊断设计：当程序没有按预期运行时，界面如何帮助用户找到原因</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-18">2026.12.18</time></span><span data-article-version>版本：<span lang="en">V2</span></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Visual Studio Code　·　诊断设计　·　信息架构　·　视觉层级　·　操作反馈　·　可用性测试</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的问题诊断设计：当程序没有按预期运行时，界面如何帮助用户找到原因</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-18">2026.12.18</time></span><span class="reading-time">预计阅读 38 分钟</span><span data-article-version>版本：<span lang="en">V2</span></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Visual Studio Code　·　诊断设计　·　信息架构　·　视觉层级　·　操作反馈　·　可用性测试</p></div><div class="article-content porter-article">
 <p>相册停在第 1 张。点一次「下一张」，直接到了第 3 张。回到第 1 张，按一下键盘上的右方向键，这次看到了第 2 张。</p>
 <p>如果只能把一条信息带回编辑器，我会带上「方向键能翻到第 2 张」。那次成功的操作给了我们一个比较的起点。两条路从哪里开始走得不一样？找出这个位置，往往比盯着最后那个错误的数字更有用。</p>
 <figure style="margin:1.5em 0"><a href="assets/article-media/vscode-diagnosis/output.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-diagnosis/output.png" alt="VS Code 调试控制台输出两行结果。下一张按钮从第 1 张到第 3 张，向右方向键从第 1 张到第 2 张，两行都指向 album.js 第 26 行" width="1440" height="833" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1。按钮到了第 3 张，方向键到了第 2 张。两行右侧都是 album.js:26。先想一想，顺着右边的链接能找到什么？ <a href="assets/article-media/vscode-diagnosis/output.png">查看原尺寸</a></figcaption></figure>

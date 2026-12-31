@@ -32,7 +32,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Houdini 的信息架构：从工作区导航到跨流程定位</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-04">2026.12.04</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Houdini　·　信息架构　·　UI/UX　·　上下文导航　·　节点编辑器　·　Solaris</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Houdini 的信息架构：从工作区导航到跨流程定位</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-04">2026.12.04</time></span><span class="reading-time">预计阅读 31 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Houdini　·　信息架构　·　UI/UX　·　上下文导航　·　节点编辑器　·　Solaris</p></div><div class="article-content porter-article">
 <p>一个镜头已经布好灯，客户想把杯子里的圆糖改成蛋形，并让它们再滚一会儿。修改的目标很容易复述，但打开 Houdini，要先判断从哪里下手。左上角显示的是打光后的镜头，右下角是 Solaris 的节点网络，左下角又列着一个名为 <code>gumballs</code> 的场景对象。三处都与糖果有关。点进场景树里的糖果，能核对它在镜头里以什么身份存在，却还没有到决定糖果形状和运动的几何网络。改好了上游的形状，当前镜头也可能继续读取上一次导出的模拟文件。视觉上，界面始终围绕同一批糖果。操作上，用户已经在不同的数据、路径和修改权限之间来回切换。 <a target="_blank" rel="noopener noreferrer" href="https://media.sidefx.com/files/tutorials/h22-foundations-welcome/h22_foundations_welcome_v2.pdf#page=18">SideFX《Houdini 22 Foundations》教材，第 18–19 页</a></p>
 <p>这类任务揭示了 Houdini 信息架构的主要取舍。它允许用户在同一个项目中并行看结果、编辑规则、保留上一次的产物，并决定什么时候把新产物交给下游。相应地，界面必须帮助用户回答三个问题。<strong>我现在位于哪个上下文？我在改哪个对象？哪一份结果会受到这次修改的影响？</strong> 在熟悉的网络里，路径、选择和预览通常就能给出线索。跨模块时，三个答案往往分布在不同窗格，用户得自己把它们拼起来。</p>
 <h2 id="section-1">一、研究问题与分析思路</h2>

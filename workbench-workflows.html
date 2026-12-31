@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>从编辑到审阅：VS Code 与 Codex 的工作区布局</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-22">2026.11.22</time></span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　Codex　·　工作区布局　·　交互设计　·　任务恢复</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>从编辑到审阅：VS Code 与 Codex 的工作区布局</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-22">2026.11.22</time></span><span class="reading-time">预计阅读 18 分钟</span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　Codex　·　工作区布局　·　交互设计　·　任务恢复</p></div><div class="article-content porter-article">
 <p>在 VS Code 里，打开终端跑一次测试，回来时还需要接着改刚才那行代码。在 Codex 里，打开差异看过几行修改，回来时更需要接着讨论刚才那项任务。两个人都离开了主区去查证据，但回来要恢复的东西不同。前者是文件、编辑组与光标所在的位置，后者是任务的目标、工作环境，以及刚刚产生判断的那处变更。主区之所以不同，是因为它们分别保管了用户下一步要用的工作现场。</p>
 <p>仍用一个虚构的订单故障作对照。“待处理”筛选混进了“已取消”的订单，规则写在 <code>filter.ts</code>，状态定义在 <code>status.ts</code>。在 VS Code 中，使用者直接操作文件和命令。在 Codex 桌面端的本地开发场景中，使用者可以把修改委派给代理，再检查实际变更。本文讨论的是这两种工作方式怎样分配屏幕空间。产品文档能确认区域的功能与移动方式，具体位置的取舍是本文根据任务推导的设计解释。</p>
 <h2 id="section-1">一、先区分正在处理的对象、操作权和回程</h2>

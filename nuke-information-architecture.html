@@ -32,7 +32,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Nuke 的信息架构：从合成节点到可交付画面</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-04">2026.12.04</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Nuke　·　信息架构　·　UI/UX　·　节点式合成　·　Viewer　·　Write</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Nuke 的信息架构：从合成节点到可交付画面</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-04">2026.12.04</time></span><span class="reading-time">预计阅读 27 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Nuke　·　信息架构　·　UI/UX　·　节点式合成　·　Viewer　·　Write</p></div><div class="article-content porter-article">
 <p>Nuke 是 Foundry 开发的节点式合成软件，主要用于影视、动画和视觉特效的后期制作。合成师可以把实拍、三维渲染和其他图像素材组合成一个镜头，用节点记录抠像、调色、合并等处理，再将结果输出为图像序列或视频。本文聚焦 Nuke 的合成工作区。 <a target="_blank" rel="noopener noreferrer" href="https://www.foundry.com/products/nuke-family/nuke">Foundry，Nuke 产品介绍</a></p>
 <p>一个绿幕镜头已经合好，审片后要求换背景，人物的动作和处理尽量保留。合成师要找到背景从哪里进来，判断人物边缘的灰线来自前景遮罩、残留绿光，还是新背景衬出来的反差，最后确认送审文件确实来自改好的分支。这个任务的难处在于，<strong>正在修改的节点、正在看的画面和最终写出的文件，可能分别指向三个地方。</strong> Nuke 让它们各自独立，便于在修改上游时盯住下游效果。工作区也因此需要让用户随时认出，这三处什么时候对齐，什么时候各自代表不同的状态。 <a target="_blank" rel="noopener noreferrer" href="https://learn.foundry.com/nuke/content/reference_guide/image_nodes/viewer.html">Foundry，Viewer 节点</a> · <a target="_blank" rel="noopener noreferrer" href="https://learn.foundry.com/nuke/content/comp_environment/rendering/output_write_nodes.html">Write 输出节点</a></p>
 <h2 id="section-1">一、研究问题与分析思路</h2>

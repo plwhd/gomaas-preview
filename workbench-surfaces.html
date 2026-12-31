@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>灰色工作底层与白色内容面板：VS Code 和 Codex 的工作区设计</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-19">2026.11.19</time></span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：UI视觉　·　交互设计　·　工作区　·　VS Code　·　Codex　·　跨区操作</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>灰色工作底层与白色内容面板：VS Code 和 Codex 的工作区设计</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-19">2026.11.19</time></span><span class="reading-time">预计阅读 20 分钟</span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：UI视觉　·　交互设计　·　工作区　·　VS Code　·　Codex　·　跨区操作</p></div><div class="article-content porter-article">
 <p>一块浅灰色的底，一块比它亮的白色内容区，边上再嵌一列导航或工具。这个组合在桌面软件和网页应用里反复出现。它看上去很容易学：外面刷灰，里面刷白，留一点间距，给面板一道边。但把样式照搬到一个产品里，使用者仍然可能打开错文件、跑错验证、关闭面板后找不到原来的位置。表面的区别解决了“这几块分别在哪里”，真正的工作区还要解决“我怎样带着同一个问题从这块走到那块”。</p>
 <p>《界面的空间分层》讨论过工作区、临时浮层和模态操作的范围。这篇只看其中一个更具体的题目：<strong>当一项工作需要在多个区域之间反复往返，界面怎样给每个区域一个清楚的位置，又怎样把这些位置接起来？</strong> VS Code 以文件编辑为中心，Codex 桌面端以任务对话与变更审阅为中心。两者的表面可以看起来相近，但有不同的主要对象、操作权和回程。这些差别比哪一块更白，更能解释为什么要分区。</p>
 <p>下文用同一个虚构故障贯穿两例：订单页的“待处理”筛选误带出已取消订单。判断这项改动是否完成，至少要能解释筛选规则、读到具体修改，并确认针对该故障的验证结果。产品截图用于辨认布局；故障、文件名和步骤中的记录为教学示例。</p>

@@ -32,7 +32,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>声笺的技术选型：本地存储、云端处理与成本控制</h1><p class="article-meta"><span>发布于 <time datetime="2026-10-15">2026.10.15</time></span><span data-article-version>版本：<span lang="en">V1</span></span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：声笺　·　语音转写　·　豆包　·　轻量服务器　·　技术选型　·　产品成本</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>声笺的技术选型：本地存储、云端处理与成本控制</h1><p class="article-meta"><span>发布于 <time datetime="2026-10-15">2026.10.15</time></span><span class="reading-time">预计阅读 6 分钟</span><span data-article-version>版本：<span lang="en">V1</span></span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：声笺　·　语音转写　·　豆包　·　轻量服务器　·　技术选型　·　产品成本</p></div><div class="article-content porter-article">
 <p>声笺 Jotora 是一款以语音记录为主要输入方式的个人工具。它的处理流程是：先保存录音，再进行转写，随后根据原文整理内容。</p>
 <p>这决定了技术上的先后顺序：<strong>记录必须先可靠保留，AI 处理可以随后完成。</strong></p>
 <p>目前，声笺使用 React Native、Expo 和 TypeScript 开发 Android 应用，本地保存记录，云端调用语音识别和文本整理服务。项目没有自行训练模型，也没有在服务器上部署大模型推理。</p>

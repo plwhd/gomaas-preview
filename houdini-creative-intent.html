@@ -32,7 +32,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Houdini 杯身建模中的意图、操作与反馈</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-03">2026.12.03</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Houdini　·　直接操作　·　执行鸿沟　·　评估鸿沟　·　选择模式　·　用户体验五要素</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Houdini 杯身建模中的意图、操作与反馈</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-03">2026.12.03</time></span><span class="reading-time">预计阅读 25 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：Houdini　·　直接操作　·　执行鸿沟　·　评估鸿沟　·　选择模式　·　用户体验五要素</p></div><div class="article-content porter-article">
 <p>杯身已经出现在 Houdini 的视口里。创作者想让它高一点，同时保持杯底贴地。改完高度以后，从斜上方看，杯口好像扁了。此时有两个问题。刚才输入的数值改了杯身的哪一部分？眼前看到的变化，究竟来自几何还是视角？如果软件只给出一张更新后的图，创作者完全可能在已经获得正确结果时继续修改，或者因为画面看起来合理而漏掉真正的偏差。</p>
 <p>《制作一个动态镜头的用户旅程》提到，Houdini 允许人用接近创作意图的方式动手。这句话放到杯身上，可以具体到两次判断。<strong>专业工作区应让用户在操作前预测会改到什么，在操作后找到足以判断结果的证据。</strong> 探索杯身比例、输入确定的分段数、保持杯底贴地、检查某个面是否可编辑，分别是不同的意图。用 Houdini 22 入门教材中的同一个杯身来比较这些决定，可以看到直接操作何时有效，参数与约束何时更贴近任务，以及多视图和选择反馈付出了什么代价。案例取自从空场景到杯身可检查、可选面的阶段。依据包括 SideFX 教材中的界面图、官方帮助和人机交互研究，改稿情境和评估任务是本文推导的假设。 <a target="_blank" rel="noopener noreferrer" href="https://www.sidefx.com/tutorials/h22-foundations-welcome/">SideFX 的 Houdini 22 Foundations 课程</a></p>
 <details style="margin:1.5rem 0;border-block:1px solid var(--line,#ddd);">

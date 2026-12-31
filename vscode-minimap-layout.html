@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的编辑器小地图：为什么把全文概览放在代码右侧</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-07">2026.12.07</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：小地图　·　工作台　·　概览与细节　·　导航　·　编辑器布局</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的编辑器小地图：为什么把全文概览放在代码右侧</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-07">2026.12.07</time></span><span class="reading-time">预计阅读 23 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：小地图　·　工作台　·　概览与细节　·　导航　·　编辑器布局</p></div><div class="article-content porter-article">
 <p>在 VS Code 里读一份长文件时，编辑器正文只显示其中一段。右侧的小地图把相同的代码压缩成纵向概览，并用一块滑块标出当前视口在概览里的位置。点击小地图可以跳到另一段，拖动滑块可以连续调整阅读位置。这个功能写到设置里只是一条开关，真正值得分析的是它占据了哪里。小地图和代码正文并排，换来了随时跨段定位的入口，也从每一行正文里拿走了一部分可用宽度。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/getting-started/userinterface#_minimap">VS Code 官方界面文档</a></p>
 <p>右置的设计价值可以通过两件事观察。第一，小地图属于一个编辑器与它正在显示的文件，和这份代码放在同一个区域，用户比较容易辨认它控制谁。第二，在常见的左对齐代码布局里，把小地图放到右侧，可以保留左边的行号、缩进和正文起点。这个位置决定了新增宽度从何处扣除。窗口宽度充足时，代价经常落在正文右边的留白上。窗口变窄或并排编辑时，代价就更可能落到正在阅读的长行上。</p>
 <h2 id="section-1">研究问题与分析方法</h2>

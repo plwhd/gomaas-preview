@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>VS Code 的活动栏：从工作任务推导一级入口</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-22">2026.11.22</time></span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　活动栏　·　主侧栏　·　交互设计　·　任务恢复</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>VS Code 的活动栏：从工作任务推导一级入口</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-22">2026.11.22</time></span><span class="reading-time">预计阅读 21 分钟</span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　活动栏　·　主侧栏　·　交互设计　·　任务恢复</p></div><div class="article-content porter-article">
 <p>“待处理”筛选里混进了已取消的订单。接到这条反馈时，开发者很可能知道界面上的现象，还不知道规则写在哪。有人先翻目录，有人搜索状态值，有人会先看本地是否已经有别的改动。三个动作都发生在同一个项目里，却需要三份不同的索引。目录按文件归属组织信息，搜索按查询匹配组织信息，源代码管理按文件与版本之间的变化组织信息。VS Code 把打开这三份索引的入口放在同一列。</p>
 <p>这里需要解释两件事。第一，为什么这几项值得占活动栏里的位置，有些同样重要的功能却留在编辑器、菜单或其他地方。第二，为什么把入口移过去会改变工作的流畅程度。答案要从一个动作究竟在改变什么入手。选“搜索”会改变手边用什么视图找代码，真正点击一条命中才可能打开另一处代码。保存文件要作用到文件本身，切换分支会改变项目所处的版本。视觉上都能画成一个图标，实际作用范围有很大差别。</p>
 <p>本文以 VS Code 的常规文件编辑工作台为范围。订单项目和文件名用于示例。哪些区域可以打开、移动或关闭，以微软的文档为准。它们为何适合某种工作方式，是下面要论证的设计判断。</p>

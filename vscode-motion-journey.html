@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>制作一个网页的用户旅程：VS Code 的工作区体验设计</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-25">2026.11.25</time></span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　用户旅程　·　工作区设计　·　交互设计　·　网页制作</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>制作一个网页的用户旅程：VS Code 的工作区体验设计</h1><p class="article-meta"><span>发布于 <time datetime="2026-11-25">2026.11.25</time></span><span class="reading-time">预计阅读 23 分钟</span><span>AI 辅助：<span lang="en">GPT</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　用户旅程　·　工作区设计　·　交互设计　·　网页制作</p></div><div class="article-content porter-article">
 <p>设计师拿到一份折页作品的介绍，要把它做成一个可以打开的网页。页面只需呈现作品名、简介和可展开的作品说明。做到一半，需求稿上加了两条批注：“了解更多”改成“作品说明”，手机上这行文字的上下距离再大一点。<strong>本文研究的是 VS Code 怎样支持设计师把这样的页面要求落实到文件里。</strong> 展开动效只是网页里已有的一处效果。</p>
 <p>这项工作有一个典型的错位：提出要求的人指着<strong>页面上的东西</strong>说话，编辑器组织的却是<strong>文件、文本和修改记录</strong>。网页上只是一行“了解更多”，在项目里却至少有三处相关材料：需求稿记着原话，HTML 决定访客读到什么，CSS 决定这行上下有多宽。一个工作区用起来是否顺手，很大程度取决于人能否在这几种表示之间来回走，还知道自己正在改什么。</p>
 <details id="research-approach" style="background:transparent;margin:1.25rem 0 1.5rem;border-block:1px solid var(--line,#dedadc)">

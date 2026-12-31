@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的工作台设计：界面、命令与反馈如何协同</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-06">2026.12.06</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：工作台　·　信息架构　·　命令入口　·　状态反馈　·　无障碍</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的工作台设计：界面、命令与反馈如何协同</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-06">2026.12.06</time></span><span class="reading-time">预计阅读 7 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：工作台　·　信息架构　·　命令入口　·　状态反馈　·　无障碍</p></div><div class="article-content porter-article">
 <p>复杂工作台最先要回答的是，用户到哪里找对象、从哪里发起操作、怎么知道结果落在了哪里。以故障处理后台为例，值班人员要从告警找到受影响的订单，在查看日志时保留订单上下文，再确认重试针对哪一笔订单。菜单、面板、提示和设置同时参与这条任务链，单看界面截图，很容易漏掉它们之间的关系。</p>
 <p>本文选取 10 份 VS Code 官方资料。每份都说明读什么，以及可以把哪一个设计问题带回自己的项目。文中的订单与故障处理例子是对设计方法的应用。产品与文档入口可从这里进入。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/">VS Code 官网</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs">官方文档总览</a></p>
 <h2 id="section-1">工作台结构与操作范围</h2>

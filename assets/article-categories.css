@@ -145,3 +145,8 @@ html { scroll-behavior: auto; }
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+
+.article-list .reading-time {display:block;text-align:right;margin-top:4px}
+@media(max-width:600px){
+  .article-list .reading-time {display:inline;margin-left:12px}
+}

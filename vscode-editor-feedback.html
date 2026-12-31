@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的编辑反馈：搜索、诊断与变更如何分配注意力</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-06">2026.12.06</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：工作台　·　编辑反馈　·　注意力　·　交互设计　·　状态　·　无障碍</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的编辑反馈：搜索、诊断与变更如何分配注意力</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-06">2026.12.06</time></span><span class="reading-time">预计阅读 27 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：工作台　·　编辑反馈　·　注意力　·　交互设计　·　状态　·　无障碍</p></div><div class="article-content porter-article">
 <p>在 VS Code 的一张编辑器截图里，右上角的查找框显示 <code>pend</code>，代码里有三段字符被着色。第四行的字符底色下面还压着一条红色波浪线。把查找词补成 <code>pending</code>，第四行的底色消失，波浪线仍在。两张截图里的代码相同，变化发生在查找条件。用户正在做一次检索，语言服务则对这段代码提出了另一项判断。屏幕同时保留了两个问题的答案。</p>
 <p>这是工作台需要解决的注意力问题。希望找到一个词时，用户需要看见命中并能继续修改查询。打算排查错误时，需要看到诊断的范围和原因。开始审阅版本时，又需要知道新增行相对哪一份内容成立。界面可以让几类信息同时存在，也需要让它们在工作目标变化时交接。值得研究的是，哪一类信息应该留在代码旁，哪一类可以展开，什么条件下又该退出当前视野。 <a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-editor-marks.html">《VS Code 编辑器的视觉标记》</a></p>
 <h2 id="section-1">研究问题与分析材料</h2>

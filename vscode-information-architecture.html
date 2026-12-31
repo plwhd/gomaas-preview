@@ -35,7 +35,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的信息架构：工作台如何组织文件、任务与项目边界</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-04">2026.12.04</time></span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　信息架构　·　工作台　·　多根工作区　·　上下文导航　·　扩展治理</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>Visual Studio Code 的信息架构：工作台如何组织文件、任务与项目边界</h1><p class="article-meta"><span>发布于 <time datetime="2026-12-04">2026.12.04</time></span><span class="reading-time">预计阅读 26 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：VS Code　·　信息架构　·　工作台　·　多根工作区　·　上下文导航　·　扩展治理</p></div><div class="article-content porter-article">
 <p>一个开发者打开 Visual Studio Code，在左侧看见应用和文档两个项目，编辑区已经打开两份同名的配置，底部终端还留着昨天的构建输出。今天的改动是统一一个筛选项的名称：先找到实际定义，再修正文档，验证结果，最后分别检查两个仓库里的差异。这个任务的第一步通常很快，输入文件名，候选就会出现。真正耗时间的是认清候选属于哪里，以及确认下一步会动到哪里。同一个窗口里的目录、打开的文件、会话当前路径和仓库，可以同时有效，也可以分别指向不同地方。 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editing/workspaces/multi-root-workspaces">Visual Studio Code，多根工作区</a> · <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/sourcecontrol/repos-remotes">管理多个仓库</a></p>
 <p>这就是 Visual Studio Code（下文简称 VS Code）值得从信息架构角度研究的地方。它把「工作目标」「信息的位置」「动作的作用范围」分别交给合适的界面组织：活动栏让人切换看问题的角度，编辑器组让正在比较的文档并存，工作区聚合这次会用到的目录，终端与源代码管理则保留自己的执行范围。这样一来，开发者可以在一个窗口中完成完整任务，窗口却无法仅靠一个全局高亮告诉人所有操作会落在哪里。产品需要在每次主要切换及提交动作之前，让本来分开的几个范围重新对齐。</p>
 <h2 id="section-1">一、研究问题与分析思路</h2>

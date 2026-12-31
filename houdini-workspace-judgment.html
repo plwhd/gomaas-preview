@@ -32,7 +32,7 @@
 </div>
 
 </div>
-<article lang="zh-CN" data-article-content><div class="article-heading"><h1>创作工具如何做判断：Houdini 工作区里的指称、落点与身份</h1><p class="article-meta"><span>更新于 <time datetime="2026-12-04">2026.12.04</time></span><span data-article-version>版本：<span lang="en">V2</span></span><span>AI 辅助：<span lang="en">Qwen 原文书写；Codex 优化</span></span></p><p class="article-keywords"><strong>关键词</strong>：Houdini　·　工作区体验　·　指称　·　落点　·　结果来源</p></div><div class="article-content porter-article">
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>创作工具如何做判断：Houdini 工作区里的指称、落点与身份</h1><p class="article-meta"><span>更新于 <time datetime="2026-12-04">2026.12.04</time></span><span class="reading-time">预计阅读 15 分钟</span><span data-article-version>版本：<span lang="en">V2</span></span><span>AI 辅助：<span lang="en">Qwen 原文书写；Codex 优化</span></span></p><p class="article-keywords"><strong>关键词</strong>：Houdini　·　工作区体验　·　指称　·　落点　·　结果来源</p></div><div class="article-content porter-article">
 <p>糖球停在杯口上方，杯子的模型却明明是开口的。此时再看一次视口，往往还是得到同一个画面。要继续查，得先知道求解器使用的碰撞形状有没有封住杯口，以及视口显示的究竟是刚算出来的结果，还是此前写到磁盘的缓存。两种解释都能与眼前的画面相容，下一步却不同。前一种要检查碰撞表示，后一种要沿计算和读盘路径确认哪一段没有更新。</p>
 <p>同一个镜头还有另外两种判断。动手前，用户要辨认这次操作会改到整只杯子、杯身的面，还是别的对象。改稿时，他要找回杯把的连接步骤，再确认原先的接头仍然对应预期位置。可以用三个词区分这些问题。<strong>指称</strong>问现在要动的是谁，<strong>落点</strong>问一次决定保存在哪里、依赖什么，<strong>身份</strong>问眼前这份结果来自哪里、是否对应本轮修改。工作区帮助用户做判断的程度，取决于它能否在这三个时刻提供足够的证据。 <a target="_blank" rel="noopener noreferrer" href="https://www.sidefx.com/tutorials/h22-foundations-welcome/">SideFX 的 Houdini 22 Foundations 入门案例</a></p>
 <h2 id="section-1">研究问题与分析思路</h2>
