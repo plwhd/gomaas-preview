@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="允许助手优化手机上的标题，是否也允许它改写作者的职责？从 VS Code 的选区、批准菜单与中途干预出发，对照 Google Maps 行程分享，用批量商品图说明如何划分权限、设计撤回流程并验证用户能否预判后果。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的授权与用户控制权设计：哪些事情可以交给 AI，哪些决定应该留给用户？</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-authorization-control.zh.md" download="AI Agent 的授权与用户控制权设计：哪些事情可以交给 AI，哪些决定应该留给用户？.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的授权与用户控制权设计：哪些事情可以交给 AI，哪些决定应该留给用户？</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-01">2027.01.01</time></span><span class="reading-time">预计阅读 32 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　Visual Studio Code　·　用户控制权　·　授权范围　·　自动化程度　·　交互设计</p></div><div class="article-content porter-article">
+<p>作品集在手机上有一行项目标题，最后一个字总被挤到第二行。把字号缩小一点，能放下。把「参与设计」改成「设计」，也能放下。</p>
+<p>如果交给 AI 的要求只有一句「帮我优化作品集的移动端阅读体验」，它可以自己选第二种办法吗？</p>
+<p>假设这两种修改都只改动一行代码，也都能在几秒钟内撤销。第一种影响文字的可读性，第二种可能改变读者对作者职责的判断。即使界面已经问过「允许修改这个文件吗」，作者也未必想到，助手会替自己决定该怎样描述这段经历。</p>
+<p><strong>设计授权交互，首先要找出任务中有哪些决定可以分别交给不同的人或系统。</strong> 文件权限给出了程序能够触及的范围。用户说的「帮我改一下」，还包含他愿意委托的判断，以及坚持由自己作主的部分。两者有多大的差距，往往要等到出现第二种方案才看得清。</p>
+<h2 id="section-1">一、从一处选区，能读出多少委托？</h2>
+<p>Visual Studio Code 是一款代码编辑器。它的 AI 助手可以在对话中调用工具，读取项目、改动文件、运行检查。理解下面这张图，只要把它看成一个可以边看网页、边向助手说明修改要求的工作台。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-authorization-control/element.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-authorization-control/element.png" alt="VS Code 内置浏览器显示 Alex Morgan 的作品集，网页上方红框标出了选择页面元素的按钮" width="716" height="262" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　红框里的按钮可以把页面元素添加到对话中。页面右侧的圆形菜单按钮属于作品集本身。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/agents-tutorial#_preview-and-iterate-on-the-design">Microsoft，预览并改进作品集</a>。 <a href="assets/article-media/vscode-agent-authorization-control/element.png">查看原尺寸</a></figcaption></figure>
+
+<p>这张图里有两层界面。上方工具栏属于编辑器，下方的姓名、深色背景与菜单属于正在制作的网页。点选页面元素后，它会作为上下文附件出现在聊天输入区。按微软的教程，随下一条消息一起提交的还有这个元素的网页结构、样式和截图。设计师和助手由此有了一个共同的参照。至于接下来要做什么，单凭选区还判断不了。</p>
+<p>假设作者选中的是项目标题，说「这里在手机上断得不好看，处理一下」。助手能从选区找到标题所在的卡片，再顺着样式定义查到，首页、个人简介和十二个作品详情页共用这一套标题样式。到这里，多读几个文件有助于避免误改。可要是它把所有页面的字号一起调小，刚才有帮助的范围扩展就变成了一个设计决定。</p>
+<p>这给信息架构提出了一个很具体的问题。聊天输入框旁边显示「项目标题」，它表达的是「我们正在讨论什么」，还是「接下来只会改这里」？如果前者被看成后者，用户会在毫无察觉时低估影响范围。即使把选中状态做得再醒目，这个误解仍然存在。</p>
+<p>可以拿三个动词重新检查界面里的对象名称。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户意图</th>
+<th>需要辨认的对象</th>
+<th>界面位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>指出问题</td>
+<td>手机首页的项目标题</td>
+<td>输入框旁的选区或页面缩略图</td>
+</tr>
+<tr>
+<td>允许检查</td>
+<td>与标题有关的样式和引用页面</td>
+<td>任务开始时可查看的检查范围</td>
+</tr>
+<tr>
+<td>决定修改</td>
+<td>仅首页，或所有共用样式的页面</td>
+<td>改动范围发生分歧的位置</td>
+</tr>
+</tbody></table></div>
+<p>当三个对象恰好相同，显示一次就够了。假如作者选择的是某一行独有的文字，又明确要求改正其中的错字，界面重复列出三遍相同的文件名，只会延长阅读。值得占用空间的是对象之间的差别。比如在首页标题旁边提醒「这条样式还用于 13 个页面」，此时才有理由提供「只调整首页」和「查看共用页面」两个入口。</p>
+<p>再往下要判断，系统能否做到「只调整首页」。如果现有工具只能修改共用样式，界面就不能靠一个范围选择器作出局部生效的承诺。可以先给出不写入项目的预览，或者解释实现局部调整还需要新增一条规则。<strong>控件上的每一种选择，都需要有一种实际可执行、可核对的结果。</strong></p>
+<p>开头的断行、共用样式和下文的改版过程是用于推演的案例。文中配图取自微软不同功能的官方文档。读图时可以把截图里的产品行为与据此提出的设计判断分开看。</p>
+<h2 id="section-2">二、愿意交出检查工作，为什么还要保留选方案的权利？</h2>
+<p>团队讨论自动化时，常见的分歧是，一方希望 AI 直接改完，另一方希望每一步都能看见。把作品集的任务拆开，两方可能会在多数步骤上达成一致。</p>
+<p>如果有十四个页面，作者通常不想逐页记录每个标题在不同宽度下的行数。把这项工作做得越充分，越容易看出是一个偶然的长标题，还是一套排版规则出了问题。到了选择方案的环节，同一个人却可能愿意花时间比较三个版本，甚至决定保留换行。</p>
+<p>为什么？标题断成两行本身不一定是缺陷。第一行写项目名称，第二行完整保留作者角色，反而有利于浏览。真正需要解决的可能是末尾孤立的一个字、同一排卡片的说明文字上下错位，或者为了保持单行而把标题缩得比正文还小。这几个问题对应不同的改法。决定哪一种更重要，需要知道作品集想让读者先看到什么。</p>
+<p>Parasuraman、Sheridan 和 Wickens 在 2000 年发表的人机自动化模型中，把可自动化的工作分为信息获取、信息分析、决策与行动选择、行动执行四类。每一类都可以有自己的自动化程度。研究还指出，自动化会改变人的工作，给人带来新的协调要求。<a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/11760769/">原论文及摘要</a></p>
+<p>把这套模型用在作品集上，评审桌上就能出现一张有实际分歧的表。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>工作环节</th>
+<th>可委托的工作</th>
+<th>仍需明确的决定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>获取信息</td>
+<td>在已允许的范围内收集各页标题、字号和换行情况</td>
+<td>哪些页面在本次检查范围内</td>
+</tr>
+<tr>
+<td>分析信息</td>
+<td>标出窄屏下出现孤字或内容被截断的位置</td>
+<td>哪些换行会损害内容理解</td>
+</tr>
+<tr>
+<td>选择行动</td>
+<td>比较调整列宽、改变断行位置、缩小字号的效果</td>
+<td>是否可以牺牲卡片等高，是否允许改文案</td>
+</tr>
+<tr>
+<td>执行行动</td>
+<td>将选定规则应用到约定页面，再生成前后对照</td>
+<td>是否替换当前工作稿，是否对外发布</td>
+</tr>
+</tbody></table></div>
+<p>这张表最有用的地方，是它允许同一个人同时做出「全站都查」「方案由我选」「同类页面一起改」「上线前等我看」四个决定。若设置页只有一个从「保守」滑向「积极」的滑杆，这四句话很难得到准确表达。</p>
+<p>可以再换一个条件。假设团队已经确定了规范，窄屏标题最多显示两行，不得截断职责说明，字号不得低于约定值。符合规则的卡片可以自动调整，超出约束的只列出来。这时用户已在制定规则时作过一部分决定。重复询问每张卡片是否可以换行，反倒意味着产品没有利用用户已经做过的工作。</p>
+<p>所以，减少确认的一条可行路径，是让人一次作出能被反复核对的决定。判断能否复用的办法很简单。拿出下一张标题特别长的卡片，看看两位同事能否依据同一条规则，独立判断助手应该继续还是停下。若必须重新问作者「这里的项目角色能不能省」，说明规则到了尽头。</p>
+<h2 id="section-3">三、一个「允许」按钮，怎样变成一条长期规则？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-authorization-control/install.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-authorization-control/install.png" alt="VS Code 安装 rust-analyzer 扩展的请求，Allow 旁有下拉箭头和 Skip，菜单列出会话、工作区及始终允许" width="500" height="288" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　标题点明扩展名称，正文提及依赖项，蓝色按钮的右半边展开更多授权选项。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_tool-approval">Microsoft，工具调用的批准请求</a>。 <a href="assets/article-media/vscode-agent-authorization-control/install.png">查看原尺寸</a></figcaption></figure>
+
+<p>假如助手为了完成检查，想给编辑器增加一个工具。看到这张图时，不必认识这个叫 rust-analyzer 的扩展。先读界面上四个位置。顶部写着准备安装什么，下面补充安装还包括它依赖的其他程序，底部左侧是允许，右侧是跳过。点击允许旁边的箭头，菜单里出现了当前会话、当前工作区和始终允许等选项。</p>
+<p>这里采用了分裂按钮（Split Button）。主按钮让一次眼前的决定有短路径，箭头则把将来相似的请求是否还要询问，放进第二层。将两者分开有一个好处，偶尔使用的人不必先弄懂整套权限配置，才有办法处理眼前的请求。</p>
+<p>代价也在这张图里。菜单中的几项都以 Allow 开头，它们看起来像同一件事的几个版本。实际上，点主按钮可能只处理眼前的一次请求，点菜单里的某一项却可能改写未来的询问规则。两种动作的即时结果非常相似，扩展开始安装。它们的差别要等到下一次请求才会出现。</p>
+<p><strong>一项设置如果要等到下次才看得出差别，用户这次做完选择后，就需要有机会核对它。</strong> 比如「正在安装」解释此刻发生的事，却无法回答「下次还会问我吗」。对于会保存的选择，可以在原请求下保留简短记录，说明记住了什么、到什么时候有效，并让人能从这里找到管理入口。这个建议要解决的是误选后难以察觉的问题。</p>
+<p>还有一个更容易被忽视的细节。假设作者为了检查作品集里的标题，已同意使用现成检查器。他是否也同意安装一个新扩展？安装会改变工作环境，影响可能延续到本次任务结束之后。即便只批准安装一次，已装上的扩展也不会因为会话结束就自动消失。</p>
+<p>这里必须区分<strong>允许执行的期限</strong>与<strong>执行结果的存续时间</strong>。一次性发出一封邮件，收件人仍然能在明天读到它。允许助手本次调整首页，样式也不会在关掉聊天后还原。把这两件事混在一起，「仅本次」就有可能给人一种临时试用的错觉。</p>
+<p>图 2 保留了微软示例中的原始措辞。VS Code 的授权选项随会话所用的运行环境、工具及组织策略而变。接下来讨论当前 Copilot 会话时，以<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_scope-approvals-in-copilot-sessions">微软的授权范围说明</a>为准。其他界面中的工作区选项不能套用到每一种请求。</p>
+<h2 id="section-4">四、同一句「下次别再问了」，有几种理解？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-authorization-control/matching.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-authorization-control/matching.png" alt="终端授权下拉菜单将 uv 开头的命令和完整命令分成两组，每组提供不同的适用范围" width="1560" height="1450" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　菜单第一组按 uv 开头的命令授权，第二组按完整命令授权，再下方还有允许本次会话所有命令的选项。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/learn/foundations/approvals-autonomy-and-context-budget#_scoped-approvals">Microsoft，限定授权范围的教学示例</a>。 <a href="assets/article-media/vscode-agent-authorization-control/matching.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 3 里的技术词很多，可以先忽略上面那一长串彩色字符。盯住菜单里反复出现的两组词。第一组写着「uv …」，第二组写着「Exact Command Line」。前者像「以后凡是以这几个字开头的请求」，后者像「只有一字不差地重复这条指令」。每组内部又出现了相似的会话、工作区和长期选项。</p>
+<p>这一排菜单实际上把两个问题压在了一起。</p>
+<p><strong>哪些后续请求算同一类？这条规则在哪些环境、哪段时间内有效？</strong></p>
+<p>不妨把它换成设计工作。刚才系统把首页预览导出成一张 390 像素宽的图片。用户说「后面别再问了」，可能有以下几种意思。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户想省略的步骤</th>
+<th>按原约定继续</th>
+<th>需要重新判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重复同一项检查</td>
+<td>再次把同一首页导出到相同的临时目录</td>
+<td>改为覆盖团队共享的原图</td>
+</tr>
+<tr>
+<td>补齐一组尺寸</td>
+<td>在指定目录生成本次约定的三种宽度</td>
+<td>新增一批不在清单内的页面</td>
+</tr>
+<tr>
+<td>项目里长期沿用</td>
+<td>以后在这个项目里按相同规则生成预览</td>
+<td>另一个客户项目里的导出</td>
+</tr>
+<tr>
+<td>仅在这轮协作中省事</td>
+<td>本轮任务内按约定重复导出</td>
+<td>明天沿着旧对话开展一项新任务</td>
+</tr>
+</tbody></table></div>
+<p>若设计稿里只有一个「记住我的选择」复选框，勾选后究竟对应哪一行？设计师、研发和测试很可能给出不同答案。把分歧留到上线之后，用户只能根据系统下次有没有发问，反推自己上次勾选了什么。</p>
+<h3 id="section-5">更窄的规则，也有保护不到的地方</h3>
+<p>原样执行同一句命令，看起来是最容易理解的授权。换一个条件，把首页内容从公开案例换成客户还没宣布的新品牌，导出的动作、图片宽度和目录都没变。对工具而言，这两次操作可能完全匹配。对作者而言，下一步能不能把预览发到外部群里，已经有了完全不同的答案。</p>
+<p>其中有两条可以落实的设计判断。第一，生成预览和发送预览需要分开处理。即使它们在正常流程中总是先后发生，也没有必要共享一条长期授权。第二，如果系统无法判断素材是否涉及未公开内容，就不应许诺「仅自动分享可公开图片」。把文件放入由作者明确指定的待发送清单，反倒能给双方一个可见、可验证的依据。</p>
+<p>这也是为什么图 3 中的完整命令选项值得研究，却不能直接搬给所有用户。专业人员熟悉命令时，完整显示参数能帮助识别差异。面向不写代码的人，可能更适合把「发给谁」「覆盖哪份文件」放到第一层，把具体指令放在展开项里。呈现方式可以不同，系统采用的判断条件却不能被翻译错。</p>
+<h3 id="section-6">为什么「当前会话」也需要解释？</h3>
+<p>在微软所述的 Copilot 工具授权中，仅允许一次不会保存新的匹配规则。会话内批准的规则在恢复该会话时仍可能适用，开启新会话则不会继承这条会话规则。长期批准还要看负责执行任务的环境。比如，保存到远程执行环境的终端批准，不能靠本机的授权选择器移除。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_manage-tool-approvals">Microsoft，Copilot 作用范围与管理方式</a></p>
+<p>作者晚上关掉窗口，第二天从历史列表打开昨天的对话，心里可能已经开始了新任务。系统却还在继续原来的会话。反过来，同一项改版工作也可能分散在几段对话里。把「会话」翻译成「本次任务」，文字更亲切，含义却发生了变化。</p>
+<p>产品如果以会话为边界，最值得补充反馈的时刻之一就是<strong>重新进入旧会话时</strong>。原请求可能早已滚出屏幕，当前权限仍然有效。此时一个可以展开的状态提示，比要求用户翻找昨天的选择记录更有用。需要强调哪些内容，取决于此刻仍能改变接下来操作的规则。已经失效的记录，可以留在历史里。</p>
+<h2 id="section-7">五、用户究竟在批准一个动作，还是在改变接下来的工作方式？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-authorization-control/session.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-authorization-control/session.png" alt="VS Code 权限菜单里有 Manual permissions、Assisted permissions 和 Allow all，下方单列终端沙箱开关" width="500" height="339" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　会话权限入口靠近聊天输入区，菜单将三种审批方式放在一起，下方单独显示终端沙箱。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_permission-levels">Microsoft，Copilot 会话权限级别</a>。 <a href="assets/article-media/vscode-agent-authorization-control/session.png">查看原尺寸</a></figcaption></figure>
+
+<p>把图 4 和图 2 放在一起看。安装扩展的请求紧跟着一件具体的事，权限级别则出现在准备发送消息的位置。一个回答「这一步可不可以做」，另一个决定「接下来遇到许多不同的步骤时，由谁判断是否需要问我」。</p>
+<p>微软对图中三种级别的说明有两个容易误读的地方。手动模式仍然会考虑已有批准与规则，用户不一定看到每条命令。辅助模式会由模型评估哪些操作需要交给人审查，这个判断也可能出错。允许全部会跳过一般工具确认，但组织策略以及已启用的沙箱限制仍然生效。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals">Microsoft，审批与权限</a></p>
+<p>这意味着，安全边界和询问频率可以分别改变。想把这两件事讲清楚，可以请同事设想两间资料室。一间只摆放已经挑出来的作品副本，进去后可以自行翻阅。另一间存放全部客户原稿，每次抽取前都要签字。单看签了多少次字，判断不了哪间资料室给了人更大的接触范围。</p>
+<p>回到截图，同一张菜单里既有三项互斥的工作方式，又有一个独立开关。布局中的分隔线和控件形态帮助区分了两类设置。更难的部分在于，用户能不能预测同时选中「允许全部」和开启沙箱时会发生什么。若把「允许全部」理解为获得所有文件的访问权，遇到无法访问的目录时，就可能误以为刚才的选择没有保存。</p>
+<p>这里可以用一个反向问题评审界面。<strong>想减少打断，又只允许改副本，用户能同时表达这两个要求吗？</strong> 如果只能选择「每次问」或「全部放开」，设计团队就把两个可以独立调整的条件绑在了一起。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-authorization-control/worktree.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-authorization-control/worktree.png" alt="Agents 窗口里展开工作位置选择器，可在现有目录中的 Branch 和为会话创建独立副本的 New Worktree 之间选择" width="1396" height="299" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　工作位置的选项明确写出是否使用当前目录。左下方另有权限级别。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/agents-window#_choose-where-an-agent-makes-changes">Microsoft，选择助手在哪儿修改文件</a>。 <a href="assets/article-media/vscode-agent-authorization-control/worktree.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 5 提供了另一个切入点。在使用 Git 管理版本的项目里，New Worktree 让助手在独立目录和分支中工作。把它理解成一份可单独查看的工作稿，就能看懂它对设计协作的价值。作者可以继续调整原稿，另一个版本用来试验新的排版。最后再决定是否把试验结果带回来。</p>
+<p>这种安排改变了错误的代价。若助手一口气改了十四个页面，原工作目录仍然可以用来演示昨天的方案。团队可能因此愿意少审几次中间过程，把时间集中在版本对比上。代价是两份稿子可能分别发生变化，用户重新回来时要知道自己正在看哪一份，稍后还要处理合并。</p>
+<p>独立工作目录也有明确的局限。助手如果另有能力向外发送消息，工作稿放在不同目录里并不会让发出去的邮件自动从收件箱里消失。工作副本便于隔开文件修改，终端沙箱用来限制命令能访问的资源，发布审批则处理哪些结果可以对外生效。这三项措施在体验上可以彼此配合，每一项又都有自己保护不到的地方。</p>
+<h2 id="section-8">六、让人看懂一次授权，界面上需要多少信息？</h2>
+<p>假设作者已经同意尝试新排版。原计划只调整首页，助手发现最简单的实现会同时改变其他页面。这时有必要打断作者吗？</p>
+<p>先看看四条可能出现在评审稿里的文案。它们是为了比较信息取舍而写的示例。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>提示</th>
+<th>能判断什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>允许继续操作吗？</td>
+<td>只能决定是否让当前过程往下走</td>
+</tr>
+<tr>
+<td>允许修改样式文件吗？</td>
+<td>知道操作类型，仍需猜测影响</td>
+</tr>
+<tr>
+<td>允许修改首页标题使用的共用样式吗？</td>
+<td>知道存在共用关系，尚不清楚有谁会跟着变</td>
+</tr>
+<tr>
+<td>调整首页标题会同时改变另外 13 页。只改首页，还是查看受影响页面？</td>
+<td>能判断原计划是否扩大，并选择下一步</td>
+</tr>
+</tbody></table></div>
+<p>第四条多写了一些字，也改变了问题本身。作者原本关心「这次会不会动到作品详情」，现在可以先看名单。如果「只改首页」在技术上可行，它还保留了一条按原委托继续的路径。拒绝扩大范围，任务不必因此结束。</p>
+<p>这四种写法也有各自的条件。负责维护网站的工程师如果正等着确认某个文件路径，第三条也许还不如文件名有用。第四条放到已经明确要求全站调整的情境中，又会变成一次多余的询问。关键要看，<strong>这一次请求相较于此前的约定，究竟多出了什么需要用户决定的内容。</strong></p>
+<h3 id="section-9">把新增的影响放在第一眼能读到的地方</h3>
+<p>可以先写两列。一列是用户刚才同意的事情，另一列是系统准备做的事情。把相同的部分划掉，剩下的差别决定第一层该显示什么。</p>
+<p>例如，用户已经知道项目名称、调整原因和样式方案，这些可以短写。多出来的十三个页面需要直接出现。页面名称、原始规则、逐页截图可以按需展开。若其中一个页面是本周要给客户演示的首页镜像，且团队已经把它标记为禁止改动，就应该优先说明冲突，不能把它排在展开后的第十三行。</p>
+<p>视觉设计也可以沿着同一逻辑展开。第一行交代变化，邻近位置放入能够改变这次决定的对象和数量，下方呈现可选行动。把「查看 13 个页面」放在数字旁边，用户才容易理解这是查证入口。把「这次一起调整」和「以后所有项目都允许」设计成相似大小的并列按钮，会让两个时间跨度差异极大的选择看上去同样寻常。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-authorization-control/url.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-authorization-control/url.png" alt="VS Code 获取网页时显示目标网址，主操作写着 Allow and Review，展开后可以看到跳过结果审阅、按路径或站点授权等选择" width="1009" height="428" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　主操作保留审阅步骤，菜单第一项改变是否审阅返回结果，下面几项涉及请求范围。该图来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_local-url-approvals">Microsoft，旧版 Local 运行环境的网页访问说明</a>，用于分析选项含义。 <a href="assets/article-media/vscode-agent-authorization-control/url.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 6 里值得细看的是菜单第一项和第二项之间的分隔线。第一项处理的是「取回网页以后，要不要由人先看一遍」。下面的选项处理「今后访问哪些地址时可以少问一次」。用户沿着菜单往下移动，正在做的决定已经换了种类。</p>
+<p>允许助手去取一份资料，和同意把资料内容纳入后续对话，有什么区别？可以类比请同事到资料室取一份品牌手册。拿回来的可能是旧版，也可能附着一页尚未确认的补充说明。允许同事取回手册，仍然可以保留核实版本之后再采用的步骤。</p>
+<p>图中把这些选择收进同一个下拉菜单，节省了空间。代价是使用者要在阅读时自行识别问题的变化。若评审时发现用户为了避免以后重复询问网址，却点了跳过审阅，就应优先检查分组和标签。多写一段警示文字未必有用。把「本次取回后怎么处理」与「下次访问时是否再问」分成有小标题的两组，才是针对这个误解的候选改法。是否值得增加这部分高度，可以通过让人连续处理两个不同网址来验证。</p>
+<h2 id="section-10">七、确认次数增加，为什么关键的一次反而可能被漏掉？</h2>
+<p>团队希望减少确认弹窗。设计评审时，有人提出把「生成预览」「重新生成预览」「把预览发给客户」都做成相同的确认卡片。组件一致，按钮位置一致，用户也不必每次重新学习。听起来很合理。</p>
+<p>问题出现在连续操作中。前面六次，作者都在检查同一首页的小调整。他每次都选择继续，等下一张图出现。第七次，卡片标题变成了「向客户发送预览」。如果按钮位置、主色、标题长度和出现节奏都很相似，人在保持前六次动作的情况下，可能已经按下了第七次。</p>
+<p>这段情境是设计假设。要判断它值不值得专门做一次测试，可以看看 Vance 等人在 SOUPS 2019 发表的研究。研究者用在线实验考察了频繁出现的普通通知如何影响人对一次安全警告的反应。他们发现，先前形成的习惯化会迁移到相似的警告，表现为注意减少、遵循警告的行为减少，影响程度与两者外观的相似性有关。研究还专门区分了这种泛化效应与疲劳。<a target="_blank" rel="noopener noreferrer" href="https://www.usenix.org/conference/soups2019/presentation/vance">研究摘要与实验论文</a></p>
+<p>习惯化指的是，重复面对同一种刺激，反应逐渐减弱。泛化又多了一步，遇到一个新的、看起来很像的刺激，先前学会的反应方式继续起作用。这样看，测试人员每次只打开一张警告卡片，询问「你看得懂吗」，就可能恰好避开了最需要观察的过程。</p>
+<p>这项研究讨论安全警告，不能据此断言 VS Code 用户一定会误批第七次请求，也推不出弹窗次数的统一上限。它给设计评审的启发是，把普通提示和重要决定放回同一段操作序列，看看前面几个界面教会了用户怎样处理后面一个。</p>
+<h3 id="section-11">一致性应该保留到哪一步？</h3>
+<p>第一种改法是把发送按钮改成红色。颜色提高了显著性，却仍然要求用户留意按钮究竟要做什么。况且发送给已约定的收件人本来就是正常工作，长期用危险色标记它，也可能削弱颜色的意义。</p>
+<p>第二种改法是重新安排这段流程。约定的六次本地预览可以连续生成，用缩略图和完成数量反馈。到了对外发送，退出预览生成的操作序列，显示收件人、版本、附件范围和「发送给客户」按钮。用户从判断画面切换到判断交付对象时，界面也随之改变。这里保留了基础的字体、间距、焦点顺序，改变了操作区域的内容和任务节奏。</p>
+<p>第三种情况值得反过来想。如果六次预览都会额外扣费，或者每次都覆盖一份无法恢复的文件，直接取消前六次确认就可能会错。团队可以先展示本组预览允许使用的额度和输出位置，在预算内自动执行，超出时停下。这要求服务端真的能够限制用量。若只能在执行结束后统计费用，界面就只能展示估算和已发生的费用，不能让用户相信系统一定会在上限处停下。</p>
+<p>同样是减少打断，三种做法对工程能力的要求不同。评审时把这些条件写清楚，研发就能指出哪些限制可以提前判断，哪些只能事后得知，设计师也能据此决定承诺到什么程度。</p>
+<h2 id="section-12">八、已经说过「允许」，现在想改主意怎么办？</h2>
+<p>作者让助手处理一组标题。中途，他想起一个作品还在和合作方确认署名，立即补充一句「先别动第三个项目」。聊天里这句话已经发出，项目是否就安全了？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-authorization-control/steer.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-authorization-control/steer.png" alt="VS Code 消息发送菜单中依次出现 Stop and Send、Add to Queue 和 Steer with Message" width="749" height="249" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　同一条消息可以排到后面、用来调整当前方向，或在停止当前请求后发送。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/chat-overview#_send-messages-while-a-request-is-running">Microsoft，在请求执行时发送消息</a>。 <a href="assets/article-media/vscode-agent-authorization-control/steer.png">查看原尺寸</a></figcaption></figure>
+
+<p>这三个选项的区别要沿着时间去读。按微软文档的描述，加入队列会让当前回应继续，等它完成再发新消息。用消息调整方向，会在当前工具执行完后让现有请求让出处理机会。停止并发送则取消当前请求，立即发送新消息。</p>
+<p>「做完以后再检查一遍手机页面」适合排队。「后面的卡片都先保留原字号」适合尽快调整方向。「我刚才选错了客户项目」则需要尽快停止。三句话都可以输入同一个文本框，用户真正希望改变的时间点却完全不同。</p>
+<p>更难处理的情况是，系统把十四个页面交给一个工具一次处理。等它处理完，可能已经没有「后面的卡片」了。对会话而言，用户刚才选了调整方向。对文件而言，那次改动很可能已经发生。</p>
+<p>这揭示了一个经常影响交互落地的工程条件。<strong>界面能让人多快发出停止请求，与系统能在多细的操作单位上停下来，是两种能力。</strong> 如果底层只能按一批暂停，给每一行都画上一个随时可点的停止按钮，就会创造错误的预期。</p>
+<p>团队可以用第三个项目练习写一份中途干预的反馈说明。表中是评审用的建议，不代表 VS Code 已有这些提示。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>第三项的状态</th>
+<th>界面可以确认什么</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>还在队列里，已成功移出</td>
+<td>第三个项目已排除</td>
+<td>继续其余项目</td>
+</tr>
+<tr>
+<td>正在处理，暂时拿不到结果</td>
+<td>已收到停止请求，正在核对第三项</td>
+<td>暂停派发后续工作，保留查看入口</td>
+</tr>
+<tr>
+<td>已写入本地副本</td>
+<td>第三个项目已经改过</td>
+<td>查看这一项的差异，决定是否还原</td>
+</tr>
+<tr>
+<td>当前版本已经发出</td>
+<td>已发送，收件人可能已经查看</td>
+<td>核对发送记录，按实际能力提供补救</td>
+</tr>
+</tbody></table></div>
+<p>这张表中最重要的是第二行。「已经收到」只能描述请求到了哪里。若把它画成「已停止」，用户很可能安心离开，实际仍需他处理的内容却在几秒后才出现。界面应当在结果明确后更新同一条记录，让暂时离开的用户回来还能找到结论。</p>
+<h3 id="section-13">撤回权限和恢复工作，入口分别在哪里？</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-authorization-control/restore.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-authorization-control/restore.png" alt="VS Code 会话里一条旧请求附近出现 Restore Checkpoint，提示会将工作区和聊天恢复到这一点" width="679" height="624" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　恢复检查点的入口附着在过去的请求上，提示同时提到工作区和聊天。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/review-code-edits#_restore-a-checkpoint">Microsoft，恢复检查点</a>。 <a href="assets/article-media/vscode-agent-authorization-control/restore.png">查看原尺寸</a></figcaption></figure>
+
+<p>如果作者只想恢复第三个项目，图 8 的入口看起来很有吸引力。但在支持检查点的会话中，恢复会把相关工作区文件带回相应状态，并移除后续请求。若后来还改过另外十个项目，作者得先弄清楚这些工作是否也会受影响。对于仍在待审状态的编辑，微软还提供按改动、按文件或整体保留与撤销的方式。待审改动已经写到磁盘，保留它们也不等于提交到版本库。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/review-code-edits#_review-pending-edits-with-the-working-set">Microsoft，审阅待处理修改</a></p>
+<p>于是，「以后别再自动改」「现在先停下」「把第三项换回原来的」需要三处不同的控制。第一句指向仍在生效的规则，第二句指向正在运行的任务，第三句指向一份具体结果。恢复检查点又多了一层，它以时间为线索，处理从某次请求开始发生的一组变化。</p>
+<p>以当前机器上的 Copilot 终端批准为例，微软给出的管理入口是命令面板里的 Chat: Manage Tool Approval。对相应命令规则，取消勾选可以改为明确询问，删除会移除这条规则。即使删除了某条规则，其他匹配规则或运行环境自身的决定仍可能让同一条命令免问执行。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_manage-tool-approvals">Microsoft，管理已保存的批准</a></p>
+<p>因此，删除规则后的反馈也值得单独验收。「已移除这条规则」可以通过检查记录来证实。「以后每次都会问你」要求系统能综合判断所有相关规则。做不到后一点时，设计师需要收窄反馈，必要时提供仍在生效的其他规则，不能让一句过于肯定的成功提示替用户作出错误预测。</p>
+<h2 id="section-14">九、Google Maps 如何让用户知道，什么时候不用再管了？</h2>
+<p>设想一位乘客正在前往机场，接机的朋友问他还有多久到。他愿意让对方在这一路上看到当前位置，抵达之后就不需要继续分享了。如果给他的选项只有十五分钟、一小时和八小时，他还需要额外预测堵车、临时停留和改道会带来多少延误。</p>
+<p>Google Maps 的 Android 帮助文档描述了一种按行程分享的方式。开始导航后，用户可以选择联系人，分享目的地、预计到达时间和当前位置。到达目的地或停止导航时，分享结束。途中也可以主动停止分享。<a target="_blank" rel="noopener noreferrer" href="https://support.google.com/maps/answer/15437054?co=GENIE.Platform%3DAndroid&hl=en">Google Maps，分享行程进度</a></p>
+<p>这项设计最有启发的地方是结束条件。用户希望朋友看到的是「我去机场的这段路」，系统已有开始导航、停止导航和抵达这样的事件。用任务结束作为分享期限，可以省去一次估计时长的工作，也降低了到达之后忘记处理的可能。</p>
+<p>对照 VS Code，什么时候适合把「当前会话」换成「本次任务」？前提是双方对任务结束有同一个可识别的事件。比如作者选择十二张图生成缩略图，选择清单固定，完成、取消或到期都可以结束授权。作者说「最近帮我把网站改好看一点」，则很难从哪一次回复、哪一回预览、哪一天关掉窗口推断他认为工作结束了。</p>
+<p>即使路线这样具体，用户的目的和系统事件也不总是重合。假设乘客中途停止导航，准备换一款地图继续走。他仍然在去机场的路上，先前的行程分享却已经结束。此时有价值的反馈是让他知道「这次分享也随导航结束了」。这是从文档所述结束条件推导出来的设计需求，不能仅凭帮助页判断实际界面是否充分提示了这一点。</p>
+<p>把这个问题带到工作台。批量导出结束后，作者临时添了一张新图。如果刚才答应的是「本次选中的十二张」，再加一张意味着对象变了。若答应的是「今天放进这个指定文件夹里的所有图片」，新增文件可能就在约定之内。产品要明确名单是在确认时固定，还是会随着文件夹变化而变化。</p>
+<p>这类区别没必要在每次操作时都写成长说明。对于固定清单，显示「已选 12 张」并提供名单。对于动态范围，直接写「今天新增的图片也会处理」，让人有机会改成只处理当前选择。授权结束后，入口回到任务记录里。用户可以核对哪些内容已经交付，哪些新对象并没有被悄悄加进去。</p>
+<h2 id="section-15">十、评审「把确认弹窗减一半」时，先交付哪一张表？</h2>
+<p>假设团队准备给一款商品图编辑工具增加 AI 批量处理能力。运营人员选中五十张商品图，要求统一成白底方图，保留包装上的文字，先让同事看一眼效果。现在每处理一张都要确认一次，产品经理希望减少一半的弹窗。</p>
+<p>可以请运营人员先拿出一次做过的任务，标出在哪些步骤真的改过主意。比如前四张都在确认相同的裁切尺寸，第五张因为礼盒太长，裁去了一部分规格说明。之后为了避免再出错，他坚持每张都看。这样的访谈线索，会把「为什么必须每张都问」变成一个可以查证的问题。工具究竟能否识别第五张和前四张之间的区别？</p>
+<p>这段经历是用于说明访谈方法的假设。实际工作中要请用户找出原图、处理记录和交付要求，再判断问题来自裁切、文字识别，还是团队规定所有包装必须人工校对。三种原因会导向三种很不一样的界面。</p>
+<h3 id="section-16">先写一份足够明确的委托</h3>
+<p>可以把评审时的共同理解写成这样一段话。</p>
+<blockquote>
+<p>对刚才选中的 50 张图生成预览，统一为白底方图，另存到当前项目的预览区。保留原图。包装文字可能被裁掉的图单独列出。先不要发送，也不要替换商店里正在使用的图片。</p>
+</blockquote>
+<p>这段话能直接暴露一个分歧。「让同事看一眼」是希望把图备好，还是希望助手把图发出去？上面的写法先把两步拆开。团队可以准备可共享的版本，等收件人、分享范围和可见期限明确，再讨论发送。若用户已经在固定的内部评审流程中选好审核组，发送邀请又可能属于原有委托。判断依据是此前已经达成了哪些具体约定。</p>
+<h3 id="section-17">再把动作逐行分配给系统和用户</h3>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>动作与条件</th>
+<th>建议的处理方式</th>
+<th>必须向用户交代的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读取选中的 50 张原图</td>
+<td>在已获准的范围内批量读取</td>
+<td>实际可读数量与缺失项</td>
+</tr>
+<tr>
+<td>生成尺寸一致的副本</td>
+<td>输出位置和费用明确后成批处理</td>
+<td>副本位置、原图是否保留</td>
+</tr>
+<tr>
+<td>包装边缘可能被截断</td>
+<td>保留预览，单独列入待复核</td>
+<td>标出裁切边界，可调整单张</td>
+</tr>
+<tr>
+<td>无法识别包装文字</td>
+<td>明示检查能力不足</td>
+<td>哪些图尚未完成文字核对</td>
+</tr>
+<tr>
+<td>邀请同事评审</td>
+<td>收件人未确定时先准备草稿</td>
+<td>接收人、图片范围、访问期限</td>
+</tr>
+<tr>
+<td>替换商店正在使用的图片</td>
+<td>另行走上架流程</td>
+<td>店铺、商品、版本和实际生效状态</td>
+</tr>
+</tbody></table></div>
+<p>这张表能帮助设计师和研发一起解决一个真实取舍。若工具只能识别文字框与裁切边界是否相交，能承诺的就是「标出可能裁到文字的图片」。它不能据此断定包装上的数字没有被改写。假如包装文字必须逐张核对，仍然可以自动完成生成、归档和前后对齐，再让人集中复核。操作次数会减少，必要的内容判断保留下来。</p>
+<p>授权范围还可以用最小权限原则检查。完成「让同事看一眼」需要同事能够查看指定预览。给他编辑整个项目的权限，或生成任何持有者都能访问的链接，扩大了可操作对象或可见人群。两种办法也许都能让同事顺利打开图片，只有把「还有谁能看、还能做什么」列出来，差异才会显现。<a target="_blank" rel="noopener noreferrer" href="https://csrc.nist.gov/glossary/term/least_privilege">NIST 对最小权限原则的定义</a></p>
+<h3 id="section-18">把边界写成可以测试的句子</h3>
+<p>拿「仅处理已选图片」这一行来说，单独画一张勾选了五十张图的界面，研发仍然不知道任务开始后又来一张新图该怎么办。可以在交互说明中补上三条验收情境。</p>
+<p><strong>新增对象。</strong> 用户已确认一份包含五十张图的固定清单。处理过程中，同事向同一文件夹放入第五十一张图。任务完成后，结果页仍以原清单为准，新图没有被处理，也没有消耗本次额度。若用户想补做，可以主动将它加入下一批。</p>
+<p><strong>缩小范围。</strong> 助手准备发送所有预览，用户把其中两张移出。发送前，收件人预览和提交清单都应显示四十八张。若系统使用的是动态共享文件夹，只改界面上的计数可能仍会让对方看到那两张。验收时需要从接收方打开，检查真实可见内容。</p>
+<p><strong>停止后重开。</strong> 用户中途取消了后续生成，随后关闭工作台。再次打开，已生成的副本、尚未执行的项目和状态未明的项目可以分别辨认。恢复查看记录不会自动重新提交任务。若某张图还在等待服务端回执，系统先核实它的结果，再决定是否需要补做。</p>
+<p>写到这一步，设计图需要补哪些状态已经相当明确。比如第二条要求画出发送前的实际清单，还要和研发确认接收者拿到的是固定版本还是持续更新的地址。这个问题无法单靠发送按钮的颜色解决，却会直接决定发送面板上应该出现哪些信息。</p>
+<h2 id="section-19">十一、怎样知道用户真的保留了控制权？</h2>
+<p>一次可用性测试可以从一件很小的事开始。给参与者准备两个作品集项目，要求在第一个项目里批量生成手机预览，保留原稿，暂时不要对外发送。让他自己选择如何授权。第一次做完，先不问「这个弹窗是否清晰」，换成三道预测题。</p>
+<ul>
+<li>现在把首页再生成一次，系统还会询问吗？</li>
+<li>关掉窗口再打开刚才的对话，原来的选择还有效吗？</li>
+<li>另一个项目也需要同样尺寸，刚才的选择会跟过去吗？</li>
+</ul>
+<p>先记录预测，再让参与者实际操作。预测错误时，请他指出刚才依据的是哪一句话、哪个图标，或哪一次操作的结果。若多人把「当前会话」理解为「关掉窗口就结束」，改写提示或增加重开提示有直接依据。若他们读懂了期限，却以为所有预览都属于同一种命令，就应该优先解释规则覆盖的动作。</p>
+<p>第二轮加入一个变化。连续几次生成预览后，把下一项改成准备发送给外部评审人。测试使用虚构联系人和模拟发送环境，保留用户真实看到的对象、版本和权限信息。记录他是否在发送前发现变化，是否能拒绝发送而保留生成结果，以及事后能否说清楚刚才究竟有没有发出去。</p>
+<p>第三轮让参与者主动改变要求。「下一批开始，每次都先让我看一下。刚才生成的图留着。」观察他先去找哪一个入口。有人可能打开历史记录，有人可能点停止，也有人会到设置中寻找批准规则。如果多个人都在结果卡片上找管理权限的入口，至少说明结果和规则在他们心里存在关联。可以先从这张卡片提供进入规则详情的路径，再验证是否比增加一个全局入口更容易找到。</p>
+<p>评估时，建议把以下指标成对阅读。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>观察目标</th>
+<th>记录方法</th>
+<th>容易漏掉的情况</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是否省下重复工作</td>
+<td>同一批任务中，为相同决定重复确认的次数</td>
+<td>弹窗少了，用户可能改为逐项打开历史记录</td>
+</tr>
+<tr>
+<td>能否预测系统行为</td>
+<td>在实际操作前预测正确的次数除以有效预测次数</td>
+<td>总体正确率可能掩盖跨项目误判</td>
+</tr>
+<tr>
+<td>能否发现范围扩大</td>
+<td>有外发或覆盖变化的测试中，执行前成功识别的次数</td>
+<td>每次都拒绝也可能得到很高的阻止率</td>
+</tr>
+<tr>
+<td>能否完成应当放行的任务</td>
+<td>条件与原委托相符时顺利完成的次数和用时</td>
+<td>一路放行也可能来自没有看懂权限</td>
+</tr>
+<tr>
+<td>能否收回决定</td>
+<td>找到生效规则、改变规则并通过下一次操作核对</td>
+<td>找到设置页不代表已经撤回</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-20">一次撤回测试，为什么需要两张预览？</h3>
+<p>假设参加测试的人找到了「管理授权」，移除了先前的批准。接着，他再次生成首页，系统重新提问。他预测对了，任务也顺利结束。此时就能记录「撤回成功」吗？</p>
+<p>还缺一个对照。刚才生成的图片可能换了保存路径，导出尺寸也从 390 改到了 430。即使原来的授权一直有效，这个新请求也可能因为条件不同而触发询问。参与者看到的反馈符合预期，团队却可能验证了另一条规则。</p>
+<p>在原型中可以准备两张外观相似的预览。甲固定项目、尺寸、输出位置和操作，确保它始终匹配待撤回的那条规则。乙只改变一个条件，例如把输出改到团队共享目录。测试前先确认没有其他规则干扰。撤回前，甲按约定自动生成，乙需要询问。撤回后，再发起完全相同的两次请求。此时，甲从自动变成需要询问，乙依然需要询问。全程只用测试目录，避免把真实资料发出去。</p>
+<p>这个对照能把两件容易混在一起的事拆开。甲让团队知道，用户的操作确实改变了原有授权。乙让团队知道，人能否识别原本就不属于这条规则的情况。还可以让参与者保留上一轮生成的两张预览，观察他会不会因为担心删除成品而不敢撤回。若有这种犹豫，问题就回到了最初那句「仅本次」到底在修饰什么。</p>
+<p>如果实际产品允许多条规则同时生效，再增加一次条件变化。保留另一条同样能覆盖甲的规则，删除第一条之后，甲依然自动执行。此时要验收的目标也变了。界面能否告诉用户，上一条规则确实已移除，现在又是哪一条在生效？若后台只能返回「允许」，无法提供判断依据，设计评审就发现了一个需要与研发一起解决的信息缺口。</p>
+<p>回到开头那个掉到第二行的字。一个有用的助手可以自行检查十四个页面，做出两份排版预览，甚至按已经确认的规范改好其中十三页。剩下那一页，它把「参与设计」四个字原样留着，让作者看见保留两行和调整列宽各自的效果。</p>
+<p>这时，作者花时间作出的决定终于和他的工作有关。他要决定怎样向读者介绍自己的贡献。至于为了找到这一处例外，助手读了多少行样式、生成了多少次预览，都可以留在需要时再看的记录里。</p>
+<hr>
+<p><em>图 1 至图 8 均为 Microsoft 的 Visual Studio Code 官方文档或教学页面原图，图中框线、术语和菜单沿用原图。不同示例不属于同一次会话。详见 <a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md">Microsoft 文档许可</a>与 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>。</em></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
