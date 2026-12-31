@@ -342,3 +342,7 @@ John Lee 和 Katrina See 在[关于自动化信任的综述](https://pubmed.ncbi
 ---
 
 *图 1 至 10 均为 Microsoft 的 Visual Studio Code 官方文档及版本说明原图，图中标注沿用原图，出处随图列出。各版本和示例的功能范围有所不同。文档许可见 [microsoft/vscode-docs](https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md) 和 [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/)。*
+
+---
+
+[阅读《AI Agent 的任务执行与状态反馈设计：选题笔记与分析框架》](https://lipengfei.top/vscode-agent-task-execution-feedback-notes.html)

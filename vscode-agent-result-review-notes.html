@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一个绿色对勾究竟向用户承诺了什么？比较四种完成反馈，梳理哪些验证依据应直接展示，再用六个步骤把「增加成功提示」转成可评审的设计问题。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的结果验收与信任校准设计：选题笔记与分析框架</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-result-review-notes.zh.md" download="AI Agent 的结果验收与信任校准设计：选题笔记与分析框架.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的结果验收与信任校准设计：选题笔记与分析框架</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-01">2027.01.01</time></span><span class="reading-time">预计阅读 14 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　结果验收　·　信任校准　·　信息层级　·　交互设计</p></div><div class="article-content porter-article">
+<p><strong>当 AI 告诉用户任务已经完成，用户如何判断结果是否可靠？</strong></p>
+<p>以 Visual Studio Code 为主要研究对象，适当引入出行导航产品作为对照。</p>
+<p>这篇文章可以进一步深入信息架构、视觉层级、结果呈现、用户决策、认知心理学，以及 AI 产品中非常重要的信任关系设计。</p>
+<h2 id="section-1">一、为什么单独讨论结果验收与信任校准？</h2>
+<p>字节跳动「UXUI 体验设计师 · AI 创新业务」的岗位说明中，有三项要求值得放在一起看。</p>
+<blockquote>
+<p>对动态生成式界面的信息布局、呈现方式进行视觉设计，保证信息层级清晰、内容可信与界面细节的高品质。</p>
+</blockquote>
+<blockquote>
+<p>具备产品思维和用户体验洞察能力，能从用户价值出发，在模糊零散或冲突的诉求中识别真实问题，并能结合不同工具与方法得到设计方案，并能做出有依据的方案取舍。</p>
+</blockquote>
+<blockquote>
+<p>跟进项目从设计到落地的全过程，通过真实环境走查与反馈追踪推动体验问题闭环。</p>
+</blockquote>
+<p>第一段引文里有一个此前尚未充分展开的要求。</p>
+<p><strong>内容可信（Credibility）。</strong></p>
+<p>在常规的 UI 设计工作中，信息层级清晰相对容易理解。例如通过字号、字重、颜色、间距、布局等方式建立视觉层级。</p>
+<p>但「内容可信」应该如何通过设计实现？</p>
+<ul>
+<li>是否需要展示信息来源？</li>
+<li>是否需要展示 AI 的执行过程？</li>
+<li>是否需要展示验证结果？</li>
+<li>是否应该提供置信度？</li>
+<li>是否需要提示结果可能存在错误？</li>
+<li>是否需要用户再次确认？</li>
+<li>如何避免用户过度信任 AI？</li>
+<li>如何避免用户因为不信任 AI，重新完成所有工作？</li>
+</ul>
+<p>这些问题都可以成为深入的 UI/UX 设计研究对象。</p>
+<h3 id="section-2">从此前的文章来看</h3>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>已完成的文章</th>
+<th>核心设计问题</th>
+<th>主要涉及的设计能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI Agent 的主动推荐设计</td>
+<td>系统是否应该主动介入？</td>
+<td>介入时机、用户决策</td>
+</tr>
+<tr>
+<td>AI Agent 的意图理解与澄清设计</td>
+<td>系统是否正确理解了用户？</td>
+<td>需求理解、交互策略</td>
+</tr>
+<tr>
+<td>AI Agent 的任务执行与状态反馈设计</td>
+<td>系统正在做什么？</td>
+<td>状态建模、信息反馈</td>
+</tr>
+<tr>
+<td>AI Agent 的异常处理与任务恢复设计</td>
+<td>系统无法完成任务怎么办？</td>
+<td>异常流程、容错机制</td>
+</tr>
+<tr>
+<td><strong>AI Agent 的结果验收与信任校准设计</strong></td>
+<td><strong>系统完成的工作是否值得接受？</strong></td>
+<td><strong>信息可信度、证据呈现、决策设计</strong></td>
+</tr>
+</tbody></table></div>
+<p>这几篇文章逐渐形成了一条完整的人机协作流程。</p>
+<p>用户提出目标 → 系统理解意图 → 制订与执行计划 → 反馈执行状态 → 处理异常 → <strong>用户验收结果</strong>。</p>
+<h2 id="section-3">二、这篇文章需要解决什么问题？</h2>
+<p>继续使用此前个人作品集网站的案例。</p>
+<p>假设用户向 VS Code 中的 AI Agent 提出一个需求。</p>
+<blockquote>
+<p>将个人作品集网站调整为深色模式，保持原有页面结构和内容不变，同时确保移动端具有良好的阅读体验。</p>
+</blockquote>
+<p>几分钟之后，AI 返回以下结果。</p>
+<blockquote>
+<p>已完成网站深色模式改造，所有页面均已适配，移动端显示正常。</p>
+</blockquote>
+<p>这个时候，用户应该相信它吗？</p>
+<p>从用户的角度，可能还需要确认一系列问题。</p>
+<ul>
+<li>修改了哪些页面？</li>
+<li>哪些地方发生了变化？</li>
+<li>原有文字和图片是否被修改？</li>
+<li>是否检查过所有页面？</li>
+<li>是否实际打开过网页？</li>
+<li>移动端检查使用了什么尺寸？</li>
+<li>是否检查过文字与背景之间的对比度？</li>
+<li>有没有尚未验证的内容？</li>
+<li>有没有产生原本不在需求范围内的修改？</li>
+<li>现在可以直接发布吗？</li>
+</ul>
+<p>这些问题指向一个很值得研究的设计矛盾。</p>
+<p><strong>用户使用 AI 的目的之一是减少工作量，但为了确认 AI 的工作是否正确，用户可能不得不重新检查一遍全部工作。</strong></p>
+<p>如果每一次 AI 执行任务之后，用户都需要重新完成同等程度的检查，那么一部分效率收益就会被验收成本抵消。</p>
+<p>这也是本篇文章可以深入分析的核心问题。</p>
+<h2 id="section-4">三、以 VS Code 为例，具体可以分析哪些内容？</h2>
+<h3 id="section-5">01. 为什么「执行完成」与「任务成功」需要区分？</h3>
+<p>假设 AI 已经完成网站改造。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>系统反馈</th>
+<th>实际能够说明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>已生成代码</td>
+<td>系统已经生成了相关内容</td>
+</tr>
+<tr>
+<td>已修改文件</td>
+<td>修改已经写入项目</td>
+</tr>
+<tr>
+<td>已成功运行项目</td>
+<td>项目在相应环境下能够启动</td>
+</tr>
+<tr>
+<td>自动化测试通过</td>
+<td>已执行的测试满足相应条件</td>
+</tr>
+<tr>
+<td>已完成移动端检查</td>
+<td>在指定环境下进行了相关检查</td>
+</tr>
+<tr>
+<td>用户验收通过</td>
+<td>用户认可当前结果符合需求</td>
+</tr>
+</tbody></table></div>
+<p>这里存在多个不同层次的完成状态。</p>
+<p>例如，网站可以成功运行，但导航栏可能遮挡正文。所有页面都已经改为深色，但部分文字的对比度依然不足。</p>
+<p>那么，界面中的绿色对勾到底代表什么？</p>
+<ul>
+<li>执行结束？</li>
+<li>文件修改成功？</li>
+<li>测试通过？</li>
+<li>需求已经满足？</li>
+<li>可以正式交付？</li>
+</ul>
+<p>这会进一步影响状态图标、颜色语义、反馈文案、信息层级和操作入口的设计。</p>
+<h3 id="section-6">02. 为什么 VS Code 需要提供修改前后的对比？</h3>
+<p>VS Code 提供了 Diff Editor（差异编辑器），允许用户查看文件修改前后的变化。</p>
+<p>参考 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/review-code-edits">VS Code 官方文档：审阅与恢复 Agent 修改</a>。</p>
+<p>从 UI/UX 的角度，可以进一步追问以下问题。</p>
+<ul>
+<li>为什么需要同时展示修改前与修改后的内容？</li>
+<li>为什么新增内容与删除内容使用不同的颜色？</li>
+<li>为什么还需要保留没有发生变化的上下文？</li>
+<li>为什么需要支持逐个文件查看？</li>
+<li>为什么需要支持局部接受与撤销？</li>
+<li>为什么要提供并排对比和行内对比等不同呈现方式？</li>
+<li>为什么不直接展示最终修改结果？</li>
+</ul>
+<p>假设一个网站有 30 个页面，AI 修改了其中的 5 个页面。</p>
+<p>用户可以采用两种方式验收。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>验收方式</th>
+<th>用户需要完成的工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接查看最终结果</td>
+<td>重新浏览网站，并依靠记忆判断发生了哪些变化</td>
+</tr>
+<tr>
+<td>查看修改前后的差异</td>
+<td>先定位发生变化的内容，再判断这些变化是否合理</td>
+</tr>
+</tbody></table></div>
+<p>两种方式对用户记忆、视觉搜索和判断能力的要求不同。</p>
+<p>这里可以进一步讨论认知负荷、变化盲视、外部认知以及识别与回忆等相关理论。</p>
+<p><strong>差异对比界面的设计价值，包含了帮助用户缩小需要重新检查的范围。</strong></p>
+<h3 id="section-7">03. AI 提供什么样的信息，才能支持用户判断结果？</h3>
+<p>假设以下四种反馈方案。</p>
+<h4 id="section-8">方案 A：仅展示结论</h4>
+<blockquote>
+<p>已完成移动端适配。</p>
+</blockquote>
+<h4 id="section-9">方案 B：展示执行内容</h4>
+<blockquote>
+<p>已调整导航栏、正文宽度、图片尺寸和页面间距。</p>
+</blockquote>
+<h4 id="section-10">方案 C：展示验证结果</h4>
+<blockquote>
+<p>已在 390px 和 430px 两种屏幕宽度下完成首页检查，未发现横向溢出。</p>
+</blockquote>
+<h4 id="section-11">方案 D：展示验证结果、依据及限制</h4>
+<blockquote>
+<p>已检查首页在 390px 和 430px 宽度下的显示效果，导航栏能够正常展开，正文未出现横向溢出。</p>
+<p>作品详情页尚未检查，暂未进行真机验证。</p>
+<p>查看检查截图　查看修改内容</p>
+</blockquote>
+<p>以上是用于比较的假设方案。</p>
+<p>从设计角度来看，方案 D 提供的信息最完整，但它是否适合所有场景？</p>
+<p>如果用户只需要将标题字号从 16px 调整为 18px，完整展示修改记录、验证方式、截图和风险说明，可能增加不必要的阅读负担。</p>
+<p>由此可以引出另一个重要问题。</p>
+<p><strong>什么情况下需要提供更多证据？什么情况下，一条简单的完成反馈就已经足够？</strong></p>
+<h2 id="section-12">四、结果验收中的信息架构与视觉层级如何设计？</h2>
+<p>这个问题与岗位说明中提到的动态生成式界面的信息布局、呈现方式直接相关。</p>
+<p>假设 AI 执行完成之后，系统掌握以下信息。</p>
+<ul>
+<li>用户原始需求</li>
+<li>任务执行结果</li>
+<li>修改文件数量</li>
+<li>修改内容</li>
+<li>修改前后的差异</li>
+<li>执行时间</li>
+<li>测试结果</li>
+<li>检查截图</li>
+<li>尚未完成的事项</li>
+<li>潜在风险</li>
+<li>操作日志</li>
+<li>后续建议</li>
+<li>接受修改</li>
+<li>撤销修改</li>
+</ul>
+<p>这些信息应该如何组织？</p>
+<p>是否需要全部直接展示？</p>
+<p>一种可供研究的信息层级如下。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>信息层级</th>
+<th>主要内容</th>
+<th>帮助用户完成的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第一层：结果概览</td>
+<td>完成情况、关键异常、未完成事项</td>
+<td>工作是否达到预期？</td>
+</tr>
+<tr>
+<td>第二层：变化说明</td>
+<td>修改对象、修改范围、前后差异</td>
+<td>具体改变了什么？</td>
+</tr>
+<tr>
+<td>第三层：验证依据</td>
+<td>截图、测试结果、检查条件</td>
+<td>有什么依据支持结论？</td>
+</tr>
+<tr>
+<td>第四层：详细记录</td>
+<td>工具调用、执行日志、技术细节</td>
+<td>出现疑问时如何进一步核查？</td>
+</tr>
+<tr>
+<td>操作区域</td>
+<td>接受、调整、撤销、继续检查</td>
+<td>接下来可以做什么？</td>
+</tr>
+</tbody></table></div>
+<p>这里可以结合渐进式披露（Progressive Disclosure）进行分析。</p>
+<p>但渐进式披露也有值得讨论的边界。</p>
+<p>例如，AI 已经完成 10 个页面的调整，其中 2 个页面没有经过验证。</p>
+<p>「尚有两个页面未验证」是否适合隐藏在折叠内容中？</p>
+<p>如果这条信息会影响用户是否决定发布，那么它可能需要与完成状态同时出现。</p>
+<p>这就涉及一个可以迁移到实际工作中的信息层级判断方法。</p>
+<p><strong>一条信息是否需要优先展示，可以根据它是否会改变用户接下来的决定进行判断。</strong></p>
+<h2 id="section-13">五、为什么要研究「信任校准」？</h2>
+<h3 id="section-14">信任校准（Trust Calibration）</h3>
+<p>这是本篇文章最值得深入展开的理论方向之一。</p>
+<p>John D. Lee 和 Katrina A. See 在 2004 年发表了关于自动化信任的重要研究。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1518/hfes.46.1.50_30392">Trust in Automation: Designing for Appropriate Reliance</a></p>
+<p>其研究关注人与自动化系统之间的信任关系，以及如何帮助人在适当的情况下依赖自动化能力。</p>
+<p>在 AI 产品中，可以观察到三种不同的情况。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>信任状态</th>
+<th>具体表现</th>
+<th>可能产生的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>信任不足（Undertrust）</td>
+<td>AI 已经完成可靠的检查，用户仍然重复全部工作</td>
+<td>验收成本过高</td>
+</tr>
+<tr>
+<td>适当信任（Appropriate Trust）</td>
+<td>用户根据实际能力与验证依据决定是否接受</td>
+<td>合理分配人机工作</td>
+</tr>
+<tr>
+<td>过度信任（Overtrust）</td>
+<td>AI 表示已经完成，用户未经必要检查就直接使用</td>
+<td>错误结果被带入后续工作</td>
+</tr>
+</tbody></table></div>
+<p>对于设计师而言，这会产生一个非常值得思考的问题。</p>
+<p><strong>一个优秀的 AI 产品，是否应该让用户尽可能地信任 AI？</strong></p>
+<p>如果系统确实具备相应能力，帮助用户建立信任，可以减少不必要的重复劳动。</p>
+<p>如果系统只有部分能力，却通过非常肯定的语言、绿色成功图标、精致的视觉效果让用户认为结果已经可靠，就可能产生过度信任。</p>
+<p>这意味着视觉设计本身也可能影响用户对结果可靠性的判断。</p>
+<p>文章可以进一步分析以下问题。</p>
+<ul>
+<li>绿色成功状态是否会造成过强的确定性暗示？</li>
+<li>哪些情况下应使用「已完成」？</li>
+<li>哪些情况下应使用「已生成，待检查」？</li>
+<li>AI 的语气是否会影响用户对结果的判断？</li>
+<li>是否应该展示 AI 的置信度？</li>
+<li>展示「98% 可信」是否具有实际意义？</li>
+<li>如何让用户理解系统能力的边界？</li>
+</ul>
+<p>这部分能够让文章从具体的界面设计进一步深入到认知心理学与人机交互研究。</p>
+<h2 id="section-15">六、为什么适合继续引入出行导航产品？</h2>
+<p>假设用户正在前往机场，导航系统主动推荐一条新的路线。</p>
+<blockquote>
+<p>已找到更快路线，预计节省 12 分钟。</p>
+</blockquote>
+<p>用户是否应该接受？</p>
+<p>他可能还需要了解以下问题。</p>
+<ul>
+<li>原路线预计几点到达？</li>
+<li>新路线预计几点到达？</li>
+<li>为什么新路线更快？</li>
+<li>是否需要支付额外的高速费用？</li>
+<li>是否增加行驶距离？</li>
+<li>是否需要经过复杂路口？</li>
+<li>当前路况信息是否及时更新？</li>
+<li>路线预测存在多大的不确定性？</li>
+</ul>
+<p>将这一场景与 VS Code 放在一起比较。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>设计问题</th>
+<th>VS Code</th>
+<th>出行导航</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>系统提供的结果</td>
+<td>已完成网站修改</td>
+<td>已找到更快路线</td>
+</tr>
+<tr>
+<td>用户需要判断的事情</td>
+<td>是否接受修改</td>
+<td>是否切换路线</td>
+</tr>
+<tr>
+<td>判断依据</td>
+<td>修改差异、测试结果、预览截图</td>
+<td>时间差异、道路情况、路线变化</td>
+</tr>
+<tr>
+<td>潜在风险</td>
+<td>功能异常、内容被误改</td>
+<td>时间增加、费用增加、错过出口</td>
+</tr>
+<tr>
+<td>未知因素</td>
+<td>尚未检查的页面与设备</td>
+<td>后续路况变化</td>
+</tr>
+<tr>
+<td>用户控制权</td>
+<td>接受、修改、撤销</td>
+<td>保持原路线、切换路线</td>
+</tr>
+</tbody></table></div>
+<p>两种产品都涉及系统根据已有信息提供结果，再由用户决定是否采纳。</p>
+<p>但这里还有一个非常值得深入的设计差异。</p>
+<p>在 VS Code 中，用户可以花几分钟查看详细的修改记录。</p>
+<p>在驾驶场景下，用户可用于阅读和判断的信息处理能力受到明显限制。</p>
+<p>因此，同样是帮助用户建立合理的信任，两个产品需要采用不同的信息密度、呈现方式和反馈时机。</p>
+<p>这也与字节招聘中提到的多模态交互、信息可读性、操作负担及注意力干扰形成联系。</p>
+<h2 id="section-16">七、可以迁移到实际 UI/UX 工作中的分析方法</h2>
+<p>假设产品经理提出一个需求。</p>
+<blockquote>
+<p>AI 生成完成之后，增加一个成功提示，让用户知道生成已经完成。</p>
+</blockquote>
+<p>在开始绘制成功图标、Toast 提示或结果弹窗之前，可以先从以下几个方面展开分析。</p>
+<h3 id="section-17">第一步，定义成功标准</h3>
+<ul>
+<li>什么情况下可以认为任务已经成功？</li>
+<li>生成内容是否意味着用户目标已经实现？</li>
+<li>是否存在多个成功条件？</li>
+<li>哪些条件可以由系统验证？</li>
+<li>哪些条件仍然需要用户判断？</li>
+</ul>
+<h3 id="section-18">第二步，明确用户需要作出的决定</h3>
+<ul>
+<li>用户只需要知道任务完成了吗？</li>
+<li>用户是否需要查看结果？</li>
+<li>用户是否需要比较多个结果？</li>
+<li>用户是否需要确认结果符合要求？</li>
+<li>用户是否准备将结果用于后续工作？</li>
+<li>用户是否需要承担错误结果带来的成本？</li>
+</ul>
+<h3 id="section-19">第三步，分析错误结果产生的影响</h3>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>应用场景</th>
+<th>错误结果可能产生的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI 生成一个头像</td>
+<td>用户不满意，可以重新生成</td>
+</tr>
+<tr>
+<td>AI 修改一张活动海报</td>
+<td>文字或品牌信息可能出现错误</td>
+</tr>
+<tr>
+<td>AI 批量修改商品信息</td>
+<td>错误内容可能影响大量商品</td>
+</tr>
+<tr>
+<td>AI 调整网站代码</td>
+<td>可能影响其他页面或已有功能</td>
+</tr>
+<tr>
+<td>AI 自动发送邮件</td>
+<td>错误内容可能已经被外部人员接收</td>
+</tr>
+</tbody></table></div>
+<p>不同场景对结果审阅、确认和恢复机制的要求不同。</p>
+<h3 id="section-20">第四步，明确需要提供的验证依据</h3>
+<p>以 AI 批量修改商品图片为例。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户疑问</th>
+<th>可以提供的设计信息</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>修改了哪些图片？</td>
+<td>修改对象列表</td>
+</tr>
+<tr>
+<td>修改了什么？</td>
+<td>修改前后对比</td>
+</tr>
+<tr>
+<td>有没有遗漏？</td>
+<td>成功、失败及未处理数量</td>
+</tr>
+<tr>
+<td>是否符合尺寸要求？</td>
+<td>实际输出尺寸与目标尺寸</td>
+</tr>
+<tr>
+<td>是否改变了原有文字？</td>
+<td>文字内容对比</td>
+</tr>
+<tr>
+<td>是否可以重新修改？</td>
+<td>局部重新生成入口</td>
+</tr>
+<tr>
+<td>是否可以恢复？</td>
+<td>原图及历史版本</td>
+</tr>
+<tr>
+<td>能否直接使用？</td>
+<td>已验证项目和未验证项目</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-21">第五步，设计信息的展示优先级</h3>
+<p>进一步判断以下问题。</p>
+<ul>
+<li>哪些信息必须直接展示？</li>
+<li>哪些信息可以折叠？</li>
+<li>哪些信息适合通过悬浮提示提供？</li>
+<li>哪些信息需要通过独立页面查看？</li>
+<li>哪些内容需要视觉强调？</li>
+<li>哪些风险必须在用户接受结果之前出现？</li>
+<li>哪些操作应该与结果直接关联？</li>
+</ul>
+<h3 id="section-22">第六步，验证设计是否有效</h3>
+<p>可以通过原型测试和可用性测试观察以下问题。</p>
+<ul>
+<li>用户能否准确理解 AI 已经完成的工作？</li>
+<li>用户能否发现 AI 未经验证的内容？</li>
+<li>用户能否发现结果中存在的错误？</li>
+<li>用户是否接受了存在明显错误的结果？</li>
+<li>用户是否重复检查了已经充分验证的内容？</li>
+<li>用户完成验收需要多少时间？</li>
+<li>用户能否只纠正错误的部分，同时保留正确的成果？</li>
+</ul>
+<p>这些问题可以直接迁移到需求分析、信息架构、交互原型、界面设计与体验评估中。</p>
+<h2 id="section-23">八、本篇文章与此前相关文章的区别</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>文章方向</th>
+<th>主要研究问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>复杂信息的对比与决策设计</td>
+<td>用户如何比较不同的信息与方案？</td>
+</tr>
+<tr>
+<td>冲突解决设计</td>
+<td>当多个结果相互冲突时，用户如何选择？</td>
+</tr>
+<tr>
+<td>生成式界面设计</td>
+<td>当生成内容不断变化时，如何保持信息秩序？</td>
+</tr>
+<tr>
+<td>体验评估设计</td>
+<td>设计师如何判断设计方案是否有效？</td>
+</tr>
+<tr>
+<td>任务执行与状态反馈设计</td>
+<td>用户如何理解系统正在完成的工作？</td>
+</tr>
+<tr>
+<td>异常处理与任务恢复设计</td>
+<td>任务出现异常后，用户如何继续？</td>
+</tr>
+<tr>
+<td><strong>结果验收与信任校准设计</strong></td>
+<td><strong>用户凭什么判断系统给出的结果值得接受？</strong></td>
+</tr>
+</tbody></table></div>
+<p>其中，体验评估设计与结果验收设计尤其需要区分。</p>
+<p>前者主要讨论设计师如何评估产品体验。</p>
+<p>后者主要讨论产品如何帮助用户评估 AI 的工作成果。</p>
+<h2 id="section-24">九、「字节招聘」系列在选题时的优先级</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>选题优先级</th>
+<th>文章方向</th>
+<th>主要涉及的设计能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>★★★★★</td>
+<td><strong>AI Agent 的结果验收与信任校准设计</strong></td>
+<td>结果可信度、证据呈现、决策设计</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>AI Agent 的授权与用户控制权设计</td>
+<td>自动化程度、权限边界、风险控制</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>AI Agent 的可解释性设计</td>
+<td>决策依据、信息透明度、解释策略</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>多模态交互设计中的信息分配</td>
+<td>视觉、语音、触觉、注意力管理</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>AI Agent 的个性化与长期偏好设计</td>
+<td>用户模型、记忆、偏好管理</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>AI Agent 的人机协作与任务分工设计</td>
+<td>自动化边界、人机职责、任务委托</td>
+</tr>
+</tbody></table></div>
+<p>回到一个常见的 UI 设计需求。</p>
+<blockquote>
+<p>产品经理提出，AI 生成完成后，需要增加一个绿色的成功提示。</p>
+</blockquote>
+<p>在设计这个绿色的成功提示之前，有一个值得首先确认的问题。</p>
+<p><strong>这个绿色对勾，究竟向用户承诺了什么？</strong></p>
+<hr>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-result-review.html">阅读全文《AI Agent 的结果验收与信任校准设计：当 AI 告诉用户任务已经完成，用户如何判断结果是否可靠？》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>

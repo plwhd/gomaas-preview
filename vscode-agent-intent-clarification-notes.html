@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="面对「帮我优化一下这个页面」，助手可以怎样回应？比较四种处理方式，整理决定是否追问的六个判断维度，并与设计师的日常需求沟通对照。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的意图理解与澄清设计：选题笔记与分析框架</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-intent-clarification-notes.zh.md" download="AI Agent 的意图理解与澄清设计：选题笔记与分析框架.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的意图理解与澄清设计：选题笔记与分析框架</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-01">2027.01.01</time></span><span class="reading-time">预计阅读 7 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　意图澄清　·　需求沟通　·　问题定义　·　交互设计</p></div><div class="article-content porter-article">
+<p><strong>当用户没有把需求说清楚，系统应该如何回应？</strong></p>
+<p>沿着《AI Agent 的主动推荐设计》继续往下看，还可以研究<strong>用户意图的理解、澄清与纠偏</strong>。这里仍以 Visual Studio Code 为主要研究对象，结合出行导航、智能助手等产品进行对照。</p>
+<h2 id="section-1">一、为什么单独讨论意图理解与澄清？</h2>
+<p>字节跳动「UXUI 体验设计师 · AI 创新业务」的岗位说明中，有两项要求可以放在一起看。</p>
+<blockquote>
+<p>对出行专属功能及 Agent 在出行场景下的核心流程进行设计，覆盖意图澄清、任务执行、状态反馈与主动推荐等多种情况下的交互逻辑。</p>
+</blockquote>
+<blockquote>
+<p>能在模糊零散或冲突的诉求中识别真实问题，并能结合不同工具与方法得到设计方案，并能做出有依据的方案取舍。</p>
+</blockquote>
+<p>这两项要求有一个共同的设计难点，即<strong>如何处理信息不完整的情况</strong>。</p>
+<p>此前系列已经覆盖了不少相关能力，但仍有继续深入的空间。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>系列选题</th>
+<th>核心研究问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI Agent 交互设计</td>
+<td>如何组织完整的人机协作流程</td>
+</tr>
+<tr>
+<td>生成式界面设计</td>
+<td>如何组织动态变化的信息</td>
+</tr>
+<tr>
+<td>多模态交互设计</td>
+<td>如何协调不同的信息输入与反馈方式</td>
+</tr>
+<tr>
+<td>多任务交互设计</td>
+<td>如何管理多个任务及注意力</td>
+</tr>
+<tr>
+<td>主动推荐设计</td>
+<td>系统提出建议后，用户如何判断是否接受</td>
+</tr>
+<tr>
+<td><strong>意图理解与澄清设计</strong></td>
+<td><strong>面对不完整的信息，系统凭什么决定下一步？</strong></td>
+</tr>
+</tbody></table></div>
+<p>选题时，已有的 Agent 交互文章已经涉及意图澄清，但尚未将它作为独立的设计问题深入研究。</p>
+<h2 id="section-2">二、从一个具体问题开始</h2>
+<p>假设用户在 VS Code 中向 AI 助手提出一个需求。</p>
+<blockquote>
+<p>帮我优化一下这个页面。</p>
+</blockquote>
+<p>这句话很自然，却包含大量不确定性。</p>
+<ul>
+<li>「这个页面」具体指哪一个页面？</li>
+<li>「优化」是调整视觉效果，还是改善交互体验？</li>
+<li>用户希望获得修改建议，还是直接执行修改？</li>
+<li>是否允许改变原有的信息架构？</li>
+<li>是否需要兼顾移动端？</li>
+<li>哪些已有设计必须保留？</li>
+</ul>
+<p>这段交互可以怎样设计？</p>
+<h3 id="section-3">方案 A　直接执行</h3>
+<p>系统根据当前上下文自行判断，完成修改。</p>
+<h3 id="section-4">方案 B　逐项询问</h3>
+<p>系统先询问用户希望优化的对象、方向、范围和限制条件。</p>
+<h3 id="section-5">方案 C　提供可供选择的方向</h3>
+<p>系统根据当前页面，提出几个可能的优化方向，由用户选择。</p>
+<h3 id="section-6">方案 D　先完成分析，再询问关键分歧</h3>
+<p>系统先检查现有页面，说明发现的问题，并针对影响后续方案的重要决定进行澄清。</p>
+<p>四种方案都有成立的条件。</p>
+<p><strong>如果每一个不确定的问题都需要用户回答，AI 究竟替用户减少了多少工作？如果大量问题都由 AI 自行判断，用户又如何保持控制权？</strong></p>
+<h2 id="section-7">三、意图理解与澄清的八个分析方向</h2>
+<h3 id="section-8">01. 用户已经说了什么，还有什么没有说</h3>
+<p>区分几类不同的不确定性。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>不确定性</th>
+<th>用户表达</th>
+<th>设计需要解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对象不明确</td>
+<td>修改这个</td>
+<td>如何确定用户指向的对象</td>
+</tr>
+<tr>
+<td>目标不明确</td>
+<td>帮我优化一下</td>
+<td>如何确定预期结果</td>
+</tr>
+<tr>
+<td>范围不明确</td>
+<td>全部改一下</td>
+<td>如何界定影响范围</td>
+</tr>
+<tr>
+<td>标准不明确</td>
+<td>做得高级一点</td>
+<td>如何形成可供比较的标准</td>
+</tr>
+<tr>
+<td>授权不明确</td>
+<td>看看能不能解决</td>
+<td>如何区分分析与执行</td>
+</tr>
+<tr>
+<td>条件冲突</td>
+<td>内容全部保留，同时更加简洁</td>
+<td>如何帮助用户进行取舍</td>
+</tr>
+</tbody></table></div>
+<p>这一部分可以直接迁移到日常产品需求分析、设计评审和跨部门沟通。</p>
+<h3 id="section-9">02. 用户为什么经常无法准确表达自己的需求？</h3>
+<p>可以从三个角度分析。</p>
+<ul>
+<li>为什么用户会默认系统知道某些背景？这涉及<strong>共同基础（Common Ground）</strong>。</li>
+<li>为什么用户对 AI 能力的理解会影响表达方式？这涉及<strong>心智模型（Mental Model）</strong>。</li>
+<li>为什么让用户一次性描述完整需求并不总是合理？可以结合**认知负荷理论（Cognitive Load Theory）**来理解。</li>
+</ul>
+<p>设计师如何通过界面降低用户组织语言的成本？</p>
+<h3 id="section-10">03. 从 VS Code 看系统如何理解用户所说的「这个」</h3>
+<p>「这个」的线索可能来自以下几处。</p>
+<ul>
+<li>当前打开的文件。</li>
+<li>用户选中的文字。</li>
+<li>主动添加的上下文。</li>
+<li>对话历史。</li>
+<li>项目中的相关文件。</li>
+<li>当前任务与此前任务之间的关系。</li>
+</ul>
+<p>为什么有些信息需要用户主动添加，有些可以自动获取？自动获取的信息是否需要展示？用户怎样发现系统理解错了对象？</p>
+<p>这一部分可以深入到信息架构、界面布局和操作反馈。</p>
+<h3 id="section-11">04. 什么时候应该追问，什么时候可以自行判断？</h3>
+<p>在设计评审中，可以从以下几个维度判断是否需要追问。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>判断维度</th>
+<th>需要考虑的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>信息充分程度</td>
+<td>当前依据是否足够</td>
+</tr>
+<tr>
+<td>方案差异</td>
+<td>不同理解会产生多大的结果差异</td>
+</tr>
+<tr>
+<td>判断成本</td>
+<td>用户是否有能力回答这个问题</td>
+</tr>
+<tr>
+<td>错误成本</td>
+<td>判断错误会造成什么损失</td>
+</tr>
+<tr>
+<td>可恢复性</td>
+<td>执行后能否轻松修正</td>
+</tr>
+<tr>
+<td>中断成本</td>
+<td>此刻提问是否影响用户的主要任务</td>
+</tr>
+</tbody></table></div>
+<p>例如，调整一段文字的标点与重新组织整个项目的文件结构，即使用户的表达同样模糊，也未必需要采用相同的澄清方式。</p>
+<h3 id="section-12">05. 澄清问题本身应该怎样设计？</h3>
+<p>落实到具体的 UI/UX 设计工作中，会遇到一组选择。</p>
+<ul>
+<li>开放式提问还是提供选项？</li>
+<li>单选还是多选？</li>
+<li>一次询问多个问题还是逐步询问？</li>
+<li>是否应该提供推荐答案？</li>
+<li>为什么需要保留自定义输入？</li>
+<li>用户是否可以跳过问题？</li>
+<li>已经回答的问题如何修改？</li>
+</ul>
+<p>这一部分能够与此前的《控件选择》《默认值设计》《操作确认》《主动推荐设计》形成直接联系。</p>
+<h3 id="section-13">06. 同样一句话，在出行场景下为什么需要不同的处理？</h3>
+<p>例如，用户向导航助手提出一个要求。</p>
+<blockquote>
+<p>帮我找一个附近方便停车的餐厅。</p>
+</blockquote>
+<p>「附近」「方便」「餐厅」都可能存在不同的解释。</p>
+<p>如果用户正在驾驶，连续提出五六个问题可能增加操作负担。如果用户正在停车场规划接下来的行程，提供多个条件进行比较则可能更合适。</p>
+<p>这里可以具体研究情境、注意力、输入方式与澄清策略之间的关系，直接对应字节岗位中的出行场景要求。</p>
+<h3 id="section-14">07. 当系统理解错误，用户如何低成本纠正？</h3>
+<p>可以把纠正过程拆成几个问题。</p>
+<ul>
+<li>如何发现系统理解错误？</li>
+<li>如何修改其中一个条件？</li>
+<li>如何保留已经确认的信息？</li>
+<li>如何处理前后冲突的要求？</li>
+<li>如何避免用户重新描述整个任务？</li>
+</ul>
+<h3 id="section-15">08. 如何验证澄清设计是否有效？</h3>
+<p>除了任务完成率，还可以观察以下几项。</p>
+<ul>
+<li>无效追问次数。</li>
+<li>关键条件遗漏率。</li>
+<li>用户纠正系统理解的次数。</li>
+<li>错误执行率。</li>
+<li>重新描述需求的成本。</li>
+<li>用户能否准确说出系统即将执行的内容。</li>
+</ul>
+<h2 id="section-16">四、从 AI 的澄清流程看日常设计需求沟通</h2>
+<p>把 AI 助手理解用户意图的过程，与 UI/UX 设计师理解产品需求的过程放在一起，可以看到许多相似的问题。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>AI Agent 面对的问题</th>
+<th>UI/UX 设计师日常面对的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户说「帮我优化一下」</td>
+<td>产品经理说「这个页面体验不好」</td>
+</tr>
+<tr>
+<td>判断用户真实意图</td>
+<td>理解需求背后的业务目标</td>
+</tr>
+<tr>
+<td>获取上下文</td>
+<td>调研现有产品、用户与业务流程</td>
+</tr>
+<tr>
+<td>识别信息缺失</td>
+<td>发现需求中未定义的条件</td>
+</tr>
+<tr>
+<td>提出澄清问题</td>
+<td>与产品、研发进行需求沟通</td>
+</tr>
+<tr>
+<td>提供候选方案</td>
+<td>输出设计方向和方案对比</td>
+</tr>
+<tr>
+<td>确认执行范围</td>
+<td>明确设计边界与验收标准</td>
+</tr>
+<tr>
+<td>根据反馈调整</td>
+<td>设计评审与方案迭代</td>
+</tr>
+</tbody></table></div>
+<p><strong>设计 AI 的意图澄清流程，也需要设计师自己具备澄清需求的能力。</strong></p>
+<h2 id="section-17">五、后续系列建议</h2>
+<p>围绕这些问题，「字节招聘」系列还可以延伸出以下方向。表中保留了选题时的优先级。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>文章方向</th>
+<th>核心能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>★★★★★</td>
+<td><strong>AI Agent 的意图理解与澄清设计</strong></td>
+<td>需求理解与问题定义</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>AI Agent 的上下文管理设计</td>
+<td>信息组织与用户控制</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>AI Agent 的任务纠偏与接管设计</td>
+<td>复杂交互与异常恢复</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>AI Agent 的可信度设计</td>
+<td>不确定性与信任校准</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>AI Agent 的个性化与偏好学习设计</td>
+<td>长期使用体验</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>AI Agent 的情境感知设计</td>
+<td>场景分析与情境适配</td>
+</tr>
+</tbody></table></div>
+<hr>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-intent-clarification.html">阅读全文《AI Agent 的意图理解与澄清设计：当用户没有把需求说清楚，系统应该如何回应？》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>

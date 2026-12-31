@@ -317,3 +317,7 @@ VS Code 里也有类似的阅读任务。图 3 明确列出更名三处，图 4 
 ---
 
 *图 1 至 10 均来自 Microsoft 的 Visual Studio Code 官方文档与版本说明。图 3、图 4 为同一官方演示视频的完整画面截帧，其余为原始截图。图注标明各自出处。文档许可见 [microsoft/vscode-docs](https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md) 和 [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/)。*
+
+---
+
+[阅读《AI Agent 的主动推荐设计：选题笔记与分析框架》](https://lipengfei.top/vscode-agent-proactive-recommendations-notes.html)

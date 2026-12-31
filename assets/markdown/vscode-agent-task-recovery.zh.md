@@ -350,3 +350,7 @@ Google Maps 在 Android 端提供了一个有明确条件的例子。预先下�
 ---
 
 *图 1 至图 8 均为 Microsoft 的 Visual Studio Code 官方文档原图，框线与标注沿用原图，各图来源随文列出。不同窗口、会话类型和版本提供的操作有所差别。文档许可见 [microsoft/vscode-docs](https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md) 与 [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/)。*
+
+---
+
+[阅读《AI Agent 的异常处理与任务恢复设计：选题笔记与分析框架》](https://lipengfei.top/vscode-agent-task-recovery-notes.html)

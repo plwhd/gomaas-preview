@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="导航提示换一条路线可以节省五分钟，用户还需要知道什么？从这条提示出发，梳理如何呈现推荐依据、收益与代价，以及如何判断推荐是否改善了体验。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的主动推荐设计：选题笔记与分析框架</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-proactive-recommendations-notes.zh.md" download="AI Agent 的主动推荐设计：选题笔记与分析框架.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的主动推荐设计：选题笔记与分析框架</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-01">2027.01.01</time></span><span class="reading-time">预计阅读 4 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　主动推荐　·　决策支持　·　用户控制　·　交互设计</p></div><div class="article-content porter-article">
+<p><strong>当系统发现更好的方案，如何帮助用户判断是否值得改变原有计划？</strong></p>
+<p>以 Visual Studio Code 为主要研究对象，适当引入出行导航产品作为对照。</p>
+<h2 id="section-1">一、为什么单独讨论主动推荐？</h2>
+<p>字节跳动「UXUI 体验设计师 · AI 创新业务」岗位的第一条职责中，提到一组相互关联的交互问题。</p>
+<blockquote>
+<p>覆盖意图澄清、任务执行、状态反馈与主动推荐等多种情况下的交互逻辑。</p>
+</blockquote>
+<p>对照这项职责，选题时已有的系列文章涉及以下方向。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>岗位能力</th>
+<th>已完成的相关分析</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agent 核心交互流程</td>
+<td>AI Agent 交互设计</td>
+</tr>
+<tr>
+<td>动态生成式界面</td>
+<td>生成式界面设计</td>
+</tr>
+<tr>
+<td>多模态交互</td>
+<td>多模态交互设计</td>
+</tr>
+<tr>
+<td>多任务并行</td>
+<td>多任务交互设计</td>
+</tr>
+<tr>
+<td>跨设备任务接续</td>
+<td>跨设备任务接续与上下文同步</td>
+</tr>
+<tr>
+<td>通用能力抽象</td>
+<td>AI Agent 的设计系统与组件抽象</td>
+</tr>
+<tr>
+<td>工程约束与性能</td>
+<td>交互时序设计、自适应布局设计</td>
+</tr>
+<tr>
+<td>设计验证与落地</td>
+<td>体验评估、设计决策、交互原型、设计走查</td>
+</tr>
+<tr>
+<td><strong>主动推荐与用户决策</strong></td>
+<td><strong>此前涉及过，尚未独立深入分析</strong></td>
+</tr>
+</tbody></table></div>
+<p>此前《AI 辅助交互的介入时机》已经讨论了 AI 什么时候应该出现。再往下看，<strong>推荐出现以后，用户如何判断是否接受？</strong></p>
+<h2 id="section-2">二、从一个具体问题开始</h2>
+<p>假设用户正在使用导航软件，系统突然给出一条提示。</p>
+<blockquote>
+<p>发现更快路线，可节省 5 分钟，是否切换？</p>
+</blockquote>
+<p>从 UI/UX 设计的角度，讨论可能先从这几个问题开始。</p>
+<ul>
+<li>使用弹窗还是浮层？</li>
+<li>是否增加倒计时？</li>
+<li>哪个按钮使用主色？</li>
+<li>是否需要语音播报？</li>
+</ul>
+<p>这些都是需要解决的问题。要决定如何呈现这条推荐，还得考虑用户正在做的选择。</p>
+<ul>
+<li>节省 5 分钟是否值得改变路线？</li>
+<li>新路线是否增加收费、转弯次数或驾驶难度？</li>
+<li>系统依据什么判断这条路线更好？</li>
+<li>用户没有回应，应该自动切换还是继续原路线？</li>
+<li>推荐依据发生变化后，之前的推荐是否仍然有效？</li>
+<li>用户拒绝一次，系统还应该再次推荐吗？</li>
+</ul>
+<p><strong>系统认为更优的方案，是否符合用户此刻的真实目标？</strong></p>
+<p>这个问题同样适用于 VS Code 中的 AI 辅助编辑、代码修改建议与 Agent 任务执行。</p>
+<h2 id="section-3">三、主动推荐设计的七个分析方向</h2>
+<h3 id="section-4">01. 系统凭什么认为用户需要一个新方案？</h3>
+<p>分析用户目标、系统推断与推荐依据之间的关系。</p>
+<p>这一问题可以结合混合主动式交互（Mixed-Initiative Interaction）理论来讨论。</p>
+<h3 id="section-5">02. 推荐的价值如何判断？</h3>
+<p>可以从五个维度判断。</p>
+<ul>
+<li>预期收益</li>
+<li>判断成本</li>
+<li>执行成本</li>
+<li>中断成本</li>
+<li>错误与恢复成本</li>
+</ul>
+<p>为什么有价值的推荐也可能造成负面体验？</p>
+<h3 id="section-6">03. 推荐界面应该提供哪些信息？</h3>
+<p>重点研究信息架构与视觉层级。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>信息</th>
+<th>帮助用户判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>当前方案</td>
+<td>我原本正在做什么</td>
+</tr>
+<tr>
+<td>推荐方案</td>
+<td>系统建议改变什么</td>
+</tr>
+<tr>
+<td>推荐依据</td>
+<td>为什么建议改变</td>
+</tr>
+<tr>
+<td>预期收益</td>
+<td>改变后可以获得什么</td>
+</tr>
+<tr>
+<td>潜在代价</td>
+<td>我可能失去什么</td>
+</tr>
+<tr>
+<td>生效范围</td>
+<td>接受后会影响哪些内容</td>
+</tr>
+<tr>
+<td>恢复方式</td>
+<td>判断错误后能否返回</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-7">04. 为什么用户可能过度相信 AI？</h3>
+<p>分析推荐时，可以参考以下概念和理论。</p>
+<ul>
+<li>自动化偏差（Automation Bias）</li>
+<li>信任校准（Trust Calibration）</li>
+<li>认知负荷理论（Cognitive Load Theory）</li>
+<li>现状偏差（Status Quo Bias）</li>
+</ul>
+<p>分析推荐文案、视觉强调、默认选项如何影响用户判断。</p>
+<h3 id="section-8">05. 推荐、确认与自动执行之间的边界</h3>
+<p>这一部分可以自然承接此前的《默认值设计》和《操作确认》。</p>
+<p>下面几种处理方式，分别适合什么条件？</p>
+<ul>
+<li>仅提供信息</li>
+<li>主动提出建议</li>
+<li>提供方案对比</li>
+<li>等待用户确认</li>
+<li>自动执行并允许撤销</li>
+</ul>
+<h3 id="section-9">06. 用户拒绝推荐之后，系统应该怎么办？</h3>
+<p>区分「现在不需要」「这个方案不合适」「以后都不要推荐」三种不同的意图。</p>
+<p>研究推荐频率、偏好学习和用户控制权。</p>
+<h3 id="section-10">07. 如何迁移到实际设计工作？</h3>
+<p>假设有这样一个需求。</p>
+<blockquote>
+<p>产品经理希望增加 AI 智能推荐，提高用户对推荐功能的使用率。</p>
+</blockquote>
+<p>设计师如何开展需求分析、场景拆解、方案比较、交互规则制定和可用性验证？</p>
+<p><strong>推荐接受率提高，能否证明用户体验改善了？</strong></p>
+<h2 id="section-11">四、从推荐卡片到决策支持</h2>
+<p>从推荐卡片的设计往下追问，就会涉及<strong>决策支持设计（Decision Support Design）</strong>。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>界面与功能问题</th>
+<th>用户做决定时需要的支持</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>推荐卡片怎么设计</td>
+<td>用户需要哪些证据才能判断</td>
+</tr>
+<tr>
+<td>推荐放在哪里</td>
+<td>用户在哪个任务阶段具备判断条件</td>
+</tr>
+<tr>
+<td>如何突出推荐方案</td>
+<td>如何公平呈现收益与代价</td>
+</tr>
+<tr>
+<td>如何提高接受率</td>
+<td>如何减少错误接受与错误拒绝</td>
+</tr>
+<tr>
+<td>是否增加确认弹窗</td>
+<td>用户应当保留多少决策权</td>
+</tr>
+</tbody></table></div>
+<p>这组问题也适用于 AI 助手、电商推荐、企业管理后台、智能驾驶、设计工具等多个领域。</p>
+<hr>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-proactive-recommendations.html">阅读全文《AI Agent 的主动推荐设计：当系统发现更好的方案，如何帮助用户判断是否值得改变原有计划？》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>

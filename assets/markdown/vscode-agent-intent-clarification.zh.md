@@ -310,3 +310,7 @@ Sudha Rao 和 Hal Daumé III 在 [2018 年关于澄清问题排序的研究](htt
 ---
 
 *图 1 至 8 均为 Microsoft 的 Visual Studio Code 官方文档及版本说明原图，来源随图标注。文档许可见 [microsoft/vscode-docs](https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md) 和 [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/)。*
+
+---
+
+[阅读《AI Agent 的意图理解与澄清设计：选题笔记与分析框架》](https://lipengfei.top/vscode-agent-intent-clarification-notes.html)

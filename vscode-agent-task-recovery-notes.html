@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一次任务中断后，哪些成果可以保留，哪些结果需要核实？从作品集改色和批量生成图片出发，梳理重试、继续、撤销与重新执行的边界。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的异常处理与任务恢复设计：选题笔记与分析框架</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-task-recovery-notes.zh.md" download="AI Agent 的异常处理与任务恢复设计：选题笔记与分析框架.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的异常处理与任务恢复设计：选题笔记与分析框架</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-01">2027.01.01</time></span><span class="reading-time">预计阅读 13 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　任务恢复　·　异常处理　·　优雅降级　·　幂等性　·　交互设计</p></div><div class="article-content porter-article">
+<h2 id="section-1">一、为什么选择这个方向？</h2>
+<p>在字节跳动「UXUI 体验设计师 · AI 创新业务」的招聘说明里，有三项职责值得放在一起理解。</p>
+<blockquote>
+<p>对出行专属功能及 Agent 在出行场景下的核心流程进行设计，覆盖意图澄清、任务执行、状态反馈与主动推荐等多种情况下的交互逻辑。</p>
+</blockquote>
+<blockquote>
+<p>理解性能、延迟等工程约束，能通过原型验证关键体验，并与研发共同解决实现偏差，保障落地质量。</p>
+</blockquote>
+<blockquote>
+<p>跟进项目从设计到落地的全过程，通过真实环境走查与反馈追踪推动体验问题闭环。</p>
+</blockquote>
+<p>此前的几篇文章，分别讨论了用户与 AI Agent 协作过程中的不同阶段。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>文章方向</th>
+<th>核心设计问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI Agent 的主动推荐设计</td>
+<td>系统发现更好的方案，是否应该主动介入？</td>
+</tr>
+<tr>
+<td>AI Agent 的意图理解与澄清设计</td>
+<td>用户没有把需求说清楚，系统应该如何回应？</td>
+</tr>
+<tr>
+<td>AI Agent 的任务执行与状态反馈设计</td>
+<td>系统正在工作，用户需要知道什么？</td>
+</tr>
+<tr>
+<td><strong>AI Agent 的异常处理与任务恢复设计</strong></td>
+<td><strong>系统无法按原计划完成任务，用户如何继续？</strong></td>
+</tr>
+</tbody></table></div>
+<p>此前的分析已经覆盖了任务开始前、任务执行中的主要交互问题。</p>
+<p>接下来值得研究的是，当系统无法顺利完成任务时，原有的交互流程应该如何变化。</p>
+<p>这也是实际 UI/UX 设计工作中容易被低估的一个环节。</p>
+<h2 id="section-2">二、这篇文章需要解决什么问题？</h2>
+<p>假设在 VS Code 中，用户向 AI Agent 提出一个需求。</p>
+<blockquote>
+<p>将个人作品集网站调整为深色模式，保持现有页面结构和内容不变，并检查移动端的显示效果。</p>
+</blockquote>
+<p>系统开始执行任务。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>执行步骤</th>
+<th>当前结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读取项目文件</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>分析现有页面结构</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>修改首页配色</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>修改作品详情页配色</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>修改导航栏配色</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>检查移动端显示效果</td>
+<td>执行失败</td>
+</tr>
+<tr>
+<td>检查文字对比度</td>
+<td>尚未执行</td>
+</tr>
+</tbody></table></div>
+<p>此时，界面出现一条提示。</p>
+<blockquote>
+<p>任务执行失败，请重试。</p>
+</blockquote>
+<p>从常规的界面设计来看，这条提示似乎没有什么问题。它说明了当前状态，也提供了操作入口。</p>
+<p>但用户可能产生一系列疑问。</p>
+<ul>
+<li>刚才修改的页面还保留着吗？</li>
+<li>哪些内容已经完成？</li>
+<li>哪些内容没有完成？</li>
+<li>为什么执行失败？</li>
+<li>已经完成的部分可以先使用吗？</li>
+<li>点击重试，会从第一步重新开始吗？</li>
+<li>我刚才手动调整的内容会被覆盖吗？</li>
+<li>能否只重新检查移动端？</li>
+<li>如果暂时不处理，下次打开还能继续吗？</li>
+<li>如果不满意，能否恢复到修改之前？</li>
+</ul>
+<p>这些问题涉及信息架构、交互逻辑、操作范围、状态管理及用户对系统的理解。</p>
+<p><strong>一次任务执行失败，可能同时意味着部分工作已经成功、部分工作无法确认、部分工作尚未开始。</strong></p>
+<p>如何让用户理解这种情况，并作出合适的下一步决定，是这篇文章的核心。</p>
+<h2 id="section-3">三、以 VS Code 为例，可以从哪些方面展开分析？</h2>
+<h3 id="section-4">01. 异常状态应该如何分类？</h3>
+<p>在实际设计工作中，需求文档里经常出现这样的描述。</p>
+<ul>
+<li>加载中</li>
+<li>加载成功</li>
+<li>加载失败</li>
+<li>空状态</li>
+<li>网络异常</li>
+</ul>
+<p>这些分类能够帮助设计师补充页面状态，但对于复杂任务，还需要进一步分析异常发生的位置和产生的影响。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>异常类型</th>
+<th>具体场景</th>
+<th>对应的设计问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>执行前失败</td>
+<td>网络连接失败，任务尚未开始</td>
+<td>用户输入是否保留？</td>
+</tr>
+<tr>
+<td>执行中失败</td>
+<td>已经修改部分文件</td>
+<td>已完成的成果如何呈现？</td>
+</tr>
+<tr>
+<td>执行受阻</td>
+<td>缺少操作权限</td>
+<td>用户需要提供什么帮助？</td>
+</tr>
+<tr>
+<td>结果不确定</td>
+<td>请求已发送，但没有收到结果</td>
+<td>是否可以安全重试？</td>
+</tr>
+<tr>
+<td>结果不符合预期</td>
+<td>AI 完成了修改，但改错了内容</td>
+<td>如何局部纠正？</td>
+</tr>
+<tr>
+<td>用户主动中断</td>
+<td>用户临时改变需求</td>
+<td>已有成果如何处理？</td>
+</tr>
+<tr>
+<td>环境发生变化</td>
+<td>等待期间文件被其他人修改</td>
+<td>原有任务还能否继续？</td>
+</tr>
+</tbody></table></div>
+<p>不同异常会影响后续的操作设计。</p>
+<p>例如，网络连接失败和文件修改失败，都可能显示为「执行失败」，但它们需要提供的恢复方式并不相同。</p>
+<p>这里可以归纳出一种分析方法。</p>
+<p><strong>根据异常对用户任务产生的影响进行分类。</strong></p>
+<h3 id="section-5">02. 为什么需要区分「重试」「继续」「重新执行」「撤销」？</h3>
+<p>这几个操作在很多产品中都能看到。</p>
+<p>它们看起来只是不同的按钮文案，实际对应着不同的任务处理方式。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>用户可能形成的预期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重试</td>
+<td>再次尝试刚才失败的操作</td>
+</tr>
+<tr>
+<td>继续</td>
+<td>保留已有成果，接着完成剩余工作</td>
+</tr>
+<tr>
+<td>重新执行</td>
+<td>按原有要求重新运行整项任务</td>
+</tr>
+<tr>
+<td>撤销</td>
+<td>取消指定操作产生的变化</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>回到此前某个可以使用的状态</td>
+</tr>
+<tr>
+<td>放弃</td>
+<td>结束后续工作，并明确已有成果如何处理</td>
+</tr>
+</tbody></table></div>
+<p>假设用户已经生成了 20 张图片，其中 18 张成功，2 张失败。</p>
+<p>此时提供「重新生成」按钮，用户需要判断，这个按钮会重新生成全部 20 张，还是仅生成失败的 2 张。</p>
+<p>如果已经成功的图片需要消耗生成额度，或者用户已经从中选出了满意的作品，操作范围的不明确就可能产生实际损失。</p>
+<p>这也是此前《操作范围设计》可以继续深入的地方。</p>
+<h3 id="section-6">03. 为什么 VS Code 需要提供不同范围的恢复方式？</h3>
+<p>VS Code 的 AI Agent 提供了一个非常适合研究的真实案例。</p>
+<p>根据微软官方文档，在相应功能支持的会话中，用户可以通过不同方式处理 AI 已经产生的修改。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>VS Code 的功能</th>
+<th>主要作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Undo pending edits</td>
+<td>撤销部分修改、单个文件或全部待处理修改</td>
+</tr>
+<tr>
+<td>Edit a previous request</td>
+<td>修改此前的请求，回退相关文件变化并重新发送</td>
+</tr>
+<tr>
+<td>Restore Checkpoint</td>
+<td>恢复到此前的检查点，同时移除后续对话</td>
+</tr>
+<tr>
+<td>Discard with Source Control</td>
+<td>通过源代码管理放弃选定的文件修改</td>
+</tr>
+</tbody></table></div>
+<p>参考 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/review-code-edits">VS Code 官方文档 · Review and revert agent changes</a>。</p>
+<p>为什么不能只提供一个统一的「撤销」按钮？</p>
+<p>因为用户希望恢复的对象可能完全不同。</p>
+<ul>
+<li>有时只希望恢复一个错误的颜色。</li>
+<li>有时希望恢复整个页面。</li>
+<li>有时希望保留首页的设计，撤销详情页的设计。</li>
+<li>有时希望回到上一次提出需求之前。</li>
+<li>有时希望保留文件修改，只重新验证执行结果。</li>
+</ul>
+<p>从这里可以进一步研究，<strong>用户的操作意图如何决定功能的颗粒度，以及恢复入口应该出现在哪个位置。</strong></p>
+<p>这个方向能够深入到具体的 UI 布局设计。</p>
+<p>可以具体讨论以下问题。</p>
+<ul>
+<li>为什么局部撤销适合靠近修改内容？</li>
+<li>为什么恢复历史检查点适合放在相应的对话记录附近？</li>
+<li>为什么某些操作需要展示影响范围并再次确认？</li>
+<li>为什么有些恢复操作需要独立的历史记录界面？</li>
+</ul>
+<h3 id="section-7">04. 已经完成的工作，是否应该允许用户提前使用？</h3>
+<p>假设一项任务完成了 90%，剩余部分暂时无法完成。</p>
+<p>产品可能有几种处理方式。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>设计方式</th>
+<th>需要考虑的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>方案 A</td>
+<td>整项任务显示失败</td>
+<td>已完成的成果是否被掩盖？</td>
+</tr>
+<tr>
+<td>方案 B</td>
+<td>展示部分完成的结果</td>
+<td>用户能否识别尚未完成的部分？</td>
+</tr>
+<tr>
+<td>方案 C</td>
+<td>自动继续尝试失败步骤</td>
+<td>是否产生额外等待和资源消耗？</td>
+</tr>
+<tr>
+<td>方案 D</td>
+<td>允许用户选择下一步</td>
+<td>用户是否具备作出判断的信息？</td>
+</tr>
+</tbody></table></div>
+<p>这里尤其值得讨论一个问题。</p>
+<p><strong>部分完成的结果，是否具有独立的使用价值？</strong></p>
+<p>例如，20 张相互独立的海报已经生成了 18 张，这 18 张可能立即就可以交付。</p>
+<p>但一个网站只完成了深色背景，文字颜色还没有调整，此时提前使用可能导致内容难以阅读。</p>
+<p>两项任务的完成比例可能完全相同，设计方案却需要有所区别。</p>
+<p>这个判断可以帮助设计师理解业务流程、任务依赖关系与界面状态之间的联系。</p>
+<h3 id="section-8">05. 当系统无法确认操作结果时，为什么不能直接提供重试？</h3>
+<p>假设用户点击「发布」，系统已经将请求发送到服务器，但在返回结果之前网络中断。</p>
+<p>此时存在两种可能。</p>
+<ul>
+<li>服务器没有完成发布。</li>
+<li>服务器已经完成发布，但用户没有收到成功反馈。</li>
+</ul>
+<p>如果界面直接显示「发布失败，请重试」，用户再次点击，就可能产生重复操作。</p>
+<p>类似的问题也会出现在订单提交、批量生成、文件上传、消息发送等场景。</p>
+<p>设计师需要与研发一起确认几个问题。</p>
+<ul>
+<li>系统能否查询上一次执行结果？</li>
+<li>能否识别重复请求？</li>
+<li>哪些操作允许重复执行？</li>
+<li>哪些操作重复执行会产生额外影响？</li>
+<li>在结果无法确认期间，用户还可以做什么？</li>
+</ul>
+<p>这部分可以引入工程中的「幂等性」（Idempotency）概念，即对同一操作重复执行时，预期效果是否与执行一次相同。</p>
+<p>对于 UI/UX 设计师来说，理解这个概念能够帮助判断「重试」按钮在什么条件下可以出现，以及什么时候应该先核实结果。</p>
+<p>这与字节岗位中提出的「理解性能、延迟等工程约束」有直接的联系。</p>
+<h2 id="section-9">四、为什么适合引入出行导航产品作为对照？</h2>
+<p>假设用户正在使用导航前往机场，中途网络连接中断。</p>
+<p>这时可以分别考虑以下问题。</p>
+<ul>
+<li>当前导航是否应该继续？</li>
+<li>原有路线是否仍然有效？</li>
+<li>实时路况是否还可以获取？</li>
+<li>用户是否需要立即采取行动？</li>
+<li>网络恢复之后，是否需要重新规划路线？</li>
+<li>用户此前设置的途经点是否保留？</li>
+</ul>
+<p>Google Maps 提供了一个真实的参考案例。</p>
+<p>当整个驾车路线都位于已下载的离线地图范围内时，即使网络连接中断，仍然可以继续导航，但实时路况和备选路线等能力会受到限制。<a target="_blank" rel="noopener noreferrer" href="https://support.google.com/maps/answer/6291838?hl=zh-Hans&co=GENIE.Platform%3DAndroid">Google Maps 离线地图说明</a></p>
+<p>这个案例可以引出一个设计概念。</p>
+<h3 id="section-10">优雅降级（Graceful Degradation）</h3>
+<p>当系统的部分能力无法正常工作时，尽可能保留仍然有效的功能，使用户能够继续完成核心任务。</p>
+<p>放在两类产品中进行比较，会更容易理解。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>设计问题</th>
+<th>VS Code</th>
+<th>出行导航</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>核心任务</td>
+<td>完成项目修改</td>
+<td>到达目的地</td>
+</tr>
+<tr>
+<td>局部异常</td>
+<td>自动验证无法完成</td>
+<td>实时路况无法获取</td>
+</tr>
+<tr>
+<td>可以保留的成果</td>
+<td>已经完成的文件修改</td>
+<td>满足离线条件的已有路线</td>
+</tr>
+<tr>
+<td>暂时缺失的能力</td>
+<td>自动检查</td>
+<td>实时路况与备选路线</td>
+</tr>
+<tr>
+<td>用户需要了解的信息</td>
+<td>哪些修改尚未验证</td>
+<td>哪些导航信息不再实时更新</td>
+</tr>
+<tr>
+<td>恢复后的处理</td>
+<td>重新验证相关内容</td>
+<td>根据最新情况评估路线</td>
+</tr>
+</tbody></table></div>
+<p>这两个产品的界面形态、使用环境和用户群体存在很大的差异，但都需要处理一个共同的问题。</p>
+<p><strong>系统失去部分能力之后，用户仍然能够完成哪些工作？</strong></p>
+<h2 id="section-11">五、值得结合哪些设计理论进行分析？</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>理论或设计原则</th>
+<th>在文章中的应用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nielsen 可用性原则中的用户控制与自由</td>
+<td>为什么需要允许用户停止、撤销和恢复？</td>
+</tr>
+<tr>
+<td>Nielsen 可用性原则中的错误识别、诊断与恢复</td>
+<td>错误信息应该帮助用户理解什么、完成什么？</td>
+</tr>
+<tr>
+<td>Norman 的执行鸿沟与评估鸿沟</td>
+<td>用户为什么无法判断刚才的操作是否成功？</td>
+</tr>
+<tr>
+<td>心智模型（Mental Model）</td>
+<td>用户如何理解重试、继续和重新执行之间的区别？</td>
+</tr>
+<tr>
+<td>优雅降级（Graceful Degradation）</td>
+<td>系统部分失效时，如何保留核心任务？</td>
+</tr>
+<tr>
+<td>容错设计（Error Tolerance）</td>
+<td>如何降低错误产生的影响与恢复成本？</td>
+</tr>
+<tr>
+<td>Microsoft 人机交互设计指南</td>
+<td>AI 出现偏差时，如何支持局部纠正与能力范围调整？</td>
+</tr>
+</tbody></table></div>
+<p>其中，微软的 Human-AI Interaction Guidelines 有两条尤其适合结合本篇分析。</p>
+<p><strong>Guideline 9 — Support efficient correction</strong></p>
+<p>支持用户高效纠正 AI 的结果。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/en-us/haxtoolkit/guideline/support-efficient-correction/">查看微软官方设计指南</a></p>
+<p><strong>Guideline 10 — Scope services when in doubt</strong></p>
+<p>当系统存在不确定性时，适当调整服务范围。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/en-us/haxtoolkit/guideline/scope-services-when-in-doubt/">查看微软官方设计指南</a></p>
+<p>理论可以直接参与方案判断。</p>
+<p>例如，当 AI 只修改错了一个页面时，支持局部纠正和要求用户重新生成整个网站，分别会带来怎样的操作成本？</p>
+<h2 id="section-12">六、可以迁移到实际 UI/UX 工作中的分析方法</h2>
+<p>假设产品经理提出一个需求。</p>
+<blockquote>
+<p>增加生成失败后的错误提示，以及重新生成按钮。</p>
+</blockquote>
+<p>在开始设计错误提示的样式、图标和按钮之前，可以先对这项需求展开分析。</p>
+<h3 id="section-13">第一步，明确失败发生在哪个阶段</h3>
+<p>同一个功能可能经历以下过程。</p>
+<p>提交请求 → 确认接收 → 开始执行 → 生成内容 → 保存结果 → 返回结果。</p>
+<p>每一个阶段发生异常，都会产生不同的后果。</p>
+<h3 id="section-14">第二步，明确已经产生了哪些影响</h3>
+<ul>
+<li>用户输入是否保留？</li>
+<li>已生成的内容是否保存？</li>
+<li>是否已经扣除了使用额度？</li>
+<li>是否已经修改原有内容？</li>
+<li>是否影响其他用户或外部系统？</li>
+<li>系统是否可以准确确认上述结果？</li>
+</ul>
+<h3 id="section-15">第三步，明确用户还可以完成什么</h3>
+<ul>
+<li>查看已有结果。</li>
+<li>下载已经完成的内容。</li>
+<li>修改原有要求。</li>
+<li>继续未完成的部分。</li>
+<li>暂时离开，稍后处理。</li>
+<li>恢复此前的内容。</li>
+</ul>
+<h3 id="section-16">第四步，根据任务后果选择恢复方式</h3>
+<p>以批量图片生成为例，可以整理成一张异常处理设计表。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>异常场景</th>
+<th>已有成果</th>
+<th>建议的主要操作</th>
+<th>需要避免的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>请求尚未提交成功</td>
+<td>用户输入</td>
+<td>重新提交</td>
+<td>清空输入内容</td>
+</tr>
+<tr>
+<td>部分图片生成失败</td>
+<td>已成功的图片</td>
+<td>仅重试失败项</td>
+<td>覆盖满意的结果</td>
+</tr>
+<tr>
+<td>生成完成但下载失败</td>
+<td>已生成的图片</td>
+<td>重新下载</td>
+<td>重复生成并消耗额度</td>
+</tr>
+<tr>
+<td>请求结果暂时无法确认</td>
+<td>尚待核实</td>
+<td>查询执行结果</td>
+<td>重复提交</td>
+</tr>
+<tr>
+<td>用户不满意部分结果</td>
+<td>其余可用图片</td>
+<td>重新生成选中项</td>
+<td>整批重新生成</td>
+</tr>
+<tr>
+<td>用户主动停止任务</td>
+<td>已完成部分</td>
+<td>查看已有结果</td>
+<td>将停止误解为全部删除</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-17">第五步，设计异常场景的验收方式</h3>
+<p>在原型验证和设计走查中，可以进一步观察以下行为。</p>
+<ul>
+<li>用户能否准确判断哪些工作已经完成？</li>
+<li>用户能否预测点击「重试」之后会发生什么？</li>
+<li>用户能否在保留已有成果的情况下继续工作？</li>
+<li>用户能否在中断一段时间后重新找到任务？</li>
+<li>是否出现重复提交、重复消耗或误覆盖？</li>
+<li>恢复任务需要多少时间和操作步骤？</li>
+</ul>
+<p>这些内容可以直接用于需求评审、交互设计说明、异常状态设计、原型验证以及上线后的体验走查。</p>
+<h2 id="section-18">七、这篇文章与此前文章的区别</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>文章方向</th>
+<th>主要研究对象</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>操作确认设计</td>
+<td>操作发生之前，是否需要用户再次确认</td>
+</tr>
+<tr>
+<td>操作范围设计</td>
+<td>一次操作会影响哪些对象</td>
+</tr>
+<tr>
+<td>问题诊断设计</td>
+<td>用户如何找到问题产生的原因</td>
+</tr>
+<tr>
+<td>交互时序设计</td>
+<td>系统无法立即响应时，如何保持体验连续</td>
+</tr>
+<tr>
+<td>任务执行与状态反馈设计</td>
+<td>用户如何理解正在发生的工作</td>
+</tr>
+<tr>
+<td><strong>异常处理与任务恢复设计</strong></td>
+<td><strong>任务发生异常后，用户如何保留成果，并以合理的成本继续工作</strong></td>
+</tr>
+</tbody></table></div>
+<p>其中有一个值得贯穿全文的判断。</p>
+<blockquote>
+<p>用户是否能够恢复工作，取决于系统保留了什么、能够确认什么，以及允许用户从哪里继续。</p>
+</blockquote>
+<p>即使最终呈现在界面上的只有一条错误提示和两个按钮，设计过程中仍然涉及对任务流程、数据状态、用户预期、操作风险和技术能力的综合判断。</p>
+<h2 id="section-19">八、沿着这条流程，还可以继续分析什么？</h2>
+<p>围绕 AI Agent 的使用过程，还可以整理出以下几个方向。表中保留了选题时的优先级。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>选题优先级</th>
+<th>文章方向</th>
+<th>主要涉及的设计能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>★★★★★</td>
+<td><strong>AI Agent 的异常处理与任务恢复设计</strong></td>
+<td>异常流程、容错机制、任务连续性</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>AI Agent 的结果验收与信任校准设计</td>
+<td>结果可信度、证据呈现、用户判断</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>AI Agent 的授权与用户控制权设计</td>
+<td>自动化程度、权限边界、风险控制</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>多模态交互设计中的信息分配</td>
+<td>视觉、语音、触觉及环境适配</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>AI Agent 的个性化与长期偏好设计</td>
+<td>用户模型、记忆、偏好管理</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>AI Agent 的可解释性设计</td>
+<td>推荐依据、信息透明度、决策辅助</td>
+</tr>
+</tbody></table></div>
+<p>回到日常设计中常见的一项需求。</p>
+<p><strong>当产品经理提出「失败后增加一个重试按钮」时，UI/UX 设计师还需要弄清楚哪些问题，才能判断这个按钮是否应该出现？</strong></p>
+<hr>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-task-recovery.html">阅读全文《AI Agent 的异常处理与任务恢复设计：当任务只完成了一部分，用户如何继续？》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
