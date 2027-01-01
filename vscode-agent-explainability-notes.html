@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="沿用选题回答，梳理 AI 结果中的八类疑问、解释层级与决策验证。附可复用的分析表，保留与岗位职责及系列前后篇的关系。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的可解释性设计：选题笔记与分析框架</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-explainability-notes.zh.md" download="AI Agent 的可解释性设计：选题笔记与分析框架.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的可解释性设计：选题笔记与分析框架</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-02">2027.01.02</time></span><span class="reading-time">预计阅读 10 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　设计思考　·　交互设计　·　选题框架　·　可解释性</p></div><div class="article-content porter-article">
+<p><strong>当 AI 给出一个结果，用户为什么应该相信它？</strong></p>
+<p>以 Visual Studio Code 为主要研究对象，适当引入出行导航产品作为对照。</p>
+<p>这份笔记关注<strong>信息可信度、决策依据、信息层级、认知负荷、渐进式披露与用户判断能力</strong>。</p>
+<hr>
+<h2 id="section-1">一、为什么从上下文继续谈可解释性？</h2>
+<p>此前几篇文章已经逐渐形成了一条完整的研究路径。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>系列文章</th>
+<th>核心研究问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主动推荐设计</td>
+<td>系统什么时候应该主动提出建议？</td>
+</tr>
+<tr>
+<td>意图理解与澄清设计</td>
+<td>系统如何理解用户想完成什么？</td>
+</tr>
+<tr>
+<td>任务执行与状态反馈设计</td>
+<td>用户如何知道系统正在做什么？</td>
+</tr>
+<tr>
+<td>异常处理与任务恢复设计</td>
+<td>任务出现问题后如何继续？</td>
+</tr>
+<tr>
+<td>结果验收与信任校准设计</td>
+<td>用户如何判断结果是否符合预期？</td>
+</tr>
+<tr>
+<td>授权与用户控制权设计</td>
+<td>哪些决定可以交给 AI？</td>
+</tr>
+<tr>
+<td>上下文管理设计</td>
+<td>系统正在依据哪些信息理解任务？</td>
+</tr>
+<tr>
+<td><strong>可解释性设计</strong></td>
+<td><strong>系统为什么得出这个结论？用户如何判断其依据是否充分？</strong></td>
+</tr>
+</tbody></table></div>
+<p>此前的上下文管理设计讨论了一个问题。</p>
+<blockquote>
+<p>用户以为自己选中了什么，系统实际上理解了什么？</p>
+</blockquote>
+<p>由此可以追问。</p>
+<blockquote>
+<p>即使系统准确理解了用户的需求，它给出的解决方案就一定合理吗？</p>
+</blockquote>
+<p>当 AI 能够独立分析问题、提出方案，甚至执行修改时，用户需要具备判断这些方案的条件。</p>
+<p>这正是可解释性设计（Explainable AI，XAI）在人机交互领域值得研究的部分。</p>
+<hr>
+<h2 id="section-2">二、与字节招聘岗位有什么关系？</h2>
+<p>此前岗位说明中，第二项职责尤其值得关注。</p>
+<blockquote>
+<p>对动态生成式界面的信息布局、呈现方式进行视觉设计，保证信息层级清晰、内容可信与界面细节的高品质。</p>
+</blockquote>
+<p>其中有一个容易被忽略的要求。</p>
+<p><strong>内容可信。</strong></p>
+<p>对于传统 UI 设计，设计师可能更多关注字体、字号、颜色、间距、对齐与信息层级。</p>
+<p>在 AI 生成式界面中，还需要考虑哪些问题？</p>
+<ul>
+<li>用户如何区分事实、推测与建议？</li>
+<li>系统给出的结论是否有依据？</li>
+<li>哪些信息来自原始资料？</li>
+<li>哪些信息由 AI 推断产生？</li>
+<li>用户如何检查这些依据？</li>
+<li>系统无法确定答案时，界面应该如何表达？</li>
+<li>当不同来源的信息存在冲突时，如何帮助用户判断？</li>
+</ul>
+<p>这些问题都会影响最终的界面设计。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>岗位要求</th>
+<th>设计研究问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>动态生成式界面</td>
+<td>如何组织不断变化的解释内容</td>
+</tr>
+<tr>
+<td>信息层级清晰</td>
+<td>结论、依据、细节如何分配视觉层级</td>
+</tr>
+<tr>
+<td>内容可信</td>
+<td>如何呈现来源、证据与不确定性</td>
+</tr>
+<tr>
+<td>主动推荐</td>
+<td>如何解释推荐理由与方案差异</td>
+</tr>
+<tr>
+<td>多模态交互</td>
+<td>哪些解释适合语音，哪些适合视觉呈现</td>
+</tr>
+<tr>
+<td>用户情境分析</td>
+<td>不同任务和用户需要什么程度的解释</td>
+</tr>
+<tr>
+<td>Agent 通用能力抽象</td>
+<td>如何建立统一的解释组件与设计规范</td>
+</tr>
+<tr>
+<td>体验评估</td>
+<td>如何判断解释是否真正改善了用户决策</td>
+</tr>
+</tbody></table></div>
+<p>这篇文章也特别适合深入到具体的 UI 视觉设计工作。</p>
+<hr>
+<h2 id="section-3">三、文章可以从哪些问题展开？</h2>
+<h3 id="section-4">01. AI 给出了正确答案，为什么仍然需要解释？</h3>
+<p>假设用户正在使用 VS Code 制作个人作品集网站，向 AI 提出要求。</p>
+<blockquote>
+<p>帮我优化一下首页的视觉层级。</p>
+</blockquote>
+<p>AI 给出以下建议。</p>
+<ul>
+<li>将主标题字号从 32px 调整为 40px。</li>
+<li>降低辅助文字的视觉权重。</li>
+<li>增加模块之间的间距。</li>
+<li>将主要操作按钮调整为品牌色。</li>
+</ul>
+<p>这些建议看起来都很合理。</p>
+<p>设计师仍有理由追问。</p>
+<ul>
+<li>为什么是 40px？</li>
+<li>当前视觉层级存在什么问题？</li>
+<li>判断依据来自哪里？</li>
+<li>有没有其他解决方案？</li>
+<li>调整之后可能产生哪些新的问题？</li>
+<li>是否考虑了移动端的展示效果？</li>
+</ul>
+<p>这个案例可以引出一个重要的设计问题。</p>
+<p><strong>一个结果看起来合理，与用户拥有充分依据判断它是否合理，是两件不同的事情。</strong></p>
+<h3 id="section-5">02. 用户究竟需要系统解释什么？</h3>
+<p>可解释性可以进一步拆分成多种类型。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>解释类型</th>
+<th>用户疑问</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>结果解释</td>
+<td>为什么得到这个结果？</td>
+</tr>
+<tr>
+<td>依据解释</td>
+<td>系统参考了哪些信息？</td>
+</tr>
+<tr>
+<td>行为解释</td>
+<td>为什么执行这个操作？</td>
+</tr>
+<tr>
+<td>推荐解释</td>
+<td>为什么推荐这个方案？</td>
+</tr>
+<tr>
+<td>对比解释</td>
+<td>为什么选择 A，没有选择 B？</td>
+</tr>
+<tr>
+<td>不确定性解释</td>
+<td>哪些地方仍然无法确定？</td>
+</tr>
+<tr>
+<td>影响解释</td>
+<td>采用这个方案会产生什么后果？</td>
+</tr>
+<tr>
+<td>反事实解释</td>
+<td>如果改变某个条件，结果会怎样？</td>
+</tr>
+</tbody></table></div>
+<p>这部分对于 UI/UX 设计师尤其有价值。</p>
+<p>因为不同类型的解释，可能需要完全不同的信息组织方式和界面组件。</p>
+<h3 id="section-6">03. 为什么有些解释应该直接展示，有些应该折叠？</h3>
+<p>这是文章中可以重点深入 UI 设计的部分。</p>
+<p>假设 AI 完成了一次修改，能够提供以下信息。</p>
+<ul>
+<li>修改结果。</li>
+<li>修改原因。</li>
+<li>涉及的文件。</li>
+<li>修改前后的差异。</li>
+<li>参考资料。</li>
+<li>执行记录。</li>
+<li>验证结果。</li>
+<li>潜在风险。</li>
+<li>尚未解决的问题。</li>
+</ul>
+<p>如果全部展开，用户需要阅读大量信息。如果全部折叠，用户又可能忽略重要风险。</p>
+<p>设计师应该如何决定这些信息的展示优先级？</p>
+<p>可以从以下维度建立分析方法。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>判断维度</th>
+<th>设计问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>决策相关性</td>
+<td>是否直接影响用户下一步决定？</td>
+</tr>
+<tr>
+<td>风险程度</td>
+<td>忽略这条信息可能造成什么损失？</td>
+</tr>
+<tr>
+<td>不确定性</td>
+<td>当前结论是否仍有重要疑点？</td>
+</tr>
+<tr>
+<td>可逆性</td>
+<td>用户是否能够轻松撤销操作？</td>
+</tr>
+<tr>
+<td>信息复杂度</td>
+<td>理解这条信息需要多少专业知识？</td>
+</tr>
+<tr>
+<td>使用频率</td>
+<td>用户是否需要反复查看？</td>
+</tr>
+<tr>
+<td>时效性</td>
+<td>这条信息是否需要立即知道？</td>
+</tr>
+</tbody></table></div>
+<p>落实到界面，可以分别研究这些问题。</p>
+<ul>
+<li>摘要与详情的层级。</li>
+<li>信息卡片的组织方式。</li>
+<li>折叠与展开。</li>
+<li>行内解释与独立面板。</li>
+<li>引用来源的放置位置。</li>
+<li>风险信息的视觉权重。</li>
+<li>修改前后的对比方式。</li>
+<li>长内容中的阅读路径。</li>
+</ul>
+<p>这些都属于中高级 UI/UX 设计师需要处理的具体设计决策。</p>
+<h3 id="section-7">04. 为什么更多解释有时会让错误结果显得可信？</h3>
+<p>假设有两种 AI 回答。</p>
+<p><strong>回答 A</strong></p>
+<blockquote>
+<p>建议将标题字号调整为 40px。</p>
+</blockquote>
+<p><strong>回答 B</strong></p>
+<blockquote>
+<p>根据视觉层级、格式塔心理学以及用户阅读习惯，建议将标题字号调整为 40px，以提高信息识别效率，增强页面视觉引导能力。</p>
+</blockquote>
+<p>第二种回答使用了更多专业术语，看起来更加可信。</p>
+<p>但它真的提供了更充分的依据吗？</p>
+<ul>
+<li>是否分析了当前页面的实际内容？</li>
+<li>是否检查了原有字号比例？</li>
+<li>是否验证了不同屏幕下的排版？</li>
+<li>所引用的理论是否能够直接支持 40px 这个具体数值？</li>
+</ul>
+<p>如果这些依据均不存在，那么解释本身可能成为一种误导。</p>
+<p>这涉及 AI 产品中非常重要的体验问题。</p>
+<p><strong>解释所产生的说服力，可能超过其实际证据所能够支持的程度。</strong></p>
+<p>设计师需要研究如何避免界面通过过度精致的视觉呈现、专业术语和确定性表达，放大这种风险。</p>
+<hr>
+<h2 id="section-8">四、为什么适合引入出行导航产品？</h2>
+<p>假设用户正在前往机场，导航系统突然推荐另一条路线。</p>
+<p>以下是两种假设性的表达方式。</p>
+<p><strong>方案 A</strong></p>
+<blockquote>
+<p>已发现更优路线，是否切换？</p>
+</blockquote>
+<p><strong>方案 B</strong></p>
+<blockquote>
+<p>前方发生拥堵。切换路线预计节省 12 分钟，增加 3 公里，需要经过一段收费道路。</p>
+</blockquote>
+<p>第二种表达提供了更多可供判断的信息。</p>
+<p>驾驶情境又增加了几项约束。</p>
+<ul>
+<li>驾驶者有多少时间理解这些信息？</li>
+<li>是否需要立即作出决定？</li>
+<li>哪些信息适合语音播报？</li>
+<li>哪些信息适合保留在地图中？</li>
+<li>如果预计节省时间仍有较大不确定性，应该如何表达？</li>
+<li>哪些解释可以等用户停车后再查看？</li>
+</ul>
+<p>这与 VS Code 中的设计问题形成了很好的对照。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>设计问题</th>
+<th>VS Code</th>
+<th>出行导航</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>系统结论</td>
+<td>建议修改代码</td>
+<td>建议切换路线</td>
+</tr>
+<tr>
+<td>判断依据</td>
+<td>文件内容、问题诊断</td>
+<td>道路情况、实时交通</td>
+</tr>
+<tr>
+<td>预期收益</td>
+<td>改善功能或解决问题</td>
+<td>缩短行程时间</td>
+</tr>
+<tr>
+<td>潜在代价</td>
+<td>影响其他功能</td>
+<td>增加距离或费用</td>
+</tr>
+<tr>
+<td>验证方式</td>
+<td>查看差异、运行测试</td>
+<td>查看路线与预计时间</td>
+</tr>
+<tr>
+<td>注意力条件</td>
+<td>可以停下来详细阅读</td>
+<td>驾驶过程中注意力有限</td>
+</tr>
+<tr>
+<td>解释方式</td>
+<td>文字、引用、差异视图</td>
+<td>语音、地图、简短提示</td>
+</tr>
+</tbody></table></div>
+<p>由此可以进一步研究，<strong>解释的深度与呈现方式，如何随用户的任务情境发生变化。</strong></p>
+<hr>
+<h2 id="section-9">五、值得引入的设计理论</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>理论方向</th>
+<th>文章中的应用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可解释人工智能（XAI）</td>
+<td>系统如何提供可理解、可检查的依据</td>
+</tr>
+<tr>
+<td>心智模型（Mental Models）</td>
+<td>用户如何理解系统的能力和判断方式</td>
+</tr>
+<tr>
+<td>信任校准（Trust Calibration）</td>
+<td>用户的信任程度是否与系统实际能力相匹配</td>
+</tr>
+<tr>
+<td>自动化偏误（Automation Bias）</td>
+<td>用户为什么可能过度依赖自动化建议</td>
+</tr>
+<tr>
+<td>认知负荷理论</td>
+<td>解释信息的复杂程度如何影响理解</td>
+</tr>
+<tr>
+<td>渐进式披露（Progressive Disclosure）</td>
+<td>如何分层呈现结论、依据和技术细节</td>
+</tr>
+<tr>
+<td>反事实解释（Counterfactual Explanation）</td>
+<td>如何帮助用户理解条件变化对结果的影响</td>
+</tr>
+<tr>
+<td>可解释的人机交互（Human-Centered XAI）</td>
+<td>如何从用户的实际问题出发设计解释</td>
+</tr>
+</tbody></table></div>
+<p>选题以<strong>以人为中心的可解释性设计、自动化偏误、渐进式披露</strong>为主要理论支撑。</p>
+<p>同时注意区分可核验的操作记录、来源证据与 AI 生成的理由说明。流畅的理由说明本身无法证明系统实际采用了相应的判断依据。</p>
+<hr>
+<h2 id="section-10">六、可以迁移到实际 UI/UX 工作中的思维方式</h2>
+<p>假设今后产品经理提出一个需求。</p>
+<blockquote>
+<p>AI 给出结果之后，希望增加一个「查看原因」的功能，让用户更加信任我们的产品。</p>
+</blockquote>
+<p>这个需求可以从六个方面展开分析。</p>
+<h3 id="section-11">第一步，确定用户接下来需要作出什么决定</h3>
+<p>用户是准备接受建议、修改结果、比较方案，还是执行一项具有风险的操作？</p>
+<h3 id="section-12">第二步，确定用户为什么会产生疑问</h3>
+<p>用户可能不了解信息来源，也可能担心修改范围、判断依据、潜在风险或结果准确性。</p>
+<h3 id="section-13">第三步，确定系统实际能够提供哪些证据</h3>
+<p>区分原始资料、操作记录、验证结果、模型推断和仍未确认的信息。</p>
+<h3 id="section-14">第四步，确定解释的信息层级</h3>
+<p>哪些内容必须直接展示？哪些可以折叠？哪些适合通过进一步查看获得？</p>
+<h3 id="section-15">第五步，确定用户如何验证与纠正</h3>
+<p>用户能否查看原始资料、比较修改前后的差异、更换参考依据、拒绝建议或者要求重新处理？</p>
+<h3 id="section-16">第六步，验证解释是否真正有效</h3>
+<p>观察用户能否识别错误、理解风险，并根据实际情况决定是否采纳建议。</p>
+<p>最终，可以形成一份适用于实际项目的<strong>可解释性设计分析表</strong>。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>设计维度</th>
+<th>需要明确什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户决策</td>
+<td>用户接下来需要决定什么</td>
+</tr>
+<tr>
+<td>解释对象</td>
+<td>需要解释哪一项结果或行为</td>
+</tr>
+<tr>
+<td>用户疑问</td>
+<td>用户可能在哪些地方产生疑问</td>
+</tr>
+<tr>
+<td>信息依据</td>
+<td>系统能够提供哪些真实证据</td>
+</tr>
+<tr>
+<td>信息层级</td>
+<td>哪些直接展示，哪些按需展开</td>
+</tr>
+<tr>
+<td>呈现方式</td>
+<td>文字、图表、引用、对比还是语音</td>
+</tr>
+<tr>
+<td>不确定性</td>
+<td>如何表达尚未确认的内容</td>
+</tr>
+<tr>
+<td>验证机制</td>
+<td>用户如何自行核实</td>
+</tr>
+<tr>
+<td>纠偏机制</td>
+<td>用户如何改变条件或修正结果</td>
+</tr>
+<tr>
+<td>评估标准</td>
+<td>如何判断解释改善了决策质量</td>
+</tr>
+</tbody></table></div>
+<p>这一套方法同样适用于传统产品中的推荐排序、搜索结果、数据分析、审核结果、智能提示等功能。</p>
+<hr>
+<h2 id="section-17">七、与此前文章的区别</h2>
+<p>尤其需要避免与《AI Agent 的结果验收与信任校准设计》出现大面积重复。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>文章</th>
+<th>核心研究问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>意图理解与澄清设计</td>
+<td>系统是否理解了用户的需求？</td>
+</tr>
+<tr>
+<td>任务执行与状态反馈设计</td>
+<td>系统正在做什么？</td>
+</tr>
+<tr>
+<td>结果验收与信任校准设计</td>
+<td>如何判断结果是否满足要求？</td>
+</tr>
+<tr>
+<td>授权与用户控制权设计</td>
+<td>系统被允许做什么？</td>
+</tr>
+<tr>
+<td>上下文管理设计</td>
+<td>系统依据哪些信息理解当前任务？</td>
+</tr>
+<tr>
+<td><strong>可解释性设计</strong></td>
+<td><strong>系统如何呈现判断依据，使用户能够理解、质疑和验证其结论？</strong></td>
+</tr>
+</tbody></table></div>
+<p>本篇应当将研究重心放在<strong>解释信息本身的设计</strong>，深入到信息架构、视觉层级、组件选择、证据呈现及交互方式。</p>
+<hr>
+<h2 id="section-18">八、六篇文章的选题顺序</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>文章方向</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01</td>
+<td>授权与用户控制权设计</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>02</td>
+<td>上下文管理设计</td>
+<td>前篇</td>
+</tr>
+<tr>
+<td>03</td>
+<td><strong>可解释性设计</strong></td>
+<td><strong>本篇</strong></td>
+</tr>
+<tr>
+<td>04</td>
+<td>个性化与长期偏好设计</td>
+<td>计划选题</td>
+</tr>
+<tr>
+<td>05</td>
+<td>多模态交互中的信息分配与反馈时机</td>
+<td>计划选题</td>
+</tr>
+<tr>
+<td>06</td>
+<td>人机协作与任务分工设计</td>
+<td>计划选题</td>
+</tr>
+</tbody></table></div>
+<p>最后留下一个检验设计的问题。</p>
+<p><strong>如果增加一段解释，可以让用户更加相信 AI，但没有提高用户识别错误的能力，那么这项设计是否真正改善了用户体验？</strong></p>
+<p>围绕这个问题展开，能够让文章从常规的信息展示设计，进一步深入到用户认知、判断与决策设计。</p>
+<hr>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-explainability.html">阅读全文《AI Agent 的可解释性设计：当 AI 给出一个结果，用户为什么应该相信它？》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
