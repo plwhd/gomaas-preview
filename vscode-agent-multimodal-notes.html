@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从岗位中的语音、触控与声光反馈要求出发，保留选题问答里的研究线索、产品对照与七步分析方法，供设计评审参考。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的多模态交互设计：选题笔记与分析框架</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-multimodal-notes.zh.md" download="AI Agent 的多模态交互设计：选题笔记与分析框架.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的多模态交互设计：选题笔记与分析框架</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-02">2027.01.02</time></span><span class="reading-time">预计阅读 9 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：多模态交互　·　设计思考　·　UI/UX　·　选题框架　·　AI Agent</p></div><div class="article-content porter-article">
+<p><strong>什么时候应该让用户看，什么时候应该让用户听，什么时候应该保持安静？</strong></p>
+<p>这是「字节招聘」系列补充计划中的第五篇，进入多模态交互设计（Multimodal Interaction Design）。研究重点收窄到信息分配、反馈时机与用户注意力之间的关系。</p>
+<p>以 Visual Studio Code 为主要研究对象，引入出行导航产品作为对照。</p>
+<h2 id="section-1">一、为什么继续分析这个方向？</h2>
+<p>字节跳动的岗位说明中，第三项职责涉及多模态交互。</p>
+<blockquote>
+<p>定义语音、触控、界面、角色与声光反馈等信息的多模态交互，结合出行场景下的用户情境进行设计，提供给用户全感官愉悦体验。</p>
+</blockquote>
+<p>第四项职责也涉及不同设备硬件的设计适配策略。</p>
+<p>加分项中也特别提到了注意力干扰。</p>
+<blockquote>
+<p>能够结合驾驶场景判断信息可读性、操作负担、反馈的时机与注意力干扰。</p>
+</blockquote>
+<p>这几项要求存在一个共同的设计问题。</p>
+<p><strong>当系统需要向用户传递信息时，设计师如何决定使用什么方式、在什么时间、以什么强度传递这些信息？</strong></p>
+<p>刚开始接触这类需求时，可能首先想到以下工作。</p>
+<ul>
+<li>设计一个通知弹窗。</li>
+<li>增加一个成功提示音。</li>
+<li>增加按钮点击后的振动反馈。</li>
+<li>给 AI 助手设计加载动效。</li>
+<li>增加语音输入和语音播报功能。</li>
+<li>为不同状态设计不同颜色的图标。</li>
+</ul>
+<p>这些工作都有实际价值。但在确定具体表现形式之前，还有一系列值得研究的设计决策。</p>
+<p>例如，为什么这个信息需要声音提醒？为什么不能只通过界面表达？用户此时是否有条件阅读？声音是否会破坏当前任务？如果用户没有听见，是否还能找到这条信息？</p>
+<p>这些问题涉及认知心理学、人因工程、交互设计与信息架构。</p>
+<h2 id="section-2">二、这篇文章需要解决什么问题？</h2>
+<p>假设在 VS Code 中，用户向 AI Agent 提出一个需求。</p>
+<blockquote>
+<p>将个人作品集网站调整为深色模式，保持原有页面结构与文字内容不变。</p>
+</blockquote>
+<p>任务开始执行后，用户切换到了 Figma，继续完成其他设计工作。</p>
+<p>在此期间，AI Agent 可能经历以下事件。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>系统事件</th>
+<th>值得研究的设计问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>已接收任务</td>
+<td>是否需要声音确认？</td>
+</tr>
+<tr>
+<td>正在分析项目</td>
+<td>是否需要持续展示进度？</td>
+</tr>
+<tr>
+<td>已完成部分修改</td>
+<td>是否值得打断用户？</td>
+</tr>
+<tr>
+<td>发现两套不同的颜色规范</td>
+<td>是否需要立即询问用户？</td>
+</tr>
+<tr>
+<td>需要用户授权</td>
+<td>用户没有关注当前窗口时怎么办？</td>
+</tr>
+<tr>
+<td>部分文件修改失败</td>
+<td>应该使用怎样的提醒强度？</td>
+</tr>
+<tr>
+<td>所有修改完成</td>
+<td>是否需要系统级通知？</td>
+</tr>
+<tr>
+<td>用户十分钟后返回</td>
+<td>如何重新建立任务上下文？</td>
+</tr>
+</tbody></table></div>
+<p>如果这些事件全部使用弹窗、声音和系统通知，用户可能频繁受到干扰。</p>
+<p>如果所有事件都安静地留在聊天窗口中，AI 又可能因为等待用户确认而长时间无法继续工作。</p>
+<p>这里存在一个非常典型的 UX 设计矛盾。</p>
+<p><strong>系统需要获得用户的注意力，同时也需要保护用户正在进行的工作。</strong></p>
+<p>如何处理这种矛盾，是这篇文章的核心。</p>
+<h2 id="section-3">三、为什么适合使用 VS Code 作为案例？</h2>
+<h3 id="section-4">01. Accessibility Signals，声音如何表达界面状态？</h3>
+<p>VS Code 提供了无障碍声音信号机制，可以通过听觉反馈传递部分编辑器及聊天状态。</p>
+<p>其中值得研究的是，当 AI 需要用户回答问题或进行确认时，VS Code 可以在启用相关设置后提供声音信号及操作系统通知。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_110#_notifications-for-chat-questions-and-confirmations">VS Code 1.110 官方版本说明</a></p>
+<p>这可以引出几个设计问题。</p>
+<ul>
+<li>为什么需要用户采取行动时，声音具有额外价值？</li>
+<li>声音与视觉信息是否应该表达相同的内容？</li>
+<li>用户是否需要记住不同声音的含义？</li>
+<li>声音提示能否替代文字说明？</li>
+<li>为什么需要提供独立的声音设置？</li>
+</ul>
+<p>这部分可以深入到听觉反馈、信息冗余、感知能力与无障碍设计。</p>
+<h3 id="section-5">02. AI Agent 的任务通知，什么时候值得打断用户？</h3>
+<p>可以对比以下几种信息载体。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>信息载体</th>
+<th>适合研究的设计维度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>聊天窗口内的文字</td>
+<td>信息完整性与可追溯性</td>
+</tr>
+<tr>
+<td>状态栏</td>
+<td>持续感知与低干扰反馈</td>
+</tr>
+<tr>
+<td>进度指示器</td>
+<td>任务持续性与等待预期</td>
+</tr>
+<tr>
+<td>浮层通知</td>
+<td>短时间内的信息发现</td>
+</tr>
+<tr>
+<td>操作系统通知</td>
+<td>跨窗口的注意力获取</td>
+</tr>
+<tr>
+<td>提示音</td>
+<td>用户视线离开屏幕后的信息感知</td>
+</tr>
+<tr>
+<td>语音播报</td>
+<td>无法持续阅读屏幕时的信息传递</td>
+</tr>
+</tbody></table></div>
+<p>设计师如何判断应该选择其中一种，还是组合使用多种方式？</p>
+<h3 id="section-6">03. 为什么有些提醒可以关闭，有些需要保留？</h3>
+<p>这里可以自然衔接《AI Agent 的个性化与长期偏好设计》。</p>
+<p>假设用户已经明确表达了自己的偏好。</p>
+<blockquote>
+<p>以后任务完成时，不需要播放声音。</p>
+</blockquote>
+<p>那么，当 AI 遇到必须由用户确认才能继续的情况时，是否仍然应该保持安静？</p>
+<p>这项偏好还留下几个问题。</p>
+<ul>
+<li>用户关闭的是任务完成提示音，还是所有声音？</li>
+<li>用户希望减少干扰，还是完全拒绝通知？</li>
+<li>哪些设置应该相互独立？</li>
+<li>临时免打扰与长期声音偏好如何共存？</li>
+<li>用户如何知道自己错过了什么？</li>
+</ul>
+<h2 id="section-7">四、为什么需要引入出行导航产品？</h2>
+<p>VS Code 能够很好地解释桌面工作环境下的注意力分配。</p>
+<p>出行导航产品则提供了另一种具有明显情境限制的研究环境。</p>
+<p>例如，Waze 在 Android 端提供了不同程度的声音偏好，包括完整导航引导、减少播报、仅提醒以及关闭声音。<a target="_blank" rel="noopener noreferrer" href="https://support.google.com/waze/answer/6273671?hl=EN">Waze 官方声音设置说明</a></p>
+<p>其中非常值得研究的是，为什么声音设置需要区分这么多层级？</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>设计问题</th>
+<th>VS Code</th>
+<th>出行导航</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户的主要任务</td>
+<td>编写代码、检查修改</td>
+<td>驾驶与观察道路</td>
+</tr>
+<tr>
+<td>视觉注意力</td>
+<td>可能集中在其他窗口</td>
+<td>主要集中在道路</td>
+</tr>
+<tr>
+<td>系统需要传递的信息</td>
+<td>任务状态、确认请求</td>
+<td>路线变化、转向提醒</td>
+</tr>
+<tr>
+<td>信息错过的代价</td>
+<td>任务延误、重复工作</td>
+<td>错过路口或重要提醒</td>
+</tr>
+<tr>
+<td>用户能否立即操作</td>
+<td>取决于当前工作</td>
+<td>受到驾驶情境限制</td>
+</tr>
+<tr>
+<td>信息是否需要重复</td>
+<td>取决于任务状态</td>
+<td>取决于时间与空间条件</td>
+</tr>
+</tbody></table></div>
+<p>同样一条信息，在不同环境下可能需要完全不同的表达方式。</p>
+<p>这正好对应字节岗位中提到的<strong>情境化设计能力、硬件适配能力与注意力管理能力</strong>。</p>
+<h2 id="section-8">五、这篇文章值得深入研究的设计理论</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>理论或研究方向</th>
+<th>在文章中需要解释的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多重资源理论（Multiple Resource Theory）</td>
+<td>为什么同时阅读两组视觉信息，可能比一边观察、一边听取简短提示更加困难？</td>
+</tr>
+<tr>
+<td>认知负荷理论（Cognitive Load Theory）</td>
+<td>增加信息通道是否一定能够减轻理解负担？</td>
+</tr>
+<tr>
+<td>信号检测理论（Signal Detection Theory）</td>
+<td>如何理解重要信息的漏报与过度提醒造成的误报？</td>
+</tr>
+<tr>
+<td>中断管理（Interruption Management）</td>
+<td>如何判断一个信息是否值得打断当前任务？</td>
+</tr>
+<tr>
+<td>注意力与任务切换（Task Switching）</td>
+<td>用户处理通知后，重新回到原有任务需要付出什么成本？</td>
+</tr>
+<tr>
+<td>多模态冗余与互补（Redundancy &amp; Complementarity）</td>
+<td>什么时候多种反馈应该表达相同内容，什么时候应该各自承担不同信息？</td>
+</tr>
+<tr>
+<td>情境意识（Situation Awareness）</td>
+<td>用户如何感知当前状态、理解其意义并预测接下来发生的事情？</td>
+</tr>
+</tbody></table></div>
+<p>其中，重点研究<strong>多重资源理论与中断管理</strong>。</p>
+<p>例如，评审中可能出现这样的判断。</p>
+<blockquote>
+<p>用户没有注意到任务完成提示，因此需要增加声音提醒。</p>
+</blockquote>
+<p>这个判断仍然缺少依据。</p>
+<p>用户可能正在阅读另一段重要信息，也可能根本不需要立即知道任务已经完成。声音确实可能提高信息的发现率，却也可能增加任务中断及恢复成本。</p>
+<p>这就需要进一步判断，信息的即时价值能否抵消中断成本。</p>
+<h2 id="section-9">六、可以迁移到实际 UI/UX 工作中的分析方法</h2>
+<p>假设在实际工作中，产品经理提出一个需求。</p>
+<blockquote>
+<p>用户点击 AI 生成按钮后，希望增加一个声音提示和振动反馈，让产品更加有交互感。</p>
+</blockquote>
+<p>设计师可以从以下七个步骤展开分析。</p>
+<h3 id="section-10">第一步，定义需要反馈的事件</h3>
+<ul>
+<li>用户点击成功。</li>
+<li>系统收到请求。</li>
+<li>系统开始执行。</li>
+<li>系统完成生成。</li>
+<li>系统生成失败。</li>
+<li>系统等待用户确认。</li>
+</ul>
+<p>这些事件具有不同的设计意义。</p>
+<h3 id="section-11">第二步，判断用户当前的注意力状态</h3>
+<p>用户可能正在做什么？</p>
+<ul>
+<li>注视当前操作区域。</li>
+<li>阅读其他内容。</li>
+<li>操作另一个窗口。</li>
+<li>进行语音交流。</li>
+<li>远离设备。</li>
+<li>同时处理多个任务。</li>
+</ul>
+<h3 id="section-12">第三步，评估信息的重要性与时间敏感性</h3>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>判断维度</th>
+<th>具体问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重要程度</td>
+<td>用户是否必须知道？</td>
+</tr>
+<tr>
+<td>紧急程度</td>
+<td>用户是否必须现在知道？</td>
+</tr>
+<tr>
+<td>行动要求</td>
+<td>用户是否需要立即执行操作？</td>
+</tr>
+<tr>
+<td>错过成本</td>
+<td>如果没有注意到，会发生什么？</td>
+</tr>
+<tr>
+<td>中断成本</td>
+<td>如果现在提醒，会影响什么？</td>
+</tr>
+<tr>
+<td>可恢复性</td>
+<td>用户稍后能否重新找到这条信息？</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-13">第四步，选择合适的信息通道</h3>
+<p>根据任务与环境选择视觉、声音、语音、触觉等反馈方式，并明确每一种方式承担的职责。</p>
+<h3 id="section-14">第五步，决定反馈强度与时机</h3>
+<p>研究信息应该立即出现、延迟出现、持续保留，还是等待用户主动查看。</p>
+<h3 id="section-15">第六步，考虑多种反馈之间的关系</h3>
+<p>一种可能的分工如下。</p>
+<ul>
+<li>声音负责引起注意。</li>
+<li>文字负责解释原因。</li>
+<li>图标负责持续表达状态。</li>
+<li>操作按钮负责提供下一步行动。</li>
+</ul>
+<p>同时需要考虑某一种通道不可用时，用户还能否获得必要信息。</p>
+<h3 id="section-16">第七步，验证设计是否真正改善体验</h3>
+<p>可以考虑以下指标。</p>
+<ul>
+<li>重要信息发现率。</li>
+<li>必要操作响应时间。</li>
+<li>信息遗漏率。</li>
+<li>非必要任务中断次数。</li>
+<li>主任务恢复时间。</li>
+<li>提醒关闭率。</li>
+<li>用户对反馈的理解准确率。</li>
+</ul>
+<p>最终可以整理出一份能够直接用于需求分析、设计评审和研发交付的<strong>多模态反馈设计矩阵</strong>。</p>
+<h2 id="section-17">七、这篇文章与此前文章有什么区别？</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>文章</th>
+<th>核心研究问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI 辅助交互的介入时机</td>
+<td>AI 什么时候应该出现？</td>
+</tr>
+<tr>
+<td>AI Agent 的主动推荐设计</td>
+<td>系统什么时候应该提出建议？</td>
+</tr>
+<tr>
+<td>AI Agent 的任务执行与状态反馈设计</td>
+<td>系统应该让用户知道什么？</td>
+</tr>
+<tr>
+<td>AI Agent 的上下文管理设计</td>
+<td>系统如何理解用户正在处理的对象？</td>
+</tr>
+<tr>
+<td>AI Agent 的可解释性设计</td>
+<td>用户如何理解系统给出的结果？</td>
+</tr>
+<tr>
+<td>AI Agent 的个性化与长期偏好设计</td>
+<td>系统如何利用过去的选择？</td>
+</tr>
+<tr>
+<td><strong>AI Agent 的多模态交互设计</strong></td>
+<td><strong>信息应该通过什么感官通道，在什么时机传递给用户？</strong></td>
+</tr>
+</tbody></table></div>
+<p>这篇文章将进一步深入到人的感知、注意力及认知资源分配。</p>
+<p>对于 UI/UX 设计师而言，这也是从屏幕界面设计逐渐扩展到完整交互体验设计的一个重要方向。</p>
+<h2 id="section-18">八、「字节招聘」系列后续规划</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>文章方向</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01</td>
+<td>AI Agent 的授权与用户控制权设计</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>02</td>
+<td>AI Agent 的上下文管理设计</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>03</td>
+<td>AI Agent 的可解释性设计</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>04</td>
+<td>AI Agent 的个性化与长期偏好设计</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>05</td>
+<td><strong>AI Agent 的多模态交互设计</strong></td>
+<td><strong>本篇</strong></td>
+</tr>
+<tr>
+<td>06</td>
+<td>AI Agent 的人机协作与任务分工设计</td>
+<td>后续选题</td>
+</tr>
+</tbody></table></div>
+<p>完成这两篇之后，可以暂时结束这一阶段的理论文章写作，进入学习与实际应用阶段。</p>
+<hr>
+<p>当用户没有注意到一条信息时，我们很容易想到把它做得更大、更亮，增加动效，甚至增加声音。</p>
+<p>但在修改界面之前，还有一个更值得研究的问题。</p>
+<p><strong>这条信息，是否真的值得用户在此时放下正在做的事情？</strong></p>
+<p>这一判断能够直接应用到通知、弹窗、加载反馈、动效、异常提示、AI 助手以及各种复杂工具型产品的设计工作中。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-multimodal.html">阅读全文《AI Agent 的多模态交互设计：什么时候应该让用户看，什么时候应该让用户听，什么时候应该保持安静？》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>

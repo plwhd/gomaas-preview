@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="设计师正在比较两张首页，后台的 AI 助手响了一声。借 VS Code、Waze 与 Apple Watch 地图的真实案例，分析如何让用户发现重要变化，也能在处理后接着做完原来的工作。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的多模态交互设计：什么时候应该让用户看，什么时候应该让用户听，什么时候应该保持安静？</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-multimodal.zh.md" download="AI Agent 的多模态交互设计：什么时候应该让用户看，什么时候应该让用户听，什么时候应该保持安静？.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的多模态交互设计：什么时候应该让用户看，什么时候应该让用户听，什么时候应该保持安静？</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-02">2027.01.02</time></span><span class="reading-time">预计阅读 35 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　多模态交互　·　Visual Studio Code　·　注意力分配　·　无障碍设计　·　任务中断　·　反馈时机</p></div><div class="article-content porter-article">
+<p>设计师正在 Figma 里比较两张首页。两张图只差一点，深色背景上，一张的链接更亮，另一张的正文更容易读。他刚把两个局部放到同样大小，电脑响了一声。</p>
+<p>前几分钟，他在 Visual Studio Code 里交给 AI 助手一件事。</p>
+<blockquote>
+<p>给作品集网站增加深色模式。页面结构和原有文字都保留，改好后给我看预览。</p>
+</blockquote>
+<p>现在请替这位设计师做一个决定。要不要停下来，切回去看看？</p>
+<p>如果那一声代表「首页背景已经改好，正在处理下一页」，他大可以继续比较。如果它代表「两套链接色都符合现有规范，选定一套以后才能生成预览」，眼前的比较恰好能帮他回答。如果助手需要把尚未公开的作品发给外部服务才能生成预览，设计师又得先弄清楚，哪些内容会离开自己的电脑。</p>
+<p>三种情况都可以叫作「AI 有新消息」。听到同样的声音，设计师只能切回窗口，逐条阅读，才能知道刚才那一声值不值得理会。</p>
+<p>这个假设情境里，设计师已经把一部分工作交给了助手，却还要负责监视助手。交出去的工作越多，监视的负担可能越重。多模态交互设计要处理的一个重要问题，就是<strong>怎样让用户花很少的注意力，判断现在是否值得投入更多注意力。</strong></p>
+<h2 id="section-1">一、先看看那个蓝色的「1」</h2>
+<p>Visual Studio Code，简称 VS Code，是一款代码编辑器。本文讨论的 AI 助手称为 Agent。它可以接收一项要求，连续执行查找、修改、检查等操作。一次任务相关的对话、执行记录和结果保存在会话里。同一个人可以同时有几件事在进行。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-multimodal/input-needed.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-multimodal/input-needed.png" alt="VS Code 标题栏有带感叹号的蓝色气泡和数字 1，左侧会话列表显示 Fetch web page 问句" width="2669" height="504" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　先看红框里的蓝色数字，再看左侧列表中相同形状的图标。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_109#_agent-status-indicator">Microsoft，VS Code 1.109 的 Agent 状态指示器</a>。 <a href="assets/article-media/vscode-agent-multimodal/input-needed.png">查看原尺寸</a></figcaption></figure>
+
+<p>红框里有两个数字。先遮住左边的列表，单看右边的「1」，能知道多少？</p>
+<p>它旁边的气泡里有一个感叹号，蓝色底把它和旁边的数字分开。在这个版本的设计里，它单独标出了需要关注的会话。打开相应的列表后，左侧同样的气泡旁出现了任务名称，大意是正在访问苹果开发者文档。下一行只有三个英文单词，问是否要获取网页。</p>
+<p>两个位置呈现同一件事，却各自省掉了一部分内容。标题栏把几件工作压缩成一个便于扫视的计数。列表把其中一件还原成能认出来的任务，补上现在等人做什么。用户可以先决定要不要打开列表，再决定要不要进入这段对话。到真正同意访问时，才需要检查具体地址和访问范围。</p>
+<p>设想把蓝色数字改为新消息总数。有四个会话，其中一个助手连续报告了六次进展，另外三个各提了一个问题。红点显示九条未读，读完六条进展后还剩三条。对一个准备离开工位的人来说，最有价值的信息从一开始就是「还有三件事等我回答」。六条进展让他多做了一次分类。</p>
+<p>再换一个条件。三件事中有两件属于同一个会话。如果按会话计数，用户点进一个会话，答完第一问，数字是否应该立即减少？这时就要先定义「1」的计量单位。按会话统计，最后一个待答问题处理完，这个会话才退出计数。按问题统计，每回答一个就可以减一。按未读统计，进入页面可能已经清零。产品界面只差一个数字，背后对应三套不同的操作后果。</p>
+<p><strong>先把用户想从数字中知道的事写出来，再决定计数、颜色和声音由什么事件触发。</strong> 如果视觉标记按待处理会话计数，声音却随每条新消息播放，用户很难通过反复使用学会两者的关系。</p>
+<h2 id="section-2">二、收到结果和轮到我做决定，为什么要分开提醒？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-multimodal/chat-view-overview-202611301.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-multimodal/chat-view-overview-202611301.png" alt="VS Code 右侧并排展示会话列表和对话，回复说明已改动一个文件且没有运行测试，底部有 Keep 和 Undo" width="1920" height="1080" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　从右侧蓝色会话回到中间的完成说明，最后看输入框上方的 Keep 和 Undo。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/chat-view#_interface-overview">Microsoft，VS Code 聊天视图</a>。 <a href="assets/article-media/vscode-agent-multimodal/chat-view-overview-202611301.png">查看原尺寸</a></figcaption></figure>
+
+<p>图里的用户请助手为旅行博客增加目的地搜索和文章计数，限制了可以修改的文件，还要求不运行命令或浏览器工具。助手报告完成了六步，修改了一个文件，也明确交代没有运行测试。输入框上方还有保留和撤销操作。</p>
+<p>在较窄的聊天区，<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/chat-view#_customize-the-chat-view-layout">列表和对话会改为先后出现</a>。当列表退到上一层，用户便失去了用蓝色选中行核对当前任务的机会。此时对话上方的任务名格外有用。如果一则通知把人直接带进详情，标题也是他核实「我点进了哪件事」的第一条线索。</p>
+<p>这里有三个容易混淆的判断。助手有没有结束这轮工作？修改有没有经过测试？用户愿不愿意保留？第一件可以从完成说明中读到，第二件也有明确答案，第三件仍然留给用户。</p>
+<p>如果完成时响起的声音与「全部检查通过」完全一样，用户有可能把第一件事听成第二件。即使声音本身很悦耳，在企业内部一款已经用这个旋律表示检查通过的产品里，沿用它也需要格外慎重。声音在一段使用历史中积累的含义，不能靠本次提示框底下的一行小字纠正。</p>
+<p>再看另一种情形。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-multimodal/ask-questions-tool.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-multimodal/ask-questions-tool.png" alt="VS Code 提问面板询问井字棋高分如何定义，列出胜负平统计、连胜、最少步数等选项及自填入口，进度为四问中的第一问" width="692" height="364" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　四个待确认问题中的第一问。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_110#_ask-questions-tool">Microsoft，VS Code 1.110 的提问工具</a>。 <a href="assets/article-media/vscode-agent-multimodal/ask-questions-tool.png">查看原尺寸</a></figcaption></figure>
+
+<p>高分榜里谁应该排第一？赢得最多的人、连续赢得最多的人、用最少步数取胜的人，可能是三个不同的人。这里选哪一项，会影响之后记录什么数据、如何计算、怎么排列。用户即使完全不懂代码，也能意识到这个决定应当发生在制作榜单之前。</p>
+<p>图 2 里用户可以晚一点验收，图 3 里助手正在向用户索取后续工作需要的信息。两者在聊天历史中都表现为助手发来了一段内容，区别在于<strong>接下来谁能推动任务继续。</strong></p>
+<p>VS Code 的 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/reference/ai-settings#_chat-experience">AI 设置参考</a>把收到聊天回复和需要用户输入时的系统通知分成了两个设置。它们都提供关闭、仅在窗口失去焦点时通知、始终通知三种选择，文档列出的默认值都是仅在窗口失去焦点时通知。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>触发条件</th>
+<th>设置名称</th>
+<th>设计评审时要区分的情况</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>收到一轮回复</td>
+<td><code>chat.notifyWindowOnResponseReceived</code></td>
+<td>有内容可以读，用户可能要等手上的工作结束再看</td>
+</tr>
+<tr>
+<td>会话需要输入</td>
+<td><code>chat.notifyWindowOnConfirmation</code></td>
+<td>存在问题或确认请求，用户可能需要回来作决定</td>
+</tr>
+</tbody></table></div>
+<p>这给了上篇文章里那位希望少受干扰的用户一个更准确的表达方式。「做完了不用叫我，有事情等我决定时再提醒。」把它翻译成设置规则，只需降低前一类通知的频率，保留后一类。一个笼统的「关闭 AI 通知」会逼人同时放弃两种提醒。</p>
+<p>不过，谁能继续工作，只能帮助我们分辨事件类型。它还不足以决定提醒的先后。做完的预览可能是五分钟后评审要用的材料，等人回答的高分榜问题却属于周末的个人项目。要排优先级，还得知道这件事什么时候失去价值。</p>
+<h2 id="section-3">三、窗口在前台，用户就看得见吗？</h2>
+<p>设计时容易把三个选择混在一起。第一个是消息放在哪儿，例如留在会话里，还是交给操作系统。第二个是用户怎样感知它，例如看文字、听语音、感到手腕轻触。第三个是用户用什么方式回应，例如按键、触控或说话。把消息从侧栏挪到右上角，主要改变了位置。让用户听到问题、用键盘查看选项、再说出答案，才需要安排几种交互方式之间的接续。本文所说的多模态，就落在这样的配合上。</p>
+<p>VS Code 的<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_110#_os-notifications-for-chat-responses-and-confirmations">一条版本记录</a>解释了为什么要增加「始终通知」。以前聊天回复和确认请求只在窗口失去焦点时触发系统通知。用户在同一个窗口里专心做别的工作，也可能漏掉重要消息。</p>
+<p>这段记录很适合拿到设计评审会上讨论。第一版规则并不难理解。用户已经在应用里，再弹出一条内容相同的通知，容易重复。离开应用以后，内部信息看不到了，再借操作系统把消息送出去。它成立有一个隐藏条件，应用在前台时，用户能注意到相关区域。</p>
+<p>把电脑接上大显示器。左侧是正在校对的网页文字，右侧是聊天，视线一直在左侧两行之间移动。应用窗口拥有键盘焦点，聊天面板在屏幕上也确实可见，问题仍然可能被漏掉。反过来，如果右边屏幕开着 VS Code，左边在操作 Figma，用户可能正看着右边等待结果。此时系统拿到的是窗口失焦。</p>
+<p>在交互设计里，焦点通常能说明键盘输入会送往哪里。一个区域是否在可视范围内，还要看它是否展开、是否被遮挡、是否已滚出视口。用户在意哪一件事，则很难从这些条件中直接读出。三者之间存在联系，也经常分离。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>能观测到的线索</th>
+<th>可以支持的判断</th>
+<th>仍然缺少的信息</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>窗口失焦</td>
+<td>键盘输入已转向别处</td>
+<td>用户有无在另一块屏幕观看结果</td>
+</tr>
+<tr>
+<td>问题卡片进入可视区域</td>
+<td>当前布局给了用户阅读机会</td>
+<td>用户是否理解它会阻塞哪一步</td>
+</tr>
+<tr>
+<td>用户打开会话</td>
+<td>用户有机会核对问题</td>
+<td>是准备现在处理，还是先估算工作量</td>
+</tr>
+<tr>
+<td>用户点了稍后提醒</td>
+<td>用户表达了时间偏好</td>
+<td>延期期间任务条件是否会改变</td>
+</tr>
+<tr>
+<td>助手收到有效答复</td>
+<td>本次提问有了结果</td>
+<td>后续操作能否顺利完成</td>
+</tr>
+</tbody></table></div>
+<p>这张表对设计有两个直接影响。一个是不要过早消除待办标志。假如用户打开列表只是为了估算还有多少工作，刚看一眼就清除全部待处理标志，他回头得凭记忆重新拼出清单。另一个是不要反过来把「还没回答」等同于「没听见」。一个人已经在核对网页地址，三十秒内没有点击同意，也许恰恰说明他在认真做判断。</p>
+<p>遇到这种情况，我会先比较两种修改办法。其一是把横幅停留时间延长一倍，其二是允许横幅按原计划消失，在任务旁保留待答标志。前者主要帮助来不及读完的人。后者帮助看见了、暂时顾不上以及根本没有看见的人。假如访谈里最常听到的是「我知道刚才有件事，回来却不知道在哪」，继续增加停留时间只解决了最短的一段。</p>
+<h2 id="section-4">四、为什么一声短音和一句播报会产生不同的干扰？</h2>
+<p>回到那两张深色首页。第一轮比较时，设计师把注意力放在链接和周围文字的明暗关系上。第二轮，他逐字检查一段说明里是否遗漏了「仅限本次」。如果 AI 在这两个时刻都朗读一句「请选择保留旧链接色，还是使用新的品牌色」，哪一次更容易让人从头读起？</p>
+<p>只按眼睛和耳朵分工，很容易推导出一个过于乐观的结论。两轮操作都占用视觉，提示走听觉就好了。问题在于，第二轮的阅读和播报虽然从不同感官进入，都需要理解语言，还要把前后几个词放在一起，判断限定关系。</p>
+<p>Christopher Wickens 在<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1518/001872008X288394">多重资源理论的综述</a>中讨论了多任务干扰。模型区分加工阶段、言语与空间编码、视觉与听觉等维度，也进一步区分视觉资源。把感知通道换掉，可以减少某些竞争。两项任务在理解、记忆或选择反应时仍可能争用同一部分资源。</p>
+<p>这给设计师一个比「视觉忙就用听觉」更具体的分析方法。把手头工作和提醒都写成动词，找出同时发生、最容易互相挤占的一步。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>手头的工作</th>
+<th>新来的提醒要求用户做什么</th>
+<th>可以比较的方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>比较两个区域的亮度</td>
+<td>将视线移到右上角读一段通知</td>
+<td>用用户熟悉的短音标出有事待处理，详情保留在原处</td>
+</tr>
+<tr>
+<td>校对一句限制条件</td>
+<td>同时听懂两个带否定的选项</td>
+<td>先留待答标志，让用户选择何时展开问题</td>
+</tr>
+<tr>
+<td>正在听同事讲解</td>
+<td>辨认系统播报的项目名称</td>
+<td>在共享范围以外保留静态标志，结束讲解后再看</td>
+</tr>
+<tr>
+<td>用屏幕阅读器读选项</td>
+<td>听完一条自动插入的进度公告</td>
+<td>合并一般进度，优先保证当前选项能完整读完</td>
+</tr>
+</tbody></table></div>
+<p>一声短音也有学习成本。要靠声音分辨成功、失败、待确认、重新连接，用户得先把几段音色与含义配对。尤其是低频事件，可能每隔几周才听一次。假如每次响完用户都得打开界面查一下刚才是哪种声音，声音仍能起到唤起注意的作用，却不适合独自承担分类。</p>
+<p>VS Code 的<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/accessibility/accessibility#_accessibility-signals">无障碍信号</a>提供了一个值得借鉴的做法。在命令面板运行 <code>Help: List Signal Sounds</code>，移动到不同项目时可以试听，也能调整启用状态。文字给出事件，耳朵听到样本，用户有机会在相对安静的环境里建立两者的联系。信号公告另有列表，可以分别检查。</p>
+<p>做评审时，可以把声音名称和试听按钮放到第二轮再展示。第一轮只让参与者完成工作，记录他第一次听到信号后预期发生了什么。随后允许他试听和配置。隔几天再测一次。刚学习完能认出来，说明映射可以学会。隔一段时间还能用对，才对低频提示的设计有说服力。</p>
+<h2 id="section-5">五、让人发现消息，还要让人能回来处理</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-multimodal/session-needs-input-high-contrast.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-multimodal/session-needs-input-high-contrast.webp" alt="VS Code 深浅两套高对比度主题下，前两条会话左侧带竖线，一条显示提问，一条显示命令与 Allow 按钮" width="828" height="293" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　比较前三行的左边缘，再看第二行右侧的 Allow。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_147#_clearer-focus-and-session-attention">Microsoft，VS Code 1.147 的高对比度主题</a>。 <a href="assets/article-media/vscode-agent-multimodal/session-needs-input-high-contrast.webp">查看原尺寸</a></figcaption></figure>
+
+<p>把图缩小，暂时读不清具体文字时，前两行仍能靠左边缘的竖线与第三行区分开。放大以后，第一行问如何处理现有用户的兼容性，第二行准备把一个发布分支推送到远端，旁边有允许按钮。它们都需要输入，却不能用同一个动作解决。</p>
+<p>这张图很适合用来区分多模态设计里的两种关系。假如提示音和左边缘的标志都表示「需要你处理」，这部分信息在不同通道重复出现，属于冗余。声音把刚发生的变化传过来，标志则留在列表里，稍后回来仍有机会发现。假如用户还需要从文字中得知涉及哪一个分支、从按钮判断能做什么，这些信息与提示音形成互补。</p>
+<p>重复有时很有价值。设计师把手放在鼠标上，目光落在画布，耳机又临时断开，任何一条线索都可能缺席。关键在于，<strong>哪些含义要经得起一条通道失效，哪些细节适合留到用户主动查看时再展开。</strong></p>
+<p>如果把这条原则用于图中的发布操作，待处理状态要能被看见，也要能被辅助技术识别。发布对象、动作及目标位置需要有可回查的说明。声音可以告诉人有事待办，听完一声就允许推送，会越过核对对象这一步。相反，如果界面听到用户已经打开详情，还继续重复播报同一段命令，也会妨碍阅读。</p>
+<h3 id="section-6">同一组标记，为什么仍然需要不同的文字？</h3>
+<p>假设列表行只够放一行标题和一行说明。第一行叫「发布新版本」，第二行写「需要你的确认」。这样的文字很短，信息增量却小。标题已经说明工作，图标已经表达需要处理。用户没法判断这次是核对日期，还是要允许一项外部操作。</p>
+<p>换一种写法，标题仍保留任务名，第二行改为「等待允许推送发布分支」，详情中提供完整目标和影响范围。列表可以用来分配时间，详情用来作决定。若界面可能在投屏中出现，系统通知还可以退后一步，只表达「有一项外部操作待确认」，避免把项目名、服务器地址和客户信息送到共享画面。三处文案长度相近，透露的信息由读者所在的环境决定。</p>
+<p>即使用户看不到颜色和左侧竖线，仍应有办法按待处理状态找到这一行。网页项目可以参考 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">WCAG 2.2 对状态消息的说明</a>。在适用范围内，状态消息需要能通过角色或属性被程序识别，辅助技术可以在焦点留在原处时传达变化。这个要求适用于一类特定的状态更新。需要用户亲自操作的确认对话框，还得另外检查焦点进入、按键顺序和离开后的落点。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_110#_question-carousel-accessibility">VS Code 1.110 给出的提问面板调整</a>恰好把两件事分开了。屏幕阅读器用户能听到当前问题在一组问题里的位置，可以切换问题与输入区，界面也减少了自动移动焦点造成的干扰。把图 3 的「1/4」读出来，补上了视觉位置线索。让键盘仍然留在用户正在操作的地方，则保住了原有任务。</p>
+<h2 id="section-7">六、当用户开始说话，系统应该听到哪一步？</h2>
+<p>一条提醒把人带回来了。设计师戴着耳机，想直接说出自己的选择。</p>
+<blockquote>
+<p>首页先用旧蓝色。等等，正文里的链接用旧蓝色，导航保持新版。</p>
+</blockquote>
+<p>这句话里有一次修正。如果系统听到第一句就开始执行，用户在后半句才说出的限定条件很可能赶不上。语音既是一种输入方式，也让原本靠按钮划分的几个时刻重新变得含糊。麦克风什么时候打开？哪段话仍然可以改？停下来是在组织语言，还是已经交代完毕？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-multimodal/chat-dictation-listening.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-multimodal/chat-dictation-listening.png" alt="VS Code 输入区显示 Listening 字样，右侧的麦克风带有发光边缘，向上箭头颜色较暗" width="820" height="264" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　输入框正在收音。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/accessibility/voice#_dictate-in-chat-or-the-agents-window">Microsoft，VS Code 内置听写的聊天示例</a>。 <a href="assets/article-media/vscode-agent-multimodal/chat-dictation-listening.png">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-multimodal/chat-dictation-text.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-multimodal/chat-dictation-text.png" alt="VS Code 输入框内已有为网站首页补充测试的英文文本，麦克风旁有蓝色发送箭头" width="808" height="292" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　同一份文档中的听写文本和发送入口。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/accessibility/voice#_dictate-in-chat-or-the-agents-window">Microsoft，VS Code 内置听写</a>。 <a href="assets/article-media/vscode-agent-multimodal/chat-dictation-text.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 5 和图 6 是官方文档里的两种界面状态。图 5 把「正在听」写在输入所在的位置。图 6 中，输入区已有一句要求为首页添加测试的文字，右边可以看到单独的发送箭头。文档对实验性内置听写的说明很明确，停止听写时保留转成的文本，用户另行提交。</p>
+<p>把这两幅图放在一起看，最值得观察的是发送箭头。语音替用户省去了打字的劳动，原有的文字输入框仍然承担检查和修正的工作。用户可以用声音讲完整段话，再用鼠标选中「首页」，用键盘改成「正文链接」，最后发送。输入方式换了三次，修改的始终是同一份草稿。</p>
+<p>同一产品还有<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/accessibility/voice#_use-voice-mode">语音对话模式</a>。在可用的配置中，开启免手动操作后，助手说完会再次进入聆听，用户可以开口打断它。对话模式和听写模式都可能画一个麦克风。前者要让人判断现在轮到谁说话、自己还能否插话。后者要让人判断哪些内容已经写进草稿、是否已经提交。只用一圈相同的光晕承载两套含义，用户便需要靠尝试来区分。</p>
+<h3 id="section-8">把最容易听错、也最难补救的词留给人核对</h3>
+<p>想象这两句要求，「只改首页」和「除了首页都改」。关键词大致相同，影响范围几乎相反。把全文迅速读一遍，用户还得在脑中把句子翻译回页面清单。涉及许多页面时，保留原句，再把系统理解的影响范围显示为「将修改 1 页，其他 8 页保留」，会多出一次独立核对的机会。前提是产品确实能从当前选区或任务计划中获得这份范围，不能拿猜测的数量作保证。</p>
+<p>这是一种可用于原型验证的方案。把语音输入中容易改变后果的词标出来，例如排除、全部、覆盖、保留。随后请参与者在执行前指出会改变哪些对象。若他能逐字复述自己的话，却挑错了将要修改的页面，转写准确率就解释不了这个失败。需要检查从话语到操作范围的转换。</p>
+<p>在无屏或不方便阅读的场合，核对也可以依靠短句问答。先复述最有后果的差异，允许用户更正和重听。涉及一长串相近文件名、多个项目或不可逆操作，语音摘要不足以支持核对时，把任务留在等待状态，并提供可访问的详细清单。让用户改用熟悉的辅助技术逐项核对，也比规定「必须看屏幕」更符合实际需要。</p>
+<h2 id="section-9">七、应该什么时候开口？先找出用户正在维持的判断</h2>
+<p>回到最初的画面。设计师已经把两个版本放大到同样比例，记住左边链接的明度，准备移到右边核对。此时弹出一个不会遮住任何按钮的小通知。它没有挡住画面，设计师也没有点开它。可是通知消失后，他把鼠标移回左边，重新看了一遍。</p>
+<p>仅统计点击，这次通知的干扰等于零。观察比较过程，就会看到一段额外劳动。刚才保存在脑中的参照已经不够清楚，需要重新取样。</p>
+<p>Brian Bailey 与 Joseph Konstan 在<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/j.chb.2005.12.009">一项有 50 名参与者的受控实验</a>中，把同样的次要任务放在主要任务执行期间或任务之间呈现。研究记录了完成时间、错误和情绪感受，在任务执行中受到打断时，多项成本更高。这个实验支持我们把提醒时机作为单独的设计变量。要确定一款编辑器具体适合在哪一刻提醒，还得回到它的任务。</p>
+<h3 id="section-10">同样是停了两秒，可能正在思考，也可能已经做完</h3>
+<p>如果只能拿到鼠标与键盘记录，最容易实现的规则是「用户空闲几秒以后提醒」。偏偏设计师比较颜色时，鼠标很可能长时间不动。写完意见按下提交后，他又可能立刻滚动页面，寻找下一个要检查的部分。用设备空闲推断认知空闲，会把最需要专心的一段挑出来。</p>
+<p>换一种方法，在走查中让设计师完成一次真实的比较，把录像慢放。他打开参考图，缩放，交替查看两版，把结论落到批注里，提交，然后切换到下一区域。观察这段录像时，可以在每个时刻停下来问，如果现在离开，回来时需要重新做哪一步？</p>
+<p>在刚比完、还没有写下结论时离开，回来可能要再比一次。批注已经提交，结论有了外部记录，回来只要看下一个区域。这种相对容易离开和恢复的位置，可以作为任务边界的候选。提交动作在另一个产品里也可能只是漫长流程的一半，因此要通过实际操作验证。</p>
+<p>VS Code 通常无从得知用户在 Figma 中是否刚提交了批注。设计师不能把走查看到的细节直接写成系统的触发条件。跨应用能够采用的办法包括尊重系统的专注设置，允许用户选定提醒时间，或者保留一个能在回来时集中处理的入口。对于产品自己掌握的状态，例如当前确认已经关闭、同一批工作刚结束，才有条件进一步试验合并与延后。</p>
+<h3 id="section-11">延迟有代价，先问最晚何时知道仍然有用</h3>
+<p>五分钟后要演示。如果预览生成还要两分钟，检查结果至少留一分钟，那么从现在起大约只有两分钟可以用来等候选择。倘若两分钟的生成时间只是过去某一次的观察，今天很可能更久，这个余量就更小。设计评审可以用这笔估算发现时间压力，却不能在产品里凭它画出准确倒计时。</p>
+<p>若用户明确要求「预览可用时叫我」，结果一出来就应按约定提醒。若他要求「开会结束再告诉我」，助手也不该凭自己的任务已等待许久，就推翻刚才的约定。还有一种情况，用户明确要求会前完成，又设置了会后才提醒，工具能同时看到这两个约束。最合适的讨论时机是用户设定计划的那一刻，提前说明「有步骤需要你确认时，可能赶不上会前预览」，让他选择先处理依赖项，或接受延期。</p>
+<p>这时多模态问题已经影响到流程本身。把最可能阻塞的选择提前，在用户仍留在会话中时完成，有时能省掉整个后台追问过程。</p>
+<h2 id="section-12">八、从导航产品看，减少播报可以有几种做法</h2>
+<p>选一条每天都走的通勤路线。即使道路和目的地相同，刚搬来的人可能要听完整指引，熟悉路线后，他可能只关心临时变化。周末去一处从未去过的地方，又会希望听得详细一些。用户昨天关掉声音，只能说明他在昨天的条件下做了这个选择。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://support.google.com/waze/answer/6273671?hl=EN">Waze 的 Android 声音设置</a>把正常引导、精简引导、仅提醒和静音列为不同选择。里面最值得仔细区分的是中间两项。精简引导仍然保留必要的导航引导及提醒。仅提醒则让导航引导这一类内容退出声音通道。用户可能同样会说「少说两句」，产品可以从两个方向满足他，一种是减少同类信息的数量，另一种是改变哪些类别有资格发声。</p>
+<p>把区别带回 AI 助手。「只在一个阶段结束时汇报」仍属于进度汇报，改变的是粒度。「只在需要我选择时提醒」则排除了绝大多数进度事件。一个控制播报频率的滑块很难同时表达这两种要求。用户把频率拖到最低，最关心的待答问题会不会也跟着推迟？</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户的原话</th>
+<th>可能在调什么</th>
+<th>用来确认理解的反例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不要每改一个文件就告诉我</td>
+<td>同类事件的汇总粒度</td>
+<td>改完一整组后还想收到汇报吗？</td>
+</tr>
+<tr>
+<td>只有需要我时才叫我</td>
+<td>获得提醒资格的事件类别</td>
+<td>全部完成且无须操作时要响吗？</td>
+</tr>
+<tr>
+<td>我在讲方案，先别出声</td>
+<td>眼下允许使用的输出通道</td>
+<td>结束演示后是否恢复原设置？</td>
+</tr>
+<tr>
+<td>在这里留下来，我晚点看</td>
+<td>信息保留及找回方式</td>
+<td>关闭横幅以后，待办要留在哪里？</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-13">手腕上的轻触，靠什么让人听懂方向？</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://support.apple.com/en-gb/guide/watch/apdea7480950/26/watchos/26">Apple Watch 的地图使用说明</a>介绍了转弯时的声音和腕部轻触。其中，低音后接高音与高音后接低音分别提示不同方向。这里有一个很好的研究条件。用户已经在一条路线中，并且预期接下来会遇到转向。方向提示的含义受到正在进行的任务约束，能选择的解释少了很多。</p>
+<p>换成一个同时挂着七个项目的助手。手腕振了一下，用户很难知道它来自哪一个项目、哪一段会话，究竟要回答问题还是检查结果。若每个项目再分配一种节奏，还要在几天后记住一整套约定。把导航里的触觉方案迁移过来，需要先缩小它承担的语义范围。</p>
+<p>例如在手机上主动按下「暂停播报」，一次短促的触感可以与按钮状态变化同时发生，动作和反馈在时间上很靠近。用户知道自己刚按了什么，触感可以帮助确认按键被接收。但后台任务是否也已暂停，需要看产品实际停止了哪一部分。静音、暂停朗读和暂停执行应分别有清楚的状态。手指感到振动，不足以证明远端运行已经停止。</p>
+<p>导航还有一处有用的差别。一个转向点过去了，再把刚才那句原样重复一遍，指向的路口可能已经改变。AI 提醒也有有效期。用户已在电脑上处理问题，手机数秒后才送达原来的确认通知，点开时应先读取当前结果。对过时问题显示「已处理」和处理对象，比让第二次点击重新触发一次动作更可靠。</p>
+<h2 id="section-14">九、保持安静以后，用户从哪里重新接手？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-multimodal/collapsible-terminal-tool-v3.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-multimodal/collapsible-terminal-tool-v3.png" alt="VS Code 对话中折叠了一条已执行命令，下面展示五个问题的编号、标题、标签、更新时间，并说明共有三十三个匹配项" width="697" height="555" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　上方是已运行的命令，中间列出五项，下方补充全部匹配数量。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_110#_collapsible-terminal-tool-calls">Microsoft，VS Code 1.110 的可折叠终端工具调用</a>。 <a href="assets/article-media/vscode-agent-multimodal/collapsible-terminal-tool-v3.png">查看原尺寸</a></figcaption></figure>
+
+<p>这幅图是一次查询的结果。假设用户刚从会议回来，只想知道有没有事情分配给自己。读表格下面的总数就会知道，还有三十三项匹配。想决定先做哪件事，可以在列出的五项之间比较标签和更新时间。怀疑助手查错了项目，还能回到上方那条折叠的命令查看执行细节。</p>
+<p>如果通过声音顺序读出五行编号、标题、分类和时间，用户想比较第一项与第五项，就得在听完后几项时仍然记得第一项。如果只播报「有三十三项」，他又不知道该从哪里开始。一个较短的答复可以同时交代范围与后续路径，例如「找到三十三项，已列出最近五项，可以按标签继续筛选」。最后那句要等产品真的提供筛选能力才能写入界面。</p>
+<p>人对信息的需求在回来后会改变。刚切回窗口需要知道有没有变化，准备下手时需要比较，发现不合理时才要追查依据。一张能反复访问的表可以承接这几个动作。依赖屏幕阅读器的用户也需要按行、列、标题移动和重读，不应该被迫从头听完一整段。</p>
+<p>从认知负荷的角度看，这里能省掉的是用户自行记住前几项并维持对应关系的工作。John Sweller 关于<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/0364-0213(88)90023-7">问题解决与学习的研究</a>讨论了活动怎样占用有限的加工能力。把这个思路用于界面时，设计师可以具体指出，哪一步记忆由界面代为保存、用户还有什么判断必须亲自做。比如保留列标题能帮助理解时间属于哪一列，却不能替团队决定一个很久没有更新的问题究竟更紧急，还是已经不再重要。</p>
+<h3 id="section-15">已经知道、准备稍后处理、已经处理完</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-multimodal/sessions-inbox-scope.webp" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-multimodal/sessions-inbox-scope.webp" alt="VS Code Agents 窗口的 Inbox 模式显示工作区与环境选择、Pinned 分组和一条 Inbox 会话" width="341" height="378" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　工作区和运行环境位于分组上方，收件箱的数字要结合当前范围来读。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_147#_inbox-mode-improvements-experimental">Microsoft，VS Code 1.147 的实验性 Inbox 模式</a>。 <a href="assets/article-media/vscode-agent-multimodal/sessions-inbox-scope.webp">查看原尺寸</a></figcaption></figure>
+
+<p>这张窄窄的列表里，置顶项与收件箱分开。上面还能看到项目和运行环境。用户回来发现收件箱里只有一项，应该先知道这个「一项」覆盖哪些工作。尤其在筛选条件跨次保留时，空列表很容易被误解成所有项目都处理完了。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/sessions/organize-sessions#_acknowledge-defer-or-finish-work">会话整理说明</a>里还有一组在截图上看不到、却很有用的区别。打开对话、确认已经关注这次动态、把会话搁置以及让会话稍后再出现，具有不同后果。标记为已关注以后，新活动可以让它重新进入视野。明确搁置的会话要等用户主动恢复。定时稍后提醒与等下次有动态再提醒也可以分开。整理会话本身不会停止正在执行的 Agent。</p>
+<p>把这套区别放进深色模式的例子。设计师看见了链接色问题，知道还需要等品牌同事给意见。他需要让这件事暂时退出自己的眼前，同时确保下午能够找回。若只有「标为已读」和「停止任务」两个选项，前者解决了红点，后者影响了执行，二者都没有说明下午如何继续。</p>
+<p>设计这种交互时，可以把同一个任务在三个时刻的状态并排写在纸上。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>助手实际在做什么</th>
+<th>用户下一次需要看到什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上午看到问题</td>
+<td>首页已改，链接颜色待选，其余独立工作仍可推进</td>
+<td>问题和当前影响范围</td>
+</tr>
+<tr>
+<td>选了下午再提醒</td>
+<td>通知暂缓，已完成的修改仍保留</td>
+<td>稍后提醒的时间、可提前找回的入口</td>
+</tr>
+<tr>
+<td>下午回来</td>
+<td>重新检查问题是否仍然有效</td>
+<td>仍待选择就打开原问题，已处理就给出当前结果</td>
+</tr>
+</tbody></table></div>
+<p>最后一行最考验设计。延后的是一次引起注意的机会，真正的问题在这段时间里仍会变化。如果原问题解除，设计师原本要求的是「提醒我处理这件事」，可以取消催办。如果他要求的是「下午给我看处理结果」，即使问题已经解除，仍要按约定报告。两句日常表达只差几个字，对过期消息的处理完全不同。</p>
+<h2 id="section-16">十、怎样判断打扰一次是否值得？</h2>
+<p>评审会上，两位同事提出相反的方案。一位希望只要有问题就立刻发系统通知，以免助手空等。另一位主张只在会话里保留提示，理由是用户工作时最讨厌被打断。</p>
+<p>两种主张都能找到支持者。要把讨论推进一步，可以让两人分别列出自己最担心的错误，再把错误发生的条件摆到一起。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://wise.cgu.edu/wise-tutorials/tutorial-signal-detection-theory/">信号检测理论</a>区分辨别能力和判断标准。以人的判断为例，同样一组提示，有人担心错过，会倾向于把更多提示当作需要立即处理的信号。这样有可能多抓住几次真正的急事，也多中断几次无须中断的工作。两项同时上升时，不能仅凭抓住的急事增多，就断言提示更容易理解。</p>
+<p>要借用这套方法做测试，先在任务材料里定义什么叫「现在必须处理」。例如主持人给出明确约定，参会前必须拿到预览，有一项选择会阻塞预览，其他任务都可以会后处理。不要等参与者作了选择，再根据他点没点通知来给事件定性。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>任务条件</th>
+<th>用户决定现在处理</th>
+<th>用户决定稍后处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>延后会错过已约定的时间</td>
+<td>命中，及时接手</td>
+<td>漏报，关键问题被延误</td>
+</tr>
+<tr>
+<td>延后不会影响当前目标</td>
+<td>误报，可能中断主任务</td>
+<td>正确排除，保留当前工作</td>
+</tr>
+</tbody></table></div>
+<p>表里的误报指参与者把可以延后的事判断为必须现在做。现实中，一个人也可能完全知道不紧急，只是乐意顺手完成。因此实验里要先单独询问「这件事能等到评审后吗」，再观察他实际选择哪一刻处理。把所有提前处理都记成错误，会惩罚工作安排与研究者不同的参与者。</p>
+<h3 id="section-17">一组看起来更好的数据</h3>
+<p>用一组假设数字演算。两套方案各经历一百次事件，其中十次需要即时处理，九十次可以等。方案甲对所有新消息播放同一提示，参与者把九次急事和二十七次普通更新判断为紧急。方案乙在消息上补充「预览正等你选择」或「可稍后查看」，参与者判断出八次急事，也把九次普通更新判断为紧急。</p>
+<p>甲的命中率是九成，误报率是三成。乙的命中率是八成，误报率是一成。换到乙，少了十八次误报，多了一次漏报。到这里还不能宣布胜者。若漏掉的是一个会阻塞整场演示的选择，就应该回看那一次究竟缺了哪条线索。如果它和另一次获得正确判断的事件长得很像，差别只在用户当时正在听会议发言，应该优先研究声音之外的替代提示。</p>
+<p>再换一种失败。用户准确说出「需要我现在确认」，切回去后却在三个同名会话之间找了两分钟。这一次，分类已经成功，时间花在找回对象上。加大音量、改用更红的颜色，都不大可能改善这一段。应把系统通知的目标从通用的聊天首页改到对应任务的待答位置，并在无法精确定位时保留可以辨认的任务名和时间。</p>
+<p>这种分析也解释了为什么点击率很难独自评价提醒。用户看清通知摘要，知道暂时不用理会，完全没有点击，可能已经获得了本次通知的全部价值。</p>
+<h2 id="section-18">十一、把「生成后响一下」写成可评审的交互规则</h2>
+<p>假设团队正在给一款支持后台生成的工具设计提醒功能，最初的需求只有一句话。</p>
+<blockquote>
+<p>生成结束时响一下，再加个振动，用户容易知道。</p>
+</blockquote>
+<p>可以先把一件真实任务拆成七步来讨论。以下是一份设计推演，适合改成自己项目的评审材料。前面看到的 VS Code 功能提供了对照，具体取舍仍由这项任务决定。</p>
+<h3 id="section-19">第一步，定义触发事件，写清还没有发生什么</h3>
+<p>点下生成，可能只是界面接受了点击。请求进入队列，才说明服务端接单。生成进程退出，文件还可能在传输。可用的预览已经能打开，用户才有条件验收。把「收到请求」「生成结束」「可打开」写成三行，分别请研发说明哪个信号能够证明它发生了。</p>
+<p>对于五分钟后要演示的人，最重要的提醒是预览可打开。若产品只能确认生成已结束，文案就要保留「预览准备中」的差别。可以在详情区显示这段等待，把约好的完成提醒留到入口可用时再发。否则用户听到提示、切回窗口、点到无法打开的入口，系统刚刚替他制造了一次无效往返。</p>
+<h3 id="section-20">第二步，标出同时进行的主任务</h3>
+<p>画一条时间线，上半行写助手在做什么，下半行写人正在做什么。让上下两行在「检查链接色」相遇。助手需要的是一个选择，设计师正在做的事恰好能提供这个选择。此时最有用的辅助信息可能是把两个候选颜色对应到设计稿里已有的名称，让人比较完直接答复，省去重新查找色值。</p>
+<p>如果下面一行换成「向客户展示其他项目」，同一条问题会带来信息外露风险。评审稿要补一例隐藏项目细节的系统通知和一例回到私有窗口后的完整提问。不要从窗口是否失焦推断用户有没有在投屏。</p>
+<h3 id="section-21">第三步，用延后一次的后果确定时间要求</h3>
+<p>把「高优先级」改写成可以检验的话。例如「未选定链接颜色，最终预览无法生成。用户已要求预览就绪时提醒，目前尚未约定最后时间」。这里明确了阻塞关系，仍缺少紧急性的证据。若助手还可以先生成带有清楚标记的候选预览，产品甚至可以把顺序改成先供比较、后定稿，消除一部分等待。</p>
+<p>评审时，最好再写下错过的代价由谁承担。助手空等几分钟，可能没有人受影响。整组同事已经在等这份预览，则要把时间要求带回流程。任务等人的时长相同，设计取舍可以不同。</p>
+<h3 id="section-22">第四步，分配视觉、听觉与触觉的工作</h3>
+<p>下面的矩阵采用一个明确前提。用户希望预览可用时收到一次提醒，待决定事项也需要告知，一般进展不主动打断。手机端触觉仅在设备支持、用户允许时参与。换一个前提，矩阵也要跟着改。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>界面里持续保留</th>
+<th>提醒与退出条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>请求已接收</td>
+<td>任务名、已排队、取消入口</td>
+<td>在操作处反馈，避免与完成信号混用</td>
+</tr>
+<tr>
+<td>一个页面已改好</td>
+<td>进度及可查的修改记录</td>
+<td>合并一般进展，允许主动查询</td>
+</tr>
+<tr>
+<td>有选择阻塞最终预览</td>
+<td>问题、受影响步骤、候选项</td>
+<td>按待办偏好提醒一次，作答后撤销待答标记</td>
+</tr>
+<tr>
+<td>正在重试一次可恢复的错误</td>
+<td>失败环节、重试状态</td>
+<td>无须介入时保留记录，重试用尽后重新判断</td>
+</tr>
+<tr>
+<td>预览可打开</td>
+<td>入口、生成版本、尚未检查的项目</td>
+<td>按约定提醒，已在查看这份预览时合并重复提示</td>
+</tr>
+<tr>
+<td>已取消或请求已失效</td>
+<td>最终状态、已有结果如何处理</td>
+<td>撤回待发提醒，旧入口显示最新状态</td>
+</tr>
+</tbody></table></div>
+<p>声音和振动可以同时使用，也可以由用户选其一。设计稿仍要说明设备没有振动能力、音频输出不可用或用户不希望被打扰时，任务从哪里找。若用户依赖声音获取界面变化，还要检查关闭产品的装饰性声音后，是否仍能通过其选择的辅助技术知道当前情况。</p>
+<h3 id="section-23">第五步，把反馈时机画到同一条时间线上</h3>
+<p>做两段原型，保持文字和视觉样式相同。一段在问题出现时立即提醒，另一段先保留标志，等用户完成当前一项操作或到达约定时间再提醒。把相同问题分别放在刚开始比较和已经提交批注的时候。先观察时机带来的差异，再讨论提示音的强弱。</p>
+<p>写清楚第二段的触发前提。如果系统看不到那个边界，就把依赖它的方案留在研究阶段。可实施的替代方式是用户明确选择稍后提醒，或者只对同一产品中有可靠事件的流程启用延迟。</p>
+<h3 id="section-24">第六步，补上双端更新与失效规则</h3>
+<p>让设计和研发一起走一次这样的顺序。电脑出现待答问题，手机收到提醒。用户在电脑上选定了颜色，手机此时断网。恢复网络后，用户点开旧提醒。</p>
+<p>判断这是不是同一件事，需要能识别任务、问题和这一次提问的版本。只按任务名判断，可能把后来一轮的新选择也清掉。打开旧提醒时先核对状态。已答复就展示当前结果，问题已替换就解释变化并转到新问题，暂时无法核实则明确表示正在确认状态，不允许把上一次的同意直接沿用到新请求。</p>
+<p>这条规则还应覆盖相反顺序。通知刚排队，用户已经在原界面答了。若系统能够撤销排队中的通知，就取消它。如果设备上的旧通知来不及撤回，打开后的状态校验仍能防止用户对过时对象再做一次决定。两道处理各自有用，设计验收不能只看第一条横幅有没有消失。</p>
+<h3 id="section-25">第七步，验收从哪一步重新开始工作</h3>
+<p>最后给设计稿补一句与用户任务有关的验收条件。</p>
+<blockquote>
+<p>当我正在核对两个版本，助手需要我决定链接颜色时，我可以先完成眼前的比较。回到待办后，我能认出是哪个页面、哪两种颜色、选择后会发生什么。答复以后，我能找到刚才的比较位置，也能确认助手是否已经继续。</p>
+</blockquote>
+<p>从这里可以拆出两个回程。用户从提醒回到 Agent，解决它的问题。随后还要从 Agent 回到刚才的主任务，恢复自己先前的判断。做通知设计时，第二条路径经常落在流程图的画板外面。</p>
+<h2 id="section-26">十二、怎样验证用户少受了干扰，也没有错过重要的事？</h2>
+<p>设计走查时准备两张只在少数细节上不同的页面，请参与者按顺序核对链接、正文、导航，留下修改意见。另有一个后台任务需要他照看。事先说明哪项结果要用于稍后的评审，哪些可以等。安排一次一般更新、一次会阻塞交付的选择、一次已经在另一端处理过的旧通知。不要告诉参与者什么时候会收到提醒。</p>
+<p>第一轮先检验信息能否被区分。让参与者自然完成任务，再结合录像回看提醒出现的时刻。可以问「当时你觉得还有谁在等」「如果晚十分钟再回来，你觉得会怎样」。把提问留到事后，是为了减少主持人替提示音引起注意的可能。回忆本身会有偏差，仍需对照实际行为。</p>
+<p>第二轮比较反馈时机。用难度相近的另一组页面，给不同参与者调换方案顺序，避免第二遍仅仅因为熟悉任务而更快。若主张声音帮助发现，就先保持消息、位置和时机不变，只改声音条件。若主张减少打断，就单独改变呈现时机。几个因素同时修改，即使结果更好，也很难解释下一款产品应该沿用哪一项。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>要回答的问题</th>
+<th>记录方法</th>
+<th>常见误读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重要信息被及时理解了吗</td>
+<td>统计在约定时限内能正确说明待办事项的次数，占全部必要事件的比例</td>
+<td>打开通知只代表到达入口</td>
+</tr>
+<tr>
+<td>用户何时完成了必要操作</td>
+<td>从问题可处理到有效答复，分开记录找入口和作决定的时间</td>
+<td>认真核对权限可能让后半段更长</td>
+</tr>
+<tr>
+<td>有多少干扰本可避免</td>
+<td>记录可延后事件引起的停顿、切换和重新比对</td>
+<td>没有点击也可能中断</td>
+</tr>
+<tr>
+<td>能否恢复原任务</td>
+<td>从处理完提醒到第一次正确接续原步骤，同时记录重复和遗漏</td>
+<td>返回原窗口并不等于恢复进度</td>
+</tr>
+<tr>
+<td>哪种反馈长期被放弃</td>
+<td>在后续使用中记录关闭的事件类别、持续时间与原因</td>
+<td>静音也可能源于环境变化</td>
+</tr>
+</tbody></table></div>
+<p>Shamsi Iqbal 和 Eric Horvitz 在<a target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/CHI_2007_Iqbal_Horvitz-1.pdf">关于桌面任务中断与恢复的现场研究</a>中，把应用、窗口的活动记录和通知放在一起观察。对这次评估最有启发的一点，是把离开任务后的整段经历纳入观察。一个人点开通知后可能处理别的消息，绕了几步才回来。只测弹窗从出现到消失的时长，会看不到这部分成本。</p>
+<p>实际记录时，把「重新开始」定义得足够具体。上一次已经核对完正文，下一项本该看导航。回到画布后继续核对导航，说明顺序接上了。若他回头重读正文，可能忘了刚才做到哪里，也可能受助手答复影响，需要重新判断正文颜色。回看时问一句「这次为什么又看了一遍正文」，有助于把恢复困难和有价值的复核区分开。</p>
+<p>还可以借用 Mica Endsley 的<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1518/001872095779049543">情境意识研究</a>，把理解拆开检验。参与者能指出有一项待答，是感知到变化。能解释颜色未定将挡住最终预览，是理解变化的意义。能预测此刻离开以后哪些工作还会继续，是能从当前状态推断接下来的情况。如果大多数人第一步都做到了，第三步却答错，设计下一轮优先要补的是任务依赖关系。再亮一点的图标对第三步帮助有限。</p>
+<p>最后安排一轮不同条件下的复查。关闭声音、把聊天折叠起来、只用键盘、让屏幕阅读器正在朗读原任务、让第二台设备延迟收到消息。分别检查用户能否发现、理解、稍后找回和安全处理。模拟这些条件能提前发现明显缺口，仍需邀请实际依赖这些操作方式的人参与验证。这里给出的是测试设计，前面的数字是演算材料，尚无真实用户测试结果。</p>
+<h2 id="section-27">十三、让那次比较做完</h2>
+<p>再回到开头的两张首页。现在可以给最初的问题一个具体答案了。</p>
+<p>如果助手只改好了一个页面，把进展留在会话里。设计师比较完颜色以后，仍能在那里找到记录。若预览正在等待颜色选择，就在任务旁保留问题，并按他对待办的约定提醒。哪怕他错过了那一声，回来时也能直接找到需要决定的两种颜色。</p>
+<p>假如他正用屏幕阅读器听取候选项，下一条普通进度可以等一等。假如他只想知道预览何时能用，就兑现当初的约定，等预览真的可以打开时再叫他。</p>
+<p>那两张图对齐以后，设计师可能只需要几秒就能得出结论。好的提醒会给他留下这几秒。等他切回来，眼前的问题恰好能用刚得出的结论回答。</p>
+<hr>
+<p><em>图 1 至图 8 均为 Microsoft 的 Visual Studio Code 官方文档与版本记录原图，保留原始标记。图 1、3、4、7、8 对应图注所列版本，图 5、6 涉及实验性内置听写，图 8 涉及实验性收件箱。设置与可用性会随版本、平台及账号变化。参见 <a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md">Microsoft 文档许可</a>与 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>。</em></p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-multimodal-notes.html">阅读《AI Agent 的多模态交互设计：选题笔记与分析框架》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
