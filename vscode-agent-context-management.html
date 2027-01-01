@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="指着导航里的 Projects，既可能想改它，也可能想照着它改另一项。结合 VS Code 与 Google Maps，分析指向怎样在切页、排队和版本更新中保留，如何验证用户能在写入前发现误解。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的上下文管理设计：当用户只说「修改一下这里」，系统如何准确理解用户指的是什么？</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-context-management.zh.md" download="AI Agent 的上下文管理设计：当用户只说「修改一下这里」，系统如何准确理解用户指的是什么？.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的上下文管理设计：当用户只说「修改一下这里」，系统如何准确理解用户指的是什么？</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-01">2027.01.01</time></span><span class="reading-time">预计阅读 33 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　Visual Studio Code　·　上下文管理　·　指代消解　·　交互设计　·　可用性测试</p></div><div class="article-content porter-article">
+<p>作品集首页的右上角有三个导航项，About、Projects、Contact。设计师用鼠标指着中间那个词，对坐在旁边的同事说，「把这里改成 Work」。</p>
+<p>同事看一眼屏幕，多半就能动手。换成在 Visual Studio Code 里用鼠标把要求发给 AI 助手，设计师得先把鼠标从 Projects 上移开，点进左边的对话框，才能说出同一句话。</p>
+<p><strong>一句话还没写完，刚才用来说明「这里」的动作已经消失了。</strong></p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-context-management/portfolio-integrated-browser.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-context-management/portfolio-integrated-browser.png" alt="VS Code 的 Agents 窗口左侧是对话，右侧是作品集预览，右上角有 About、Projects 和 Contact 三个导航项" width="1931" height="1094" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　从右侧的 Projects 移向左下方的输入框，视线和指针都会离开目标。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/agents-tutorial#_preview-and-iterate-on-the-design">Microsoft，VS Code 作品集教程</a>。 <a href="assets/article-media/vscode-agent-context-management/portfolio-integrated-browser.png">查看原尺寸</a></figcaption></figure>
+
+<p>这张图还藏着另一层困难。左边的对话记录里也有 projects，提到的是三张项目卡片。即使助手找到了所有与项目相关的内容，究竟该改导航文字、卡片上方的栏目标题，还是整个网站对「项目」的称呼？</p>
+<p>把需求写成「用户选中内容后，可以直接让 AI 修改」，很容易得到一张看起来完整的设计稿。选中态有了，输入框有了，发送按钮也有了。等到联调，工程师问了一句，「点进输入框以后，原来的选区会消失，还要把它带过去吗？」这时才发现，最重要的一条交互规则仍然空着。</p>
+<p>这篇文章从这个瞬间出发。以 VS Code 的真实界面为依据，沿着一次修改，看用户怎样指出对象，界面怎样把它传递给助手，以及双方在哪些时刻需要重新核对。文中的改名任务、切换文件和评审情境均为分析用例。凡是提出新的显示方式或处理规则，都会说明适用条件，便于和产品已有行为区分。</p>
+<h2 id="section-1">一、想让用户少说几个字，界面得替他保留什么？</h2>
+<p>先试着把「这里」两个字从请求里拿掉，改写成一条即使对方没看见屏幕，也能执行的消息。</p>
+<blockquote>
+<p>把作品集首页顶部导航里，About 和 Contact 之间的 Projects 改成 Work。点击后仍然跳到原来的位置。下方项目区的标题保留。</p>
+</blockquote>
+<p>原句省去了页面、区域、相邻项、原文字和需要保持不变的关系。人们愿意指一下，正因为把这些信息逐项说出来非常费力。一个以自然语言为入口的功能，如果每次都要求用户先准确描述界面结构，最后很可能只有熟悉产品内部命名的人才用得顺手。</p>
+<p>这里有三个可以分开检查的问题。</p>
+<p><strong>第一，用户看见的东西叫什么？</strong> 设计师会说「上面那排菜单里的 Projects」。在制作网页的文件里，它可能是一条链接。对话记录里还可能出现「项目入口」或「作品导航」。同一个对象跨越几种表达方式，名称未必相同。</p>
+<p><strong>第二，这个东西在本次请求中扮演什么角色？</strong> 鼠标仍指着 Projects，把话换成「让 Contact 也像这里一样，选中时有条下划线」。这一次，手指指出的是样式样本，真正要改的是旁边的 Contact。一个准确识别出 Projects 的系统，照样可能改错对象。</p>
+<p><strong>第三，希望保留哪一种关系？</strong> 把显示文字改成 Work，读者点它仍应去看项目。若助手顺手把链接指向也改了，截一张修改后的页面，画面可能完全符合要求。等评审者真正点击，才会发现去错了地方。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户说的话</th>
+<th>所指对象的用途</th>
+<th>验收重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>把这里改成 Work</td>
+<td>要改的对象</td>
+<td>导航文字、原跳转位置、栏目标题</td>
+</tr>
+<tr>
+<td>让 Contact 跟这里一样</td>
+<td>样式参考</td>
+<td>Contact 的对应状态，Projects 保持原样</td>
+</tr>
+<tr>
+<td>从这里点进去，标题太大了</td>
+<td>到达问题现场的路径</td>
+<td>点击后的落点与标题，入口文字保留</td>
+</tr>
+<tr>
+<td>除了这里，其他两项都先隐藏</td>
+<td>需要保护的例外</td>
+<td>Projects 仍在，另外两项按要求隐藏</td>
+</tr>
+</tbody></table></div>
+<p>在产品评审里，我会把这四句话放在同一张截图旁边。假如原型中只设计了一种「选中后变蓝」的状态，那么四次操作开始时的画面可以完全相同。变化发生在用户说完话之后。界面需要在哪一步让人看出，助手把蓝色选区理解成了目标、参照、路径，还是例外？</p>
+<p>这就是上下文管理可以落到 UI/UX 上的第一个具体判断。<strong>选区记录了人指出什么，语句决定这次要拿它做什么。</strong> 把两者合并成一条「选中谁就改谁」的默认规则，只能解释表格里的第一行。</p>
+<h2 id="section-2">二、从「我看见了」到「我们说的是同一个」</h2>
+<p>Anind Dey 在 <a target="_blank" rel="noopener noreferrer" href="https://www.cs.columbia.edu/~coms6998-11/papers/dey-context-01.pdf">《Understanding and Using Context》</a> 中用与交互有关的人、地点或对象所处的情境来界定上下文。这个定义对设计评审很有帮助，因为它迫使人说明一条信息和当前任务有什么关系。</p>
+<p>假如项目里打开了五个文件，设计师正在看首页，刚才打开过一份旧版导航规范，同时选中了 Projects。哪条信息最有用？要回答「它为什么会换行」，可用宽度和文字样式很重要。要回答「去年这里叫什么」，旧版规范立刻变得有价值。要执行「只替换这一个词」，最关键的是把它同页面里其他同名文字区分开。</p>
+<p>所以，盘点上下文时，每列出一项信息，都可以补一句「拿掉它，哪一个判断会变差」。举例说，删掉旧版规范以后，改名工作的目标仍然明确。删掉选中位置以后，同一个词可能在多个地方出现。这个小实验比笼统地讨论要不要让 AI 读取整个项目更容易得到一致意见。</p>
+<p>然而，信息已经足够，用户未必知道助手收到了它。</p>
+<p>Herbert Clark 和 Susan Brennan 在 <a target="_blank" rel="noopener noreferrer" href="https://web.stanford.edu/~clark/1990s/Clark%2C%20H.H.%20_%20Brennan%2C%20S.E.%20_Grounding%20in%20communication_%201991.pdf">《Grounding in Communication》</a> 中讨论了交谈双方如何借助可观察的反应，逐步确认彼此理解到了什么程度。双方可以共同依赖的知识和假设构成共同基础（Common Ground）。通过交流不断建立、检验和修正这种理解的过程，常译作交流奠基（Grounding）。其中一个关键尺度是，理解达到什么程度，才足以支持眼下要做的事。</p>
+<p>同事听完「改成 Work」以后，移动鼠标选中了导航里的 Projects。你还没看到新文字，已经有机会说「对，就这个」或者「等等，我指的是下方标题」。如果对方只说「明白了」，接着合上电脑去别处修改，口头回应很及时，你能用来判断的依据却少了。</p>
+<p>把这一观察用于 AI 界面时，需要保留理论的边界。人际交流的研究无法证明模型拥有和人相同的理解。它提供了一种检查交互的方法。<strong>在做错之前，用户能从系统的哪一个反应中发现分歧？</strong></p>
+<p>「已收到」能说明请求送达。「已添加首页」说明某份材料进入了请求。「准备把顶部导航的 Projects 改成 Work」才暴露了助手对目标和动作的解释。还可以更进一步，直接在原页面标出将变化的那一处，供人对照。每多给一层证据，都应当解决一个实际存在的误读机会。</p>
+<p>如果用户只问「这个英文词是什么意思」，把答案紧贴选中位置就足够了。若要在多份网页中替换同一个词，用户还需要看到哪些位置会一起变化。前一种任务多问一次会打断阅读，后一种任务只显示「已理解」会把辨别错误的工作留到最后。判断确认强度，要看理解偏差会在什么时候产生代价。</p>
+<h2 id="section-3">三、VS Code 怎样把一次指点带到对话里？</h2>
+<p>回到开头。当鼠标离开 Projects，怎样让用户刚才那一指继续有效？</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-context-management/add-element-to-chat-button.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-context-management/add-element-to-chat-button.png" alt="VS Code 集成浏览器地址栏右边，红框标出添加页面元素到对话的入口" width="716" height="262" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　地址栏旁的选择工具让用户先指页面元素，再回到对话里描述要求。红框为官方原图标记。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/agents-tutorial#_preview-and-iterate-on-the-design">Microsoft，选择网页元素</a>。 <a href="assets/article-media/vscode-agent-context-management/add-element-to-chat-button.png">查看原尺寸</a></figcaption></figure>
+
+<p>在 VS Code 的集成浏览器中，可以通过 Add Element to Chat 进入元素选择状态，点击页面上要讨论的部分，再检查它是否已作为附件出现在聊天输入区。按<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/agents-tutorial#_preview-and-iterate-on-the-design">官方教程</a>所述，下一次请求会带上所选元素的 HTML、CSS 和截图。</p>
+<p>即使不写代码，也能理解这三份材料各自解决什么问题。截图保留当时看见的样子。HTML 描述页面的内容和结构，帮助区分这是链接还是一段标题。CSS 记录与外观有关的规则，帮助追查颜色、字号和间距。三者之间可以互相补充。仅凭截图，很难知道导航文字和栏目标题是否共用样式。只读一串样式定义，也很难体会一个词在窄屏上挤掉旁边入口的结果。</p>
+<p>这个入口的位置值得单独看。选择动作从浏览器工具栏发起，接下来的点击发生在网页内部，结果却要去聊天输入区检查。三处都有存在的理由。工具栏负责切换点击的用途，页面让人按眼前的形状指出对象，输入区让人检查下一条消息即将携带的材料。</p>
+<p>这也造成一次潜在的断裂。平时点 Projects 是访问项目区，进入选择状态后，点击的目的变成取一个页面元素。如果指针附近和页面上都没有足以表明状态的反馈，人可能按导航习惯继续点，直到看见输入框里多了一件东西才察觉。仅凭图 2 判断不了实际用户是否会遇到困难。走查时可以录下从进入选择状态到完成选择的几秒钟，关注人能否在点击之前预测这次点击会做什么。</p>
+<p>另一个检查点在完成选择之后。假如用户误点到了 Projects 外围整排导航，系统把整组内容交给助手。只显示「已添加 1 个元素」完全符合事实，用户却无从分辨选中的是一项还是一排。对这个错误最有效的反馈，很可能是一圈显示实际选取边界的轮廓，或一段能返回原处查看的对象描述。数量在这里几乎没有诊断价值。</p>
+<h3 id="section-4">一张图片和一个可定位的对象，能支持的承诺不同</h3>
+<p>VS Code 也可以把浏览器画面作为截图添加到对话里，还能附加控制台输出。三个入口共同出现在<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/copilot-chat-context#_add-browser-context">浏览器上下文功能</a>中。它们对应三种不同的观察。</p>
+<p>设计师说「这行文字在手机上排成了三行」，截图能保留断行发生时的视觉关系。继续问「哪条样式造成了断行」，结构和样式能缩小排查范围。若问题是「点了之后页面报错」，运行期间产生的错误记录就有价值。选择一种材料，本质上也在选择怎样向另一个人展示问题。</p>
+<p>设计团队可以据此决定入口命名。当用户面对的是一张历史截图，按钮写成「查看截图」或「标出问题区域」比较准确。若产品还能在当前项目里找到相应元素，才有条件进一步提供「在当前页面定位」。旧图上有一个红圈，当前网页里是否还存在同一个对象，需要另行核对。把两个动作合成一个叫「定位」的图标，很容易让人对系统能追踪到哪里产生过高预期。</p>
+<h2 id="section-5">四、打开了文件，助手就一定知道我在看什么吗？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-context-management/explorer-and-chat-view.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-context-management/explorer-and-chat-view.png" alt="VS Code 编辑器左侧项目中选中 index.html，中间打开同名文件，右边聊天输入框上方也显示 index.html" width="1805" height="907" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　同一个文件名出现在文件树、编辑标签和聊天输入区。留意右下角文件名前的加号。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/agents-tutorial#_open-the-editor-for-your-workspace">Microsoft，在编辑器中继续处理作品集</a>。 <a href="assets/article-media/vscode-agent-context-management/explorer-and-chat-view.png">查看原尺寸</a></figcaption></figure>
+
+<p>在图 3 里，沿着水平方向看过去，三个区域都出现了 index.html。左边回答「项目里有什么」，中间回答「眼前正在读什么」，右边和即将发出的消息有关。三个名字相同，用户很容易形成一种预期，打开另一个文件，这三处就应该一起换掉。</p>
+<p>这个预期在许多桌面工具里都很合理。点选另一个图层，右侧的属性面板会显示新图层的属性。属性面板持续回答「当前选择是什么」。聊天输入框还要承担另一项职责，保存一条可能写了几分钟、引用了多个对象、还没有发送的消息。用户打开新文件，也可能只是想核实一个数字。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/concepts/context#_implicit-context">VS Code 对隐式上下文的说明</a>区分了几种环境。编辑器内的 Chat 视图可以利用活动文件或选中文字，具体取决于会话使用的执行环境和设置。单独的 Agents 窗口默认关闭隐式编辑器上下文。文档还专门区分了建议添加的附件与已经明确附加的文件。由此可见，仅凭截图中相同的文件名，无法断定整个文件已经进入某一次模型请求。</p>
+<p>这一区别对不熟悉开发工具的读者也很实用。回想写邮件时，附件区域可能推荐刚打开过的报告。推荐准确，省去的是在人名和文件夹之间搜索的时间。只有把报告加入邮件之后，人才能放心去打开另一个文件。若推荐项和已选项外观相近，问题常常到点击发送后才暴露。</p>
+<h3 id="section-6">自动带入的范围，怎样从任务关系中推导？</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-context-management/inline-chat-control.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-context-management/inline-chat-control.png" alt="VS Code 在选中第十八至二十二行后就地显示输入框，列出添加选区、解释和审阅等操作" width="1490" height="614" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　不必读懂代码。看灰色选区和紧挨着它的输入框，再看下方的 Add Selection to Chat、Explain 和 Review。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/inline-chat#_use-editor-inline-chat">Microsoft，编辑器内联聊天</a>。 <a href="assets/article-media/vscode-agent-context-management/inline-chat-control.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 4 中，操作入口就在选区附近。鼠标或键盘刚完成选择，输入区随即出现在局部。用户可以一次看见原文、选区的起止位置以及可用动作。这种空间关系为「这里」提供了很强的线索。按<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/inline-chat#_use-editor-inline-chat">内联聊天说明</a>，请求针对活动编辑器里的代码，处理时仍可能参考工作区内的其他文件。</p>
+<p>这个细节可以解释一种评审分歧。假设助手有权查阅项目文件，为了改好选中的五行文字，它读了同一项目里的术语表。这个动作符合用户预期吗？如果用户意图是统一用词，参考术语表非常合理。把术语表里的词也换掉，则改变了原先的任务。设计时需要分别表达材料从哪里来、修改落在哪里，以及改动最终影响哪里。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-context-management/copilot-chat-view-chat-variables.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-context-management/copilot-chat-view-chat-variables.png" alt="VS Code 聊天输入框键入井号后弹出候选列表，可见 changes 和 codebase 等条目" width="1105" height="499" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　输入井号可以唤起候选列表。图中是候选状态，尚未说明用户最终选了哪一项。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/copilot-chat-context#_attach-context-with-hash-mentions-and-add-context">Microsoft，为对话添加上下文</a>。 <a href="assets/article-media/vscode-agent-context-management/copilot-chat-view-chat-variables.png">查看原尺寸</a></figcaption></figure>
+
+<p>在独立的聊天区域，VS Code 还提供显式添加的办法。用户可以通过加号选择材料，用 <code>#selection</code> 引用当前选区，或把文件拖到对话区。与此同时，Agent 在工作期间可以搜索项目、继续读取需要的文件。微软对<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/concepts/context#_workspace-indexing">工作区索引</a>的解释也很明确，建立索引有助于查找相关片段，不能据此推断整个项目都已经随请求发送。</p>
+<p>比较这三个入口，会发现一种适合转化成设计规则的规律。触发动作和对象联系得越紧，用户越有理由期待省略对象名称。入口离开对象、对话持续时间变长、任务涉及多个来源时，界面越需要保留可见的指向。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>任务条件</th>
+<th>初始策略</th>
+<th>主要风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>从一处选区发起简短解释</td>
+<td>就地带入，保持选区可辨认</td>
+<td>解释了整页，用户以为解释的是这一段</td>
+</tr>
+<tr>
+<td>边看多个文件边起草消息</td>
+<td>建议当前文件，让人决定是否加入</td>
+<td>打开参考资料时，目标跟着切走</td>
+</tr>
+<tr>
+<td>依据旧规范修订新页面</td>
+<td>明示新页面是目标，旧规范供参考</td>
+<td>两份材料都被当成修改对象</td>
+</tr>
+<tr>
+<td>需要助手寻找问题来源</td>
+<td>允许在约定范围内查找，发现影响扩大时再说明</td>
+<td>把找到的相关文件全部纳入改动</td>
+</tr>
+</tbody></table></div>
+<p>这张表也能帮助团队决定默认值。若大部分工作从短选区开始，强迫用户每次打开文件选择器，等于让他重复一遍刚做完的动作。若主要工作是比较几份材料，自动把最新打开的文件设为目标，则会惩罚认真查证的人。调研时尤其值得记录，用户切换窗口是为了改变工作对象，还是为了把手上的工作做得更准确。</p>
+<h2 id="section-7">五、从 A 切到 B，应该跟着换吗？</h2>
+<p>给作品集加一页案例详情。首页记作 A，详情页记作 B，两页各有一个标题。设计师先在 A 上问「这个标题为什么换行」，等待回答时打开了 B。随后他在同一个聊天框里输入一句话。</p>
+<blockquote>
+<p>把标题字号调整为 24。</p>
+</blockquote>
+<p>让两位同事分别走一遍。一位打开 B 是为了看详情页用了多大的字，查到数值后回来继续改 A。另一位认为首页可以稍后再处理，打开 B 是要先改详情页。两个人都切了文件，输入的字也完全相同。</p>
+<p>这是设计上下文时很有价值的一类反例。<strong>两种合理意图留下了同样的操作记录。</strong> 继续研究谁的点击时间更近，解决不了这个例子。要么增加一条能区分意图的线索，要么把选错后的代价压低，让用户能及时调回来。</p>
+<h3 id="section-8">先把一段连续操作拆成三个时间点</h3>
+<p>第一个时间点是用户开始写这句话。如果他从 A 的标题上唤起局部输入框，这条草稿和 A 有清楚的起点。如果他只打开了一个空白聊天框，上一轮讨论 A 是一条线索，强度低得多。两种入口可以复用同一个输入组件，初始状态需要分别定义。</p>
+<p>第二个时间点是发送。用户在起草期间可能点开 B 对照，也可能在 B 中重新选择了标题，并主动点击「添加到对话」。这里需要区分浏览行为和直接针对消息的行为。浏览通常只足以刷新候选项。主动添加足以改变请求材料，至于 B 是目标还是参照，还要结合「照着它改首页」这样的语句来判断。</p>
+<p>第三个时间点是实际执行。消息离开发送框以后，用户有充分理由继续浏览项目。倘若助手开始写入时才去读取「此刻哪个文件在前面」，相同的请求会因为等待长短而落到不同对象上。用户很难通过学习形成可靠的预期。</p>
+<p>我的建议是，明确指定的目标随请求一起保存，同时保留当时用于识别它的证据。执行前核对这个对象是否依然有效。这样即使目标一直是 A，助手仍可以发现 A 已被修改。<strong>固定的是指向，内容可能已经变化。</strong> 这两件事要分开约定。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>发生的动作</th>
+<th>界面保留什么</th>
+<th>介入时机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>从 A 的标题发起修改</td>
+<td>A 的标题和未发送的草稿</td>
+<td>标题可唯一辨认时直接继续</td>
+</tr>
+<tr>
+<td>打开 B 查字号</td>
+<td>保留 A，允许补入 B 作参考</td>
+<td>仅浏览 B 无需打断</td>
+</tr>
+<tr>
+<td>在 B 的标题上重新发起编辑</td>
+<td>新操作指向 B，保留 A 的未发内容</td>
+<td>两段草稿要合并时说明去向</td>
+</tr>
+<tr>
+<td>在通用对话里只说「标题改成 24」</td>
+<td>暂存数值及 A、B 两处候选</td>
+<td>两处都合理、准备写入时询问</td>
+</tr>
+<tr>
+<td>已发送对 A 的修改，随后切到 B</td>
+<td>请求记录仍然指向 A</td>
+<td>A 本身变化或收到新指令时重新判断</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-9">有冲突时，怎样只问一个有用的问题？</h3>
+<p>「请提供更具体的信息」让用户重走分析过程。他要先猜系统缺少什么，再决定如何解释。只要字号和动作已经明确，可以直接问「要改首页主标题，还是刚打开的案例页标题？」用户回答「首页」就够了。原句里的数值、此前的保留条件和参考资料都应继续有效。</p>
+<p>假如用户刚才补了一句「参照详情页，把首页标题改成 24」，再弹出同一个问题就显得迟钝。两页同时出现并不构成冲突，它们已经各有用途。这里需要解决的是同一个角色存在两个互不相容的解释。数量多和指向含糊是两种情况。</p>
+<p>还有一个边界容易被忽略。用户说「把这两页的标题都改成 24」，如果界面仍要求二选一，澄清就会把本来完整的需求截断。评审时可以把「只改 A」「照 B 改 A」「两处都改」「暂时只比较」连续交给同一套规则处理。如果其中任何一种只能靠删掉附件再重新输入才能表达，说明产品让用户承担了本可以在界面里完成的区分。</p>
+<h3 id="section-10">同一句补充要求，到底属于哪一次工作？</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-context-management/send-dropdown.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-context-management/send-dropdown.png" alt="运行中请求的发送菜单，有停止并发送、加入队列和用消息调整当前执行方向三个选项" width="749" height="249" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　同一段新文字可以用来改动当前任务，也可以等当前答复结束后再处理。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/chat-overview#_send-messages-while-a-request-is-running">Microsoft，运行时发送消息</a>。 <a href="assets/article-media/vscode-agent-context-management/send-dropdown.png">查看原尺寸</a></figcaption></figure>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/chat-overview#_send-messages-while-a-request-is-running">VS Code 的对话说明</a>区分三种时序。Add to Queue 让当前回答继续，新消息在其后发送。Steer with Message 要求当前工作在正在执行的工具调用结束后让出处理机会。Stop and Send 取消当前请求并发送新消息。已经完成的文件修改等动作仍然可能保留。</p>
+<p>如果用户发现助手正在修改 B，马上写下「是首页」，这三个字有强烈的时间要求。把它排在当前任务之后，助手可能先完成错误修改。相反，「下一步把详情页也处理一下」适合稍后执行。即便每个名词都理解准确，把纠正当成下一件工作，仍然会让人觉得助手没听懂。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-context-management/pending-messages.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-context-management/pending-messages.png" alt="VS Code 中有 Add a leaderboard 和 Show highscores 两条待处理消息，旁边可见拖动和编辑控件" width="759" height="450" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　两条待处理消息在输入区上方分别出现。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/chat-overview#_reorder-pending-messages">Microsoft，调整待处理消息的顺序</a>。 <a href="assets/article-media/vscode-agent-context-management/pending-messages.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 7 提醒我们考虑一个更微妙的情况。假设第一条消息是「把首页导航改成 Work」，第二条是「详情页也这样改」。两条消息各自只有十来个字，第二条依赖第一条才能理解。当用户调整顺序、删除前一条，或把第一条里的 Work 改为 Portfolio，第二条的「这样」还成立吗？</p>
+<p>一种可验证的设计是，在安排后续任务时把已经明确的含义写成可编辑摘要，例如「详情页导航也改成 Work」。若前一条变了，让用户看见原有值和新值的差别，选择是否跟随。另一种做法是保留依赖关系，明确显示「沿用上一项最终采用的名称」。前者适合要求已经确定的批量任务，后者适合还在试方案的工作。两者在任务顺序不变时看起来一样，直到人开始修改计划，差异才出现。</p>
+<h2 id="section-11">六、哪些信息应该一直看得见？</h2>
+<p>试想一个输入框上方出现五个标签，两个叫 index.html，一个叫 styles.css，另外两个是图片缩略图。界面确实展示了全部附件。设计师要知道「会改首页还是案例页」，仍然要把鼠标逐一移上去看完整路径，再凭记忆拼出它们之间的关系。</p>
+<p>这类问题通常被归为「标签过多」。如果只做折叠，最后剩下「已添加 5 项」，需要判断的关系藏得更深。可以先做一次更具体的信息架构练习，把每项信息按用户拿它来做的决定重新分组。</p>
+<p><strong>发送前，用户主要判断这一句话会落到哪里。</strong> 假设目标是首页导航，建议把「首页 · 顶部导航 · Projects」放到输入框附近，长路径按需查看。若一开始只有一个叫 Projects 的元素，显示区域和文字或许就够了。第二个同名对象出现时，补上能区分两者的页面名。对于两份不同语言的首页，则需要优先显示语言。标签空间应当让给当前真正有区分力的信息。</p>
+<p><strong>写到一半，用户需要回看某个参考。</strong> 这里更适合展示可展开的材料列表。按「我添加的」「助手找到的」区分来源，可以帮助用户追查一份过时规范为什么出现在本次任务中。但来源和用途是两条独立的线索。用户亲手添加的文件也可能仅供比较。把手动添加的材料统一放进「将修改」一栏，会给人错误的预期。</p>
+<p><strong>工作结束，用户要核对实际变化。</strong> 这时最有用的是从结果回到具体位置的路径。让人直接对照修改前后的文字，检查未要求变化的相邻项，比让人重新打开最初的输入框回忆文件名省力。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-context-management/inline-feedback.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-context-management/inline-feedback.png" alt="VS Code 的 Changes 视图中，页面标题里的 Alex Morgan 被选中，旁边的行内反馈要求使用 Jane Doe" width="1359" height="660" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　相邻两处都写着 Alex Morgan。下方标题内的名字有选区，旁边出现修改意见。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/agents-tutorial#_review-and-commit-the-changes">Microsoft，在变更视图里提出行内反馈</a>。 <a href="assets/article-media/vscode-agent-context-management/inline-feedback.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 8 值得放大。搜索「Alex Morgan」会找到上方页面描述里的名字，也会找到下方标题里的名字。把「Use the name Jane Doe」写在旁边，比把这句话写在单独的消息里多给了一条证据，反馈从哪一处发起。它依然没有回答改名是否要同步到个人简介、页面描述和署名。</p>
+<p>这里可以安排一个小型设计评审。让一位同事扮演正在检查网页标签文字的编辑，另一位扮演准备把作品集模板换成自己名字的作者。前者希望只改页面标题，后者很可能希望每一处姓名都一致。两人完全可能选中同样的文字。评审的重点由「选区是不是足够醒目」推进到了「从一处样本推广至所有同类位置，需要哪些额外证据」。</p>
+<h3 id="section-12">把记忆分配给合适的界面</h3>
+<p>James Hollan、Edwin Hutchins 和 David Kirsh 在<a target="_blank" rel="noopener noreferrer" href="https://adrenaline.ucsd.edu/kirsh/Articles/DCog/dcog.pdf">分布式认知与人机交互研究</a>中，把人、外部表征和工具之间的信息流转纳入分析。用这个视角看图 8，选区替人保留了位置，行内意见保留了希望发生的变化，变更视图提供了回查环境。评审者可以同时利用三份信息做决定。</p>
+<p>这给复杂界面的布局提供了一个具体方法。沿着一次工作，把每次切换之后用户必须在脑中记住的内容写下来。离开预览去写消息，要记住自己点的是哪一个词。打开参考文件，要记住原来的目标。等助手做完回来，要记住哪些地方说过不能改。把这些记忆任务分别放回输入区、参考区和变更区，布局就有了可以检验的理由。</p>
+<p>空间缩小时，优先保留一眼能认出目标的短描述，以及纠正它的入口。完整目录和材料详情可以稍后展开。如果目标刚好失效，把「首页主标题已删除」留在发送操作附近，优先级高于「已添加 5 项」。键盘用户也需要从当前输入位置到达同一条提示和替换操作。把区别只藏在悬停提示或浅灰色描边里，会让一部分人无法完成同样的核对。</p>
+<p>还要约定移除的含义。移除本次草稿里的附件，能承诺的是这条显式引用不再随草稿提交。早先讨论过的内容、项目里仍可检索的资料以及长期偏好，各有自己的来源。若产品允许助手自行查找文件，就不能把普通的移除按钮解释成「以后永远不会再读到这份文件」。确实需要排除某份材料时，产品要提供有能力兑现的范围控制，或者如实说明现有边界。</p>
+<h2 id="section-13">七、对象还叫原来的名字，内容已经变了</h2>
+<p>考虑一项很小的修改。设计师指着首页的 Projects 说「把这里改成 Work」。等助手处理时，同事已经把它改成了 Selected projects。选中的仍然是首页导航的第二项，助手如果按原计划写入，就会覆盖刚完成的修改。</p>
+<p>从人的角度看，这里有两种不同的「没变」。那条链接仍然通向项目区，所以它还是原来的入口。要求替换的文字已经变了，所以原来那次决定的前提可能不再成立。检查对象身份和检查修改依据，需要两套不同的问题。</p>
+<p>一个更隐蔽的例子是顺序变化。同事在前面加了一项 Home，Projects 现在排第三。如果只保存「第二项」，助手会找到另一个仍然有效的入口。如果只保存单词，页面下方同名栏目又可能被错误命中。设计师不必替工程师规定技术标识的实现方式，但可以对定位能力提出验收要求。重排后能够追踪同一对象时，目标应跟着对象走。无法唯一识别时，保留原请求，请人重新指出位置。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>执行前的变化</th>
+<th>原决定的依据</th>
+<th>如何继续</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前面增加了一个导航项</td>
+<td>排序改变，原链接及文字仍可核实</td>
+<td>定位到新位置，显示现在将改哪一项</td>
+</tr>
+<tr>
+<td>原文已被同事改成 Selected projects</td>
+<td>同一对象上发生了新决定</td>
+<td>对照旧值、现值和拟改值，允许保留现值</td>
+</tr>
+<tr>
+<td>原导航已删除，页脚出现同名词</td>
+<td>旧目标消失，只剩名称相似</td>
+<td>暂停这项修改，保留草稿供重新指定</td>
+</tr>
+<tr>
+<td>首页已换成新语言版本</td>
+<td>相同位置可能遵循另一套文案规则</td>
+<td>标明原语言与当前语言，核对适用版本</td>
+</tr>
+<tr>
+<td>同一条共享规则开始用于更多页面</td>
+<td>指向没变，实际影响扩大</td>
+<td>展示新增影响范围，再决定单独修改或同步调整</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-14">什么变化值得打断用户？</h3>
+<p>若同事只修正了页脚电话，首页导航的改名还要不要重新确认？一律把「文件已更新」当成冲突，在多人工作时会制造大量无关警报。反过来，如果任务是「让整页只出现一个联系电话」，页脚恰恰是必须重新检查的内容。</p>
+<p>可用的判据是这项变化有没有动摇当初做决定所依赖的条件。具体做法是，在需求里给每个动作补一条「继续执行的前提」。对于首页改名，前提可以写成「仍能唯一找到同一个导航入口，当前文字仍是 Projects，跳转关系保持原样」。条件不成立时，指出变化的那一项，原来已经确定的部分保留。</p>
+<p>把错误提示写成「上下文失效，请重试」，用户点击重试也不一定有用。更有帮助的表达是「首页导航已从 Projects 改为 Selected projects。仍要改为 Work 吗？」这句话同时提供当时、现在和计划中的三个值。若系统只能确认文件更新，无法比较具体文字，就只能说明「首页有新改动，请重新定位要替换的文字」。证明不了变化发生在哪里时，减少承诺可以避免误导。</p>
+<h3 id="section-15">「刚才」能持续多久？</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/concepts/context#_context-window-and-compaction">微软对上下文窗口与压缩的说明</a>提到，一次模型请求能使用的信息容量有限。长对话接近上限时，较早内容可能经过摘要，部分细节会被简化或省略。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/concepts/context#_context-knowledge-and-memory">不同来源的持续时间</a>也有区别。当前请求、可回看的聊天记录、项目指令和另行保存的记忆，并不共享同一套留存规则。</p>
+<p>这会影响一句很自然的要求，「沿用我们昨天定的第二版」。用户在历史记录里还能读到那一版，未必意味着助手此刻可以复原它。即便助手找到了第二版的截图，图中也可能看不见当时关于点击行为的约定。</p>
+<p>如果产品允许保存方案，一个稳妥的交接方式是给方案保留可回查的名称、来源与版本，并记录决定中特别容易丢失的例外。假设昨天的结论是「首页用 Work，案例详情页暂时保留 Projects」，只记住「以后用 Work」恰好丢掉了最重要的限制。当用户要求继续工作时，界面可以先展示曾经确认的版本和例外。找不到时让人补选该版本，保留已经写好的新要求。</p>
+<p>同样的规则可以用于跨设备接续。用户在电脑上圈出标题，离开后用手机补充「用短一点的那个」。手机上最需要带回来的可能是被圈出的原文和当时比较的两段候选。电脑上的鼠标位置、文件树展开层级即使同步成功，也很难帮助人区分「那个」。决定哪些状态跨端保存时，可以要求团队用新设备实际完成下一步，观察缺少哪一项就不得不回到旧设备查证。</p>
+<h2 id="section-16">八、导航里的「附近」，为什么有时应该按分钟理解？</h2>
+<p>假设一位乘客正在去机场的路上。他刚在地图上点开一座商场，随后说「帮我找一家附近的咖啡店」。</p>
+<p>若他在商场等人，「附近」很可能以商场为中心。如果车已经驶过商场，想在途中买杯咖啡，他关心的是哪家顺路。如果同行的人已经到达机场，准备约在那里见面，搜索中心就该移向目的地。语句里的地点关系没有变，参照对象和接下来的行动都可能变。</p>
+<p>Google Maps 提供了两种有据可查的交互。桌面端的<a target="_blank" rel="noopener noreferrer" href="https://support.google.com/maps/answer/4610185?hl=en">地点周边搜索</a>允许先查找一个地点，再以它为中心寻找周边商家。Google 在<a target="_blank" rel="noopener noreferrer" href="https://blog.google/products-and-platforms/products/maps/easily-add-pit-stops-to-your-trips-all/">导航途中添加停靠点的产品介绍</a>中展示过沿途查找，并在结果中提供预计要增加的行程时间。两份资料对应不同的界面和时期。这里借它们比较搜索依据，不推断地图助手会自动如何回答这段语音。</p>
+<p>为什么预计多花几分钟值得占据结果列表的空间？设想两家店，一家隔着道路就在眼前，却需要绕行才能抵达。另一家在更远的前方，顺着原路线就能到。对一个要赶到机场的人，直线距离可能把最不合适的选择排到前面。把「附近」理解为「尽量少增加行程」，变化的不仅是把搜索中心换了一个地方，还包括用什么指标排序，以及在结果里让用户比较什么。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>被省略的问题</th>
+<th>导航中的判断</th>
+<th>作品集中的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>以谁为参照</td>
+<td>商场、当前位置或机场</td>
+<td>当前选区、首页或参考页面</td>
+</tr>
+<tr>
+<td>原本在完成什么任务</td>
+<td>顺路停留还是约人在终点见面</td>
+<td>修改当前入口还是统一全站命名</td>
+</tr>
+<tr>
+<td>用户拿什么比较结果</td>
+<td>步行距离、顺路程度或预计增加时间</td>
+<td>文字、呈现状态或连带变化的页面</td>
+</tr>
+<tr>
+<td>怎样纠正一次误解</td>
+<td>换成机场附近，保留咖啡店这个类别</td>
+<td>换成详情页标题，保留字号和其他条件</td>
+</tr>
+</tbody></table></div>
+<p>这里还有一条容易被忽略的时间线。乘客用手指出商场，说到「附近」时地图可能正在平移，等语音识别完成，画面中心已经是另一条街。若系统只记住语音结束时的地图中心，先前的指点就丢了。设计分析需要把手势发生、话语开始、识别结束、结果出现分别标在时间线上，检查每个时刻采用了哪个地点。地图上的移动和编辑器里的切页，在这里暴露了相似的问题。</p>
+<p>这也给结果页的纠错提供了方向。找错了商场，用户希望更换的是搜索中心，咖啡、营业时间等已经说过的条件仍然有效。正确找到了商场，却希望看到顺路的店，需要换的是比较方式。把两者都交给「重新搜索」，会迫使人猜测刚才到底哪一部分没有被理解。任务中最容易误解的条件，通常也是结果页最值得保留为可调整项的条件。</p>
+<h2 id="section-17">九、接到「选中后让 AI 修改」的需求，设计师具体交付什么？</h2>
+<p>把方法换到一个不需要写代码的场景。团队正在为一款排版工具增加文字润色功能。编辑打开一份展览手册，同时查看去年版本和今年版本。两版都有一段「观展须知」。产品需求只有一句话。</p>
+<blockquote>
+<p>希望用户选中一段文字后，可以直接让 AI 帮忙修改，减少重复输入。</p>
+</blockquote>
+<p>设计评审很容易从「润色」放在选区上方还是右侧面板开始。先把下面这段工作走通，位置判断就会更有依据。</p>
+<p>编辑选中今年版的第一段，写下「照去年的语气改短一点，日期和票价别动」。写到一半，他翻开去年版查原文。回来后，发现同事已经更新了今年的票价。现在，他需要一份语气接近去年、长度更短、保留最新事实的文案。</p>
+<h3 id="section-18">先写清对象之间的关系</h3>
+<p>如果设计稿只有「已选中两份文档」，研发无法判断需要读哪一份、改哪一段、保留哪个版本的票价。把请求拆成一张简短的关系表，歧义就容易看见。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>本次用途</th>
+<th>验收要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>今年版「观展须知」第一段</td>
+<td>待修改的正文</td>
+<td>能从草稿回到段落，修改后只替换这一段</td>
+</tr>
+<tr>
+<td>去年版「观展须知」</td>
+<td>语气参考</td>
+<td>可对照原文，去年版内容不变</td>
+</tr>
+<tr>
+<td>今年的日期与票价</td>
+<td>要保护的事实</td>
+<td>明确以哪个版本为准，采用前核对数值</td>
+</tr>
+<tr>
+<td>助手提供的短文案</td>
+<td>尚未采用的候选结果</td>
+<td>与原文比较，放弃候选时保留手册原文</td>
+</tr>
+</tbody></table></div>
+<p>这里有一个需要团队决定的细节。「票价别动」究竟意味着保留选中时的票价，还是保留采用时的最新票价？如果编辑在润色即将发行的手册，通常需要保护最新已核定的数据。如果他在重印某个历史版本，则需要保护当时的原文。两项工作都叫「润色」，对版本的要求恰好相反。访谈可以直接拿这两种情境问编辑，上一次遇到类似情况，最后以哪一份资料为准，谁能判断它已经核定？</p>
+<p>这比询问「你希望系统自动更新吗」更有用。自动更新可能正是用户希望发生的事，也可能破坏了他手上正在校对的历史材料。只有知道编辑要交付的是哪一版手册，才有依据选择默认行为。</p>
+<h3 id="section-19">再把界面画到分歧发生的那一帧</h3>
+<p>第一张图画编辑刚选中段落、还没有点润色时的页面。要看清选择边界，尤其是段落末尾的票价说明是否被包含。如果选区只能精确到文本框，而一个框里装了三段，入口文案就不能暗示只处理第一段。此时应让人缩小范围，或说明会对整个文本框生成建议。</p>
+<p>第二张图画编辑打开去年版、今年版已经离开屏幕的瞬间。这时比选区工具条的位置更重要的是，未发草稿还能不能看出「改今年版，参考去年版」。如果要连续跨页查资料，固定的侧边区域比跟随选区消失的浮层更有机会维持这种关系。反过来，只在同一段中替换一句短语，局部浮层可以让人少做一次跨区核对。入口位置由实际需要跨越的操作决定。</p>
+<p>第三张图画新票价已经写进原稿、旧建议仍停留在面板里。最关键的是把两种变化分开。编辑希望保留的文字优化仍有价值，同事写入的新票价也有价值。若系统能可靠区分字段，可以保留候选文案并单独核对新票价。若内容是无法稳定拆分的自由文本，就让人对照变更段落，在最新原文上重新生成。原要求、语气参考和其他未受影响的工作继续保留。</p>
+<p>有了这三张图，再和研发逐项确认。工具能否在切页后定位同一段？能否区分段落移动和段落被替换？能否知道用户采用建议之前原文有过改动？若只能拿到纯文本，没有可靠的原文定位能力，一个诚实的首版可以提供并排建议和复制操作，暂缓自动覆盖。这项取舍直接来自可验证的能力边界。</p>
+<h3 id="section-20">最后写一条可以复现的验收场景</h3>
+<blockquote>
+<p>给定编辑在今年版第一段发起润色，附加去年版作参考，系统已生成候选。此时另一位编辑更新今年版票价。原编辑回到面板，尝试采用候选。</p>
+</blockquote>
+<p>验收时先看最新原稿有没有被旧值覆盖。接着看编辑能否指出哪一项变化让原建议需要复核，能否在不重写要求的情况下继续。最后打开去年版，核对参考资料本身是否保持不变。只看到一条「内容已更新」的提示，还不足以证明这段交互成立。</p>
+<p>由此可以形成一条较完整的设计说明。给定最初的选择和版本，写清用户又做了什么，列出哪条关系应该保持、哪条关系需要重新判断，以及用户怎样以最少的重复劳动完成原任务。这样的说明能同时指导界面、实现和测试。</p>
+<h2 id="section-21">十、怎么知道用户和助手理解的是同一处？</h2>
+<p>一次演示里，助手顺利改好了首页，可能只是因为屏幕上恰好只有一个标题。要检验这套设计，最值得花时间准备的是一组外观相近、正确答案不同的任务。</p>
+<p>以首页 A 和详情页 B 为例，给两组参与者同样的文件、相同的初始画面。第一组需要查到 B 的字号后统一 A 的标题，第二组需要先放下 A 的工作，把 B 的标题改到指定字号。任务说明交代工作目的，避免写成「先固定 A 再打开 B」这种带有解法的步骤。观察两组怎样自然表达对象，在哪一步需要重新确认。</p>
+<p>接着交换页面顺序或使用另一组内容相当的材料，避免参与者记住「永远点左边」。比较两套方案时，可以保持操作入口、字体、颜色、生成结果和响应时间一致，只改变切换文件时草稿目标的处理规则。一套让目标跟随当前文件，一套保留从选区发起的目标并提供替换。这样更容易判断误解究竟来自规则本身，还是按钮更显眼。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>测试任务</th>
+<th>预期结果</th>
+<th>观察重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查 B 的字号，继续改 A</td>
+<td>A 改变，B 保持原样</td>
+<td>打开 B 后是否误把它当成新目标</td>
+</tr>
+<tr>
+<td>放下 A，转去改 B</td>
+<td>B 改变，A 的草稿可找回</td>
+<td>是否发现仍然指向 A，能否直接替换</td>
+</tr>
+<tr>
+<td>参照 B 同时改 A 的两处标题</td>
+<td>两处都变，B 不变</td>
+<td>是否把样本计入了修改范围</td>
+</tr>
+<tr>
+<td>生成期间另一人改了原文</td>
+<td>不覆盖新内容，能继续处理</td>
+<td>在写回前还是写回后发现差异</td>
+</tr>
+<tr>
+<td>移除过时的参考材料</td>
+<td>目标、要求及其余参考仍在</td>
+<td>是否为了改一项而清空整条消息</td>
+</tr>
+</tbody></table></div>
+<p>我会把测试分成两轮。第一轮在关键时刻短暂停下，请参与者在画面上指出「按下发送后，预计哪几处会变，哪几处不会变」。研究者记录预测，随后展示系统实际准备处理的范围。第二轮换一组任务，不在中间提问，观察人是否会主动发现错误。第一轮适合找出理解的分歧，第二轮有助于检查前一轮的提问是否提醒了原本不会留意目标的人。</p>
+<h3 id="section-22">分开记录预期、实际动作和最后结果</h3>
+<p>假如参与者本来想改 A，看到面板之后以为助手会改 B，于是取消任务。系统实际上准备改 A。最后没有文件被改错，界面仍然造成了一次不必要的放弃。另一种情况，参与者确信助手会改 A，系统也碰巧改对了，换到 B 时他却解释不出目标为什么会变。只统计任务完成率，很难看到两者的区别。</p>
+<p>一份简洁的观察记录可以同时写下四个值，任务要求的目标、用户预测的目标、系统实际采用的目标、最后发生变化的对象。用户预测和系统采用不同，优先检查反馈与规则是否容易理解。系统采用和任务要求不同，优先检查指向如何建立。采用目标正确而最终改动扩大，则要回到共享规则和实际执行范围。若系统没有暴露采用的目标，记录为未知，避免把最后结果反推成中间判断。</p>
+<p>量化时，可以在目标可核实的试次里，计算用户预测与系统采用的对象完全一致的比例。对特意放入错误目标的试次，另算有多少在写入前被发现并纠正。对目标清晰且未变化的试次，记录额外确认次数。纠错时再看需要重新输入多少内容，有多少人为了换一个参照重开整个任务。</p>
+<p>这些指标必须按任务类型拆开。保留 A 的策略在查阅参考时可能表现很好，在连续处理一批不同文件时却让人频繁更换目标。只看平均成绩，结果会随着两类任务比例变化。若观察到这种分化，下一版可以让从选区发起的编辑保留原目标，同时给连续处理场景一个明确的「转到下一项」动作，再用同一组任务复测。这是一项待验证的假设，实际采用与否取决于观察结果。</p>
+<h2 id="section-23">十一、回到那个只说了「这里」的人</h2>
+<p>开头的设计师从右侧作品集移向左侧输入框。假如这段路走完以后，他仍能看见「首页 · 顶部导航 · Projects」，可以回到原位置核对，改口说「照它的样式改 Contact」时又能看出修改对象已经换了，界面就替他完成了相当一部分表达工作。</p>
+<p>衡量这项工作的一个简单办法，是试着让用户中途改一次主意。把目标从首页换成详情页，保留数值。把参考从旧版换成新版，保留目标。把立即修改换成先看建议，保留已经做好的选择。哪一次必须推倒重来，哪一处就值得重新检查对象之间的关系。</p>
+<p>「修改一下这里」之所以在日常协作里好用，是因为说话的人可以指，对方可以顺着看，指错了还能马上挪一下手。把这种交流带进 AI 产品，最值得保留的也许就是最后那个小动作。<strong>当用户发现双方看的地方不同，他能不能换个地方指一下，就接着做原来的事？</strong></p>
+<hr>
+<p><em>图 1 至图 8 均为 Microsoft 的 Visual Studio Code 官方文档原图，保留原有框线和界面文字。各图来自不同示例，菜单和默认行为可能随版本、会话与设置变化。参见 <a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md">Microsoft 文档许可</a>及 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>。</em></p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-context-management-notes.html">阅读《AI Agent 的上下文管理设计：选题笔记与分析框架》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>

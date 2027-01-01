@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从「修改一下这里」出发，梳理当前选区、活动文件和历史任务的关系。保留六项分析步骤、上下文管理设计表及六篇选题顺序。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的上下文管理设计：选题笔记与分析框架</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-context-management-notes.zh.md" download="AI Agent 的上下文管理设计：选题笔记与分析框架.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的上下文管理设计：选题笔记与分析框架</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-01">2027.01.01</time></span><span class="reading-time">预计阅读 8 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　选题笔记　·　上下文感知　·　共同基础　·　交互设计</p></div><div class="article-content porter-article">
+<p><strong>当用户只说「修改一下这里」，系统如何准确理解用户指的是什么？</strong></p>
+<p>以 Visual Studio Code 为主要研究对象，适当引入出行导航产品作为对照。</p>
+<p>这篇笔记关注<strong>信息架构、对象关系、选择状态、作用范围、认知负荷以及复杂产品的交互逻辑</strong>。</p>
+<hr>
+<h2 id="section-1">一、为什么从授权继续谈上下文？</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-authorization-control.html">《AI Agent 的授权与用户控制权设计》</a>讨论了一个问题。</p>
+<blockquote>
+<p>用户允许 AI 做什么？</p>
+</blockquote>
+<p>判断授权范围之前，还有一个问题。</p>
+<blockquote>
+<p>AI 如何知道用户希望它处理哪个对象？</p>
+</blockquote>
+<p>例如，用户提出以下要求。</p>
+<ul>
+<li>帮我修改一下这里。</li>
+<li>这个颜色太深了。</li>
+<li>把刚才那个方案恢复回来。</li>
+<li>按照之前的方式再做一份。</li>
+<li>其他内容保持不变。</li>
+</ul>
+<p>这些都是日常交流中非常自然的表达。</p>
+<p>人能够结合手势、视线、正在讨论的对象和此前的交流理解这些要求。那么，AI 产品应该通过怎样的界面与交互设计，建立这种共同理解？</p>
+<p>这涉及一个重要的人机交互研究方向——<strong>上下文感知（Context Awareness）</strong>。</p>
+<h2 id="section-2">二、这一篇与字节招聘岗位有什么关系？</h2>
+<p>此前岗位说明中有几项要求与这个方向密切相关。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>岗位要求</th>
+<th>对应的设计研究问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>意图澄清</td>
+<td>如何理解用户没有明确表达的信息</td>
+</tr>
+<tr>
+<td>动态生成式界面</td>
+<td>如何呈现系统当前依据的信息</td>
+</tr>
+<tr>
+<td>多模态交互</td>
+<td>如何结合语音、触摸和视觉输入理解对象</td>
+</tr>
+<tr>
+<td>跨设备任务接续</td>
+<td>哪些上下文应该继承，哪些应该重新确认</td>
+</tr>
+<tr>
+<td>多任务并行</td>
+<td>如何避免不同任务之间的信息干扰</td>
+</tr>
+<tr>
+<td>Agent 通用能力抽象</td>
+<td>如何建立统一的上下文管理规则</td>
+</tr>
+</tbody></table></div>
+<p>尤其值得关注的是，岗位说明将<strong>跨设备任务接续与上下文同步</strong>放在了一起。</p>
+<p>上下文管理会直接影响复杂任务的连续性。</p>
+<hr>
+<h2 id="section-3">三、这篇文章可以从哪些方面展开分析？</h2>
+<h3 id="section-4">01. 上下文究竟包含哪些信息？</h3>
+<p>假设用户在 VS Code 中同时打开了五个文件，选中了其中一段文字，然后向 AI 提出要求。</p>
+<blockquote>
+<p>帮我优化一下这里。</p>
+</blockquote>
+<p>设计时可以检查以下信息。实际能否取得、是否带入请求，取决于具体入口与设置。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>上下文类型</th>
+<th>具体内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>当前对象</td>
+<td>正在编辑的文件</td>
+</tr>
+<tr>
+<td>局部选择</td>
+<td>用户选中的文字或代码</td>
+</tr>
+<tr>
+<td>空间位置</td>
+<td>光标所在位置、当前可视区域</td>
+</tr>
+<tr>
+<td>任务状态</td>
+<td>正在编辑、调试还是审阅</td>
+</tr>
+<tr>
+<td>历史信息</td>
+<td>此前的对话及修改记录</td>
+</tr>
+<tr>
+<td>关联对象</td>
+<td>当前文件引用的其他文件</td>
+</tr>
+<tr>
+<td>项目环境</td>
+<td>当前项目的结构与配置</td>
+</tr>
+<tr>
+<td>用户偏好</td>
+<td>用户此前明确表达的要求</td>
+</tr>
+</tbody></table></div>
+<p>哪些信息应该参与本次任务？</p>
+<p>哪些信息即使系统能够获取，也不应该自动使用？</p>
+<h3 id="section-5">02. 为什么有些上下文适合自动获取，有些需要用户主动添加？</h3>
+<p>可以对比三种交互策略。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>优势</th>
+<th>潜在问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>系统自动获取</td>
+<td>降低输入成本</td>
+<td>用户可能不知道系统使用了什么</td>
+</tr>
+<tr>
+<td>用户主动添加</td>
+<td>作用对象相对明确</td>
+<td>增加操作和理解成本</td>
+</tr>
+<tr>
+<td>自动获取并允许调整</td>
+<td>兼顾效率与控制</td>
+<td>增加界面复杂度</td>
+</tr>
+</tbody></table></div>
+<p>这里可以进一步讨论自动化程度、可见性、用户控制权与判断成本之间的关系。</p>
+<h3 id="section-6">03. 为什么上下文需要在界面中可见？</h3>
+<p>假设用户正在修改作品集首页，但 AI 同时参考了另一份已经废弃的设计文件。</p>
+<p>用户如何发现这一问题？</p>
+<p>这会涉及一系列非常具体的 UI 设计决策。</p>
+<ul>
+<li>上下文应该放在输入框内部还是外部？</li>
+<li>使用标签、文件列表还是独立面板？</li>
+<li>当前选区是否需要持续显示？</li>
+<li>文件过多时如何折叠？</li>
+<li>自动获取与手动添加的信息是否需要区分？</li>
+<li>如何显示已经失效的上下文？</li>
+<li>用户如何移除某一项信息？</li>
+</ul>
+<p>这一部分能够深入到界面的功能布局、视觉层级与组件设计。</p>
+<h3 id="section-7">04. 用户切换对象之后，上下文是否应该跟随变化？</h3>
+<p>假设用户正在编辑文件 A，并向 AI 提问。在等待回答的过程中，用户切换到了文件 B。</p>
+<p>随后继续输入。</p>
+<blockquote>
+<p>把标题字号调整为 24。</p>
+</blockquote>
+<p>系统应该修改文件 A，还是文件 B？</p>
+<p>这里存在几种可能的交互规则。</p>
+<ul>
+<li>始终跟随当前活动对象。</li>
+<li>保持任务开始时的对象。</li>
+<li>优先使用用户明确指定的对象。</li>
+<li>检测到对象冲突时重新确认。</li>
+<li>允许用户固定上下文，主动解除关联。</li>
+</ul>
+<p>不同规则会直接影响用户的心智模型与操作预期。</p>
+<h3 id="section-8">05. 当上下文发生变化，系统如何避免使用过时的信息？</h3>
+<p>几种常见的变化都值得检查。</p>
+<ul>
+<li>用户已经手动修改了 AI 正在分析的文件。</li>
+<li>此前选择的文件被删除。</li>
+<li>用户切换了项目。</li>
+<li>对话中引用的设计稿已经更新。</li>
+<li>用户此前提出的要求与最新要求发生冲突。</li>
+</ul>
+<p>这部分可以深入研究上下文的生命周期。</p>
+<p><strong>获取 → 使用 → 更新 → 冲突 → 失效 → 移除。</strong></p>
+<p>每一个阶段都对应不同的界面状态与交互反馈。</p>
+<hr>
+<h2 id="section-9">四、导航里的「附近」指哪里？</h2>
+<p>假设用户正在使用导航前往机场，途中通过语音提出要求。</p>
+<blockquote>
+<p>帮我找一家附近的咖啡店。</p>
+</blockquote>
+<p>这里的「附近」可能有多种理解。</p>
+<ul>
+<li>当前所在位置附近。</li>
+<li>当前行驶路线附近。</li>
+<li>前方即将经过的位置。</li>
+<li>目的地机场附近。</li>
+<li>不明显增加行程时间的位置。</li>
+</ul>
+<p>如果用户刚刚在地图上选中了一个商场，那么「附近」还有可能指商场周围。</p>
+<p>同一句话，因为上下文的不同，可能对应完全不同的结果。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>设计问题</th>
+<th>VS Code</th>
+<th>出行导航</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>当前对象</td>
+<td>当前文件</td>
+<td>当前路线</td>
+</tr>
+<tr>
+<td>显式选择</td>
+<td>选中的代码</td>
+<td>选中的地点</td>
+</tr>
+<tr>
+<td>环境信息</td>
+<td>项目结构</td>
+<td>地理位置与道路环境</td>
+</tr>
+<tr>
+<td>用户任务</td>
+<td>修改某项内容</td>
+<td>顺利到达目的地</td>
+</tr>
+<tr>
+<td>历史信息</td>
+<td>此前的对话</td>
+<td>此前的导航要求</td>
+</tr>
+<tr>
+<td>上下文冲突</td>
+<td>当前文件与引用文件不同</td>
+<td>当前位置与选中地点不同</td>
+</tr>
+</tbody></table></div>
+<p>这也可以引入多模态交互的一个经典问题。</p>
+<p><strong>当用户一边指向某个对象，一边说「修改这个」时，系统如何建立语言与视觉对象之间的关联？</strong></p>
+<hr>
+<h2 id="section-10">五、值得重点引入的设计理论</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>理论</th>
+<th>在文章中的应用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>情境感知计算（Context-Aware Computing）</td>
+<td>系统如何利用用户、环境及任务信息</td>
+</tr>
+<tr>
+<td>共同基础（Common Ground）</td>
+<td>用户与系统如何建立共同理解</td>
+</tr>
+<tr>
+<td>交流奠基（Grounding in Communication）</td>
+<td>双方如何确认已经理解彼此</td>
+</tr>
+<tr>
+<td>分布式认知（Distributed Cognition）</td>
+<td>界面如何承担部分记忆与信息组织工作</td>
+</tr>
+<tr>
+<td>心智模型（Mental Models）</td>
+<td>用户如何预测系统当前处理的对象</td>
+</tr>
+<tr>
+<td>情境意识（Situation Awareness）</td>
+<td>用户如何感知、理解及预测上下文变化</td>
+</tr>
+<tr>
+<td>认知负荷理论</td>
+<td>如何减少用户重复描述背景信息的成本</td>
+</tr>
+</tbody></table></div>
+<p>其中，<strong>共同基础与交流奠基</strong>尤其适合成为本篇的核心理论。</p>
+<p>它们能够帮助解释，为什么一个设计良好的 AI 界面，需要让用户有机会发现并纠正双方理解上的差异。</p>
+<hr>
+<h2 id="section-11">六、可以迁移到实际 UI/UX 工作中的分析方法</h2>
+<p>假设产品经理提出一个需求。</p>
+<blockquote>
+<p>希望用户选中一个对象之后，可以直接让 AI 帮忙修改，减少重复输入。</p>
+</blockquote>
+<p>设计师可以先完成以下六项分析。</p>
+<ol>
+<li><p><strong>定义对象</strong><br>当前产品中有哪些可以被选择、引用和修改的对象？</p>
+</li>
+<li><p><strong>定义选择规则</strong><br>点击、框选、多选、取消选择分别代表什么？</p>
+</li>
+<li><p><strong>确定上下文优先级</strong><br>当前选区、活动对象、历史对话和明确指定的对象发生冲突时，如何处理？</p>
+</li>
+<li><p><strong>定义上下文生命周期</strong><br>用户切换页面、项目或任务之后，哪些信息应该保留？</p>
+</li>
+<li><p><strong>设计上下文反馈</strong><br>用户如何知道系统正在依据哪些信息工作？</p>
+</li>
+<li><p><strong>设计纠偏与验证机制</strong><br>系统理解错误后，用户能否只修改错误的关联对象，同时保留已有输入？</p>
+</li>
+</ol>
+<p>最终可以输出一份上下文管理设计表。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>设计维度</th>
+<th>需要明确的规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>信息来源</td>
+<td>自动获取还是主动添加</td>
+</tr>
+<tr>
+<td>对象范围</td>
+<td>单个对象、多个对象或整个项目</td>
+</tr>
+<tr>
+<td>生效条件</td>
+<td>何时开始参与任务</td>
+</tr>
+<tr>
+<td>优先级</td>
+<td>多个上下文冲突时如何处理</td>
+</tr>
+<tr>
+<td>可见性</td>
+<td>哪些信息需要持续展示</td>
+</tr>
+<tr>
+<td>持续时间</td>
+<td>本次请求、本次会话或长期保留</td>
+</tr>
+<tr>
+<td>更新机制</td>
+<td>对象变化后是否自动更新</td>
+</tr>
+<tr>
+<td>失效机制</td>
+<td>何时移除或重新确认</td>
+</tr>
+<tr>
+<td>用户控制</td>
+<td>如何固定、替换、移除和恢复</td>
+</tr>
+</tbody></table></div>
+<p>这种分析方法也适用于传统的非 AI 产品，例如设计工具、图片编辑器、企业管理后台和多窗口工作台。</p>
+<hr>
+<h2 id="section-12">七、与此前文章的区别</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>文章</th>
+<th>核心研究问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>意图理解与澄清设计</td>
+<td>用户到底想完成什么？</td>
+</tr>
+<tr>
+<td>操作范围设计</td>
+<td>一次操作会影响什么？</td>
+</tr>
+<tr>
+<td>授权与用户控制权设计</td>
+<td>系统被允许做什么？</td>
+</tr>
+<tr>
+<td><strong>上下文管理设计</strong></td>
+<td><strong>系统正在依据什么信息，理解和处理哪个对象？</strong></td>
+</tr>
+<tr>
+<td>可解释性设计</td>
+<td>系统为什么作出这样的判断？</td>
+</tr>
+</tbody></table></div>
+<p>这几个方向彼此关联，但各自有独立的研究价值。</p>
+<hr>
+<h2 id="section-13">八、六篇文章的选题顺序</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>文章方向</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01</td>
+<td>授权与用户控制权设计</td>
+<td>前篇</td>
+</tr>
+<tr>
+<td>02</td>
+<td><strong>上下文管理设计</strong></td>
+<td><strong>本篇</strong></td>
+</tr>
+<tr>
+<td>03</td>
+<td>可解释性设计</td>
+<td>计划选题</td>
+</tr>
+<tr>
+<td>04</td>
+<td>个性化与长期偏好设计</td>
+<td>计划选题</td>
+</tr>
+<tr>
+<td>05</td>
+<td>多模态交互中的信息分配与反馈时机</td>
+<td>计划选题</td>
+</tr>
+<tr>
+<td>06</td>
+<td>人机协作与任务分工设计</td>
+<td>计划选题</td>
+</tr>
+</tbody></table></div>
+<p>回到一个日常设计场景。</p>
+<blockquote>
+<p>用户选中了一个对象，随后点击「AI 优化」。</p>
+</blockquote>
+<p>在考虑按钮放在哪里、使用什么图标、是否需要加载动效之前，有一个更基础的问题。</p>
+<p><strong>用户以为自己选中了什么，系统实际上理解了什么？两者是否一致？</strong></p>
+<hr>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-context-management.html">阅读全文《AI Agent 的上下文管理设计：当用户只说「修改一下这里」，系统如何准确理解用户指的是什么？》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
