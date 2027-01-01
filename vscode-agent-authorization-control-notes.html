@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从「帮我优化个人作品集网站的移动端阅读体验」出发，梳理九种可能的操作，比较授权方式、自动化程度及用户可以介入的时机。附设计评审时可用的问题清单。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的授权与用户控制权设计：选题笔记与分析框架</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-authorization-control-notes.zh.md" download="AI Agent 的授权与用户控制权设计：选题笔记与分析框架.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的授权与用户控制权设计：选题笔记与分析框架</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-01">2027.01.01</time></span><span class="reading-time">预计阅读 11 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　Visual Studio Code　·　用户控制权　·　授权范围　·　自动化程度　·　交互设计</p></div><div class="article-content porter-article">
+<p><strong>哪些事情可以交给 AI，哪些决定应该留给用户？</strong></p>
+<p>以 Visual Studio Code 为主要研究对象，适当引入出行导航产品作为对照。</p>
+<p>这篇文章可以深入到自动化程度、人机协作、决策权分配、权限设计、认知负荷与操作风险等问题。</p>
+<h2 id="section-1">一、为什么单独讨论授权与用户控制权？</h2>
+<p>字节跳动「UXUI 体验设计师 · AI 创新业务」的招聘说明里，有三项要求值得结合起来理解。</p>
+<blockquote>
+<p>对出行专属功能及 Agent 在出行场景下的核心流程进行设计，覆盖意图澄清、任务执行、状态反馈与主动推荐等多种情况下的交互逻辑。</p>
+</blockquote>
+<blockquote>
+<p>从不同项目与需求中抽象出 Agent 通用能力，明确标准能力、可配置能力与定制边界。</p>
+</blockquote>
+<blockquote>
+<p>能在模糊零散或冲突的诉求中识别真实问题，并能结合不同工具与方法得到设计方案，并能做出有依据的方案取舍。</p>
+</blockquote>
+<p>其中有一个贯穿整个 Agent 交互流程的设计问题。</p>
+<p><strong>用户将一项任务交给 AI，究竟意味着用户授予了 AI 多大的自主决定权？</strong></p>
+<p>此前完成的五篇文章已经逐渐形成了一条相对完整的人机协作流程。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>已完成的文章</th>
+<th>核心设计问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主动推荐设计</td>
+<td>系统是否应该主动提出建议？</td>
+</tr>
+<tr>
+<td>意图理解与澄清设计</td>
+<td>系统是否正确理解了用户？</td>
+</tr>
+<tr>
+<td>任务执行与状态反馈设计</td>
+<td>用户如何了解系统正在做什么？</td>
+</tr>
+<tr>
+<td>异常处理与任务恢复设计</td>
+<td>系统无法完成任务时，用户如何继续？</td>
+</tr>
+<tr>
+<td>结果验收与信任校准设计</td>
+<td>用户如何判断系统的工作是否可靠？</td>
+</tr>
+<tr>
+<td><strong>授权与用户控制权设计</strong></td>
+<td><strong>系统在什么条件下可以自行决定和执行？</strong></td>
+</tr>
+</tbody></table></div>
+<p>上一篇文章讨论了用户如何判断是否应该信任 AI。</p>
+<p>再进一步，值得研究的是，用户对 AI 的信任应该如何转化为具体的操作权限，以及界面如何帮助用户管理这些权限。</p>
+<h2 id="section-2">二、这篇文章需要解决什么问题？</h2>
+<p>继续使用此前个人作品集网站的案例。</p>
+<p>假设用户向 VS Code 中的 AI Agent 提出一个需求。</p>
+<blockquote>
+<p>帮我优化个人作品集网站的移动端阅读体验。</p>
+</blockquote>
+<p>AI 在分析过程中，发现了一系列可以调整的内容。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>AI 准备执行的操作</th>
+<th>是否应该自动执行？</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读取网页文件</td>
+<td>？</td>
+</tr>
+<tr>
+<td>检查文字与背景的对比度</td>
+<td>？</td>
+</tr>
+<tr>
+<td>调整正文字号</td>
+<td>？</td>
+</tr>
+<tr>
+<td>修改页面间距</td>
+<td>？</td>
+</tr>
+<tr>
+<td>重新组织导航结构</td>
+<td>？</td>
+</tr>
+<tr>
+<td>修改项目介绍文案</td>
+<td>？</td>
+</tr>
+<tr>
+<td>删除重复的图片资源</td>
+<td>？</td>
+</tr>
+<tr>
+<td>安装新的第三方工具</td>
+<td>？</td>
+</tr>
+<tr>
+<td>将修改发布至正式网站</td>
+<td>？</td>
+</tr>
+</tbody></table></div>
+<p>这些操作在某种程度上都可能有助于改善移动端阅读体验。</p>
+<p>但是，用户提出「优化移动端阅读体验」，是否意味着同意 AI 执行上述全部操作？</p>
+<p>如果 AI 每执行一步都要求用户确认，用户需要持续关注系统的操作，自动化带来的效率价值就会受到影响。</p>
+<p>如果 AI 自动完成所有操作，又可能产生超出用户预期的修改。</p>
+<p>由此产生一个重要的设计矛盾。</p>
+<p><strong>用户希望减少需要亲自完成的工作，同时希望保留对重要结果的决定权。</strong></p>
+<p>如何在两者之间取得平衡，是这篇文章的核心研究问题。</p>
+<h2 id="section-3">三、以 VS Code 为例，可以从哪些方面深入分析？</h2>
+<p>VS Code 已经提供了多种 Agent 权限管理方式。根据不同的 Agent 运行环境，用户可以批准单次操作、为当前会话保存授权、为后续会话保存授权，以及管理此前授予的权限。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals">VS Code 官方文档 · Manage approvals and permissions</a></p>
+<p>这些真实产品设计非常适合作为研究对象。</p>
+<h3 id="section-4">01. 为什么需要提供不同程度的自动化？</h3>
+<p>可以比较以下几种交互方式。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>自动化方式</th>
+<th>系统承担的工作</th>
+<th>用户承担的工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提供信息</td>
+<td>发现问题</td>
+<td>分析并解决问题</td>
+</tr>
+<tr>
+<td>提供建议</td>
+<td>分析并提出方案</td>
+<td>判断方案并执行</td>
+</tr>
+<tr>
+<td>等待确认</td>
+<td>准备执行方案</td>
+<td>决定是否执行</td>
+</tr>
+<tr>
+<td>自动执行</td>
+<td>在授权范围内完成工作</td>
+<td>监督并检查结果</td>
+</tr>
+<tr>
+<td>持续代理</td>
+<td>持续判断和处理任务</td>
+<td>管理目标与权限边界</td>
+</tr>
+</tbody></table></div>
+<p>为什么同一个产品需要同时支持多种自动化程度？</p>
+<p>哪些任务适合自动执行？哪些任务更适合保留人工判断？</p>
+<p>这里可以进一步讨论用户经验、任务熟悉程度、错误成本、可恢复性与自动化收益之间的关系。</p>
+<h3 id="section-5">02. 为什么授权需要区分「仅本次」「当前会话」「始终允许」？</h3>
+<p>对于初级设计师，这可能首先表现为一个下拉菜单或几个选项的设计。</p>
+<p>实际上，它涉及权限的多个维度。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>授权维度</th>
+<th>需要解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>操作对象</td>
+<td>可以修改哪个文件或项目？</td>
+</tr>
+<tr>
+<td>操作类型</td>
+<td>允许读取、修改还是删除？</td>
+</tr>
+<tr>
+<td>时间范围</td>
+<td>本次允许，还是以后仍然有效？</td>
+</tr>
+<tr>
+<td>生效环境</td>
+<td>当前项目有效，还是其他项目也有效？</td>
+</tr>
+<tr>
+<td>执行条件</td>
+<td>满足哪些条件时可以自动执行？</td>
+</tr>
+<tr>
+<td>撤回方式</td>
+<td>用户如何取消此前的授权？</td>
+</tr>
+</tbody></table></div>
+<p>例如，用户允许 AI 修改当前作品集的配色，并不必然意味着允许它修改其他项目。</p>
+<p><strong>一次授权需要有清晰的作用范围、有效期限和退出机制。</strong></p>
+<p>这部分能够直接深入到信息架构、控件选择、默认值、功能分组与交互逻辑。</p>
+<h3 id="section-6">03. 为什么频繁确认也可能降低用户的控制能力？</h3>
+<p>假设 AI 完成一次任务需要用户连续确认 20 次。</p>
+<p>前几次，用户可能认真阅读确认内容。</p>
+<p>随着操作不断重复，用户可能逐渐形成直接点击「允许」的习惯。</p>
+<p>当真正重要的操作出现时，用户是否还会认真判断？</p>
+<p>这里可以研究以下理论和现象。</p>
+<ul>
+<li>警报疲劳（Alert Fatigue）</li>
+<li>习惯化（Habituation）</li>
+<li>认知负荷理论（Cognitive Load Theory）</li>
+<li>自动化偏差（Automation Bias）</li>
+</ul>
+<p>由此引出一个值得深入分析的问题。</p>
+<p><strong>增加用户确认次数，是否一定能够提高操作安全性？</strong></p>
+<h3 id="section-7">04. 授权界面应该展示哪些信息？</h3>
+<p>假设系统需要获得用户同意，才能继续执行操作。</p>
+<p>以下为用于分析的假设文案。</p>
+<p><strong>方案 A</strong></p>
+<blockquote>
+<p>是否允许 AI 继续操作？</p>
+</blockquote>
+<p><strong>方案 B</strong></p>
+<blockquote>
+<p>是否允许 AI 修改项目文件？</p>
+</blockquote>
+<p><strong>方案 C</strong></p>
+<blockquote>
+<p>AI 将修改首页和作品详情页的样式文件，调整移动端字号及间距。</p>
+</blockquote>
+<p><strong>方案 D</strong></p>
+<blockquote>
+<p>AI 将修改 2 个样式文件，影响首页和作品详情页。</p>
+<p>原有文字与图片保持不变。修改后可以查看差异并撤销。</p>
+<p>仅允许本次　拒绝</p>
+</blockquote>
+<p>这几种方案分别提供了不同程度的信息。</p>
+<p>接下来还有几个问题。</p>
+<ul>
+<li>哪些信息应该优先展示？</li>
+<li>用户是否理解操作产生的实际后果？</li>
+<li>技术信息应该如何转换为用户能够理解的表达？</li>
+<li>哪些信息适合折叠？</li>
+<li>能否在授权之前预览操作影响？</li>
+<li>拒绝操作之后，用户是否仍然可以完成部分任务？</li>
+</ul>
+<p>这部分与岗位说明中提到的动态生成式界面、信息布局、视觉层级及内容可信度直接相关。</p>
+<h3 id="section-8">05. 用户已经授权之后，如何保持控制权？</h3>
+<p>很多权限设计集中在首次授权时的弹窗，后续管理同样值得深入研究。</p>
+<ul>
+<li>用户如何知道自己曾经授予过哪些权限？</li>
+<li>当前有哪些权限正在生效？</li>
+<li>AI 为什么可以直接执行这项操作？</li>
+<li>用户如何临时暂停自动执行？</li>
+<li>如何缩小此前授予的权限范围？</li>
+<li>撤回授权后，正在执行的任务如何处理？</li>
+<li>已经产生的修改是否可以恢复？</li>
+</ul>
+<p>这里涉及<strong>授权前、授权中、授权后的完整体验设计</strong>。</p>
+<h2 id="section-9">四、为什么适合引入出行导航产品作为对照？</h2>
+<p>假设用户正在使用导航前往机场。</p>
+<p>系统发现前方发生拥堵，存在另一条更快的路线。</p>
+<p>可以考虑几种不同的处理方式。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>处理方式</th>
+<th>决策权分配</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>告知前方拥堵</td>
+<td>用户自行决定</td>
+</tr>
+<tr>
+<td>推荐新的路线</td>
+<td>系统分析，用户选择</td>
+</tr>
+<tr>
+<td>倒计时后自动切换</td>
+<td>系统默认执行，用户可以阻止</td>
+</tr>
+<tr>
+<td>自动重新规划路线</td>
+<td>系统直接执行</td>
+</tr>
+<tr>
+<td>根据用户预设条件自动调整</td>
+<td>在既有授权范围内执行</td>
+</tr>
+</tbody></table></div>
+<p>这些方式各自适合什么场景？</p>
+<p>如果新路线可以节省 15 分钟，但需要增加 60 元高速费用，系统是否可以直接切换？</p>
+<p>如果用户此前设置了避免收费道路，系统又应该如何处理？</p>
+<p>还可以引入一个真实的产品案例。</p>
+<p>Google Maps 允许用户在导航过程中向指定联系人分享行程进度。当用户到达目的地或停止导航时，行程分享也会自动结束，用户还可以提前停止分享。<a target="_blank" rel="noopener noreferrer" href="https://support.google.com/maps/answer/15437054?co=GENIE.Platform%3DAndroid&hl=en">Google Maps 官方说明</a></p>
+<p>这个设计值得研究的地方在于，<strong>授权的有效期与用户任务的生命周期建立了联系。</strong></p>
+<p>用户无需在抵达目的地之后，再专门进入设置页面取消这次分享。</p>
+<p>这种思维方式同样可以迁移到文件访问、临时协作、AI 代理和数据共享等场景。</p>
+<h2 id="section-10">五、值得重点研究的设计理论</h2>
+<p>这一篇尤其适合引入自动化与人机交互领域的经典研究。</p>
+<h3 id="section-11">自动化类型与等级模型</h3>
+<p>Raja Parasuraman、Thomas B. Sheridan 和 Christopher D. Wickens 在 2000 年发表了相关研究。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/11760769/">A Model for Types and Levels of Human Interaction with Automation</a></p>
+<p>研究将自动化可以介入的功能划分为四类。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>自动化阶段</th>
+<th>含义</th>
+<th>对应的设计场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>信息获取</td>
+<td>收集相关信息</td>
+<td>AI 读取作品集页面</td>
+</tr>
+<tr>
+<td>信息分析</td>
+<td>分析信息并发现问题</td>
+<td>AI 发现文字对比度不足</td>
+</tr>
+<tr>
+<td>决策与行动选择</td>
+<td>选择解决方案</td>
+<td>AI 决定采用什么颜色</td>
+</tr>
+<tr>
+<td>行动执行</td>
+<td>实际完成操作</td>
+<td>AI 修改并保存文件</td>
+</tr>
+</tbody></table></div>
+<p>这个理论能够带来一个非常重要的设计启发。</p>
+<p><strong>同一项任务的不同阶段，可以采用不同程度的自动化。</strong></p>
+<p>例如，设计师完全可以允许系统自动检查整个网站的文字对比度，同时保留对品牌色调整的最终决定权。</p>
+<p>还可以进一步结合以下理论。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>理论或设计原则</th>
+<th>在本文中的应用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>混合主动式交互</td>
+<td>人与系统分别在什么时候主动介入</td>
+</tr>
+<tr>
+<td>监督控制</td>
+<td>用户如何监督已经委托给系统的工作</td>
+</tr>
+<tr>
+<td>信任校准</td>
+<td>用户的信任如何影响授权选择</td>
+</tr>
+<tr>
+<td>最小权限原则</td>
+<td>系统完成任务需要获得多大的权限</td>
+</tr>
+<tr>
+<td>Nielsen 的用户控制与自由</td>
+<td>用户如何停止、退出和撤回操作</td>
+</tr>
+<tr>
+<td>渐进式披露</td>
+<td>如何控制授权界面的信息复杂度</td>
+</tr>
+</tbody></table></div>
+<h2 id="section-12">六、可以迁移到实际 UI/UX 工作中的分析方法</h2>
+<p>假设产品经理提出一个需求。</p>
+<blockquote>
+<p>希望 AI 可以自动完成更多操作，减少用户点击确认的次数。</p>
+</blockquote>
+<p>在开始调整确认弹窗、按钮和默认选项之前，可以先完成以下分析。</p>
+<h3 id="section-13">第一步，拆解用户任务</h3>
+<p>明确完成目标需要经历哪些操作，以及每个操作实际会产生什么变化。</p>
+<h3 id="section-14">第二步，评估操作风险</h3>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>分析维度</th>
+<th>需要回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>影响范围</td>
+<td>影响单个对象还是全部对象？</td>
+</tr>
+<tr>
+<td>可恢复性</td>
+<td>执行错误后是否可以恢复？</td>
+</tr>
+<tr>
+<td>经济成本</td>
+<td>是否会消耗额度或产生费用？</td>
+</tr>
+<tr>
+<td>外部影响</td>
+<td>是否会影响其他人或公开环境？</td>
+</tr>
+<tr>
+<td>隐私风险</td>
+<td>是否需要访问或传递个人信息？</td>
+</tr>
+<tr>
+<td>意图明确程度</td>
+<td>用户是否明确要求执行这项操作？</td>
+</tr>
+<tr>
+<td>时间敏感程度</td>
+<td>等待确认是否会影响任务完成？</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-15">第三步，建立自动化与授权策略</h3>
+<p>以作品集网站优化为例，可以形成一份供需求评审使用的初步判断。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>建议的交互方式</th>
+<th>判断依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查文字对比度</td>
+<td>授权范围内自动执行</td>
+<td>无需修改原有内容</td>
+</tr>
+<tr>
+<td>生成修改建议</td>
+<td>自动执行</td>
+<td>用户可以自行判断</td>
+</tr>
+<tr>
+<td>修改局部样式</td>
+<td>授权后执行，允许撤销</td>
+<td>影响范围可控</td>
+</tr>
+<tr>
+<td>调整全站导航结构</td>
+<td>展示方案后确认</td>
+<td>影响多个页面及使用流程</td>
+</tr>
+<tr>
+<td>删除原有素材</td>
+<td>明确对象并提供恢复机制</td>
+<td>可能造成内容损失</td>
+</tr>
+<tr>
+<td>发布至正式网站</td>
+<td>单独确认发布范围</td>
+<td>产生外部影响</td>
+</tr>
+</tbody></table></div>
+<p>这张表是基于特定情境的设计推导，具体产品仍需结合实际权限和业务规则判断。</p>
+<h3 id="section-16">第四步，设计用户干预与退出机制</h3>
+<p>包括暂停、停止、拒绝、撤回授权、修改授权范围、恢复原有内容等操作。</p>
+<h3 id="section-17">第五步，验证设计是否有效</h3>
+<p>可以通过可用性测试观察以下问题。</p>
+<ul>
+<li>用户能否准确理解自己授予了什么权限？</li>
+<li>用户能否预测 AI 接下来会执行什么？</li>
+<li>用户是否出现未经充分理解的授权？</li>
+<li>是否存在大量无意义的重复确认？</li>
+<li>用户能否找到此前授予的权限？</li>
+<li>用户能否及时阻止不符合预期的操作？</li>
+<li>用户是否能够恢复错误产生的影响？</li>
+</ul>
+<p>最终评估时，需要同时观察操作效率、错误授权率、权限理解程度与干预成功率。</p>
+<h2 id="section-18">七、这篇文章与此前相关文章的区别</h2>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>文章</th>
+<th>研究重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>操作层级设计</td>
+<td>哪些操作应该直接展示</td>
+</tr>
+<tr>
+<td>操作范围设计</td>
+<td>一次操作会影响什么</td>
+</tr>
+<tr>
+<td>操作确认设计</td>
+<td>什么时候需要再次确认</td>
+</tr>
+<tr>
+<td>默认值设计</td>
+<td>系统应该预先替用户选择什么</td>
+</tr>
+<tr>
+<td>结果验收与信任校准设计</td>
+<td>用户如何判断 AI 的工作是否可靠</td>
+</tr>
+<tr>
+<td><strong>授权与用户控制权设计</strong></td>
+<td><strong>用户应该将哪些决定权交给系统，以及如何保留干预能力</strong></td>
+</tr>
+</tbody></table></div>
+<p>这篇选题可以将此前相对独立的交互设计知识，放入同一项复杂任务中进行综合判断。</p>
+<h2 id="section-19">八、选题时列出的相关方向</h2>
+<p>下表保留这次讨论时的判断，星级表示当时的选题优先级。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>推荐优先级</th>
+<th>文章方向</th>
+<th>主要涉及的设计能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>★★★★★</td>
+<td><strong>AI Agent 的授权与用户控制权设计</strong></td>
+<td>自动化程度、权限边界、风险控制</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>AI Agent 的可解释性设计</td>
+<td>信息透明度、解释策略、决策依据</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>AI Agent 的上下文管理设计</td>
+<td>信息架构、上下文感知、用户纠偏</td>
+</tr>
+<tr>
+<td>★★★★★</td>
+<td>多模态交互中的信息分配与反馈时机</td>
+<td>视觉、语音、触觉与注意力管理</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>AI Agent 的个性化与长期偏好设计</td>
+<td>用户模型、偏好学习、长期体验</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>AI Agent 的能力抽象与配置化设计</td>
+<td>设计系统、业务复用、定制边界</td>
+</tr>
+</tbody></table></div>
+<p>回到一个常见的设计需求。</p>
+<blockquote>
+<p>产品经理提出，希望减少用户操作过程中的确认弹窗，提高 AI 自动执行任务的效率。</p>
+</blockquote>
+<p>在决定减少哪些弹窗之前，有一个值得首先讨论的问题。</p>
+<p><strong>用户希望减少的是操作负担，还是希望放弃对这些操作的决定权？</strong></p>
+<hr>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-authorization-control.html">阅读全文《AI Agent 的授权与用户控制权设计：哪些事情可以交给 AI，哪些决定应该留给用户？》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>

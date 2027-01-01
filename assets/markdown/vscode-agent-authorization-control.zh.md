@@ -336,3 +336,7 @@ Google Maps 的 Android 帮助文档描述了一种按行程分享的方式。�
 ---
 
 *图 1 至图 8 均为 Microsoft 的 Visual Studio Code 官方文档或教学页面原图，图中框线、术语和菜单沿用原图。不同示例不属于同一次会话。详见 [Microsoft 文档许可](https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md)与 [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/)。*
+
+---
+
+[阅读《AI Agent 的授权与用户控制权设计：选题笔记与分析框架》](https://lipengfei.top/vscode-agent-authorization-control-notes.html)
