@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="演示时放大的字号，周一还该保留吗？结合 VS Code 设置、AI 指令与记忆，以及 Waze 的路线偏好，讨论如何区分一次破例和长期选择，并检验下一次使用的体验。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的个性化与长期偏好设计：系统应该记住用户的什么，又应该在什么时候忘记？</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-personalization.zh.md" download="AI Agent 的个性化与长期偏好设计：系统应该记住用户的什么，又应该在什么时候忘记？.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的个性化与长期偏好设计：系统应该记住用户的什么，又应该在什么时候忘记？</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-02">2027.01.02</time></span><span class="reading-time">预计阅读 33 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　个性化设计　·　Visual Studio Code　·　长期偏好　·　用户控制权　·　混合主动性交互</p></div><div class="article-content porter-article">
+<p>周五下午，设计师用会议室的投影仪演示一个网站。他把 VS Code 编辑器里的字调大了两次，又对旁边的 AI 助手说，「今天我们赶时间，你只说结论」。</p>
+<p>周一早上，他回到自己的笔记本电脑，准备复盘上周的方案。打开项目，屏幕上只能放下十几行字。问助手为什么要改页面结构，回答只有两句话。</p>
+<p>两件事都能用「系统记住了上次的选择」来解释。可如果要把它们改回来，设计师面临的困难很不一样。字太大，他看得见，也大致知道去哪里调。回答太短，他得先猜，是助手没找到依据，问题问得不够具体，还是上周五那句话仍然有效？</p>
+<p>更有意思的是，周五下午还有一件事，他很希望助手记住。团队决定保留旧版网站的导航名称，理由是印刷手册已经送印。周一助手又建议重命名导航，他只好重新说明一遍。</p>
+<p><strong>一段临时要求留得太久，一项已经做出的决定消失得太早。</strong> 如果产品团队把这两个问题都归到「记忆能力不足」，增加记忆量，至少可能让其中一个问题变得更难解决。</p>
+<p>这是一个设计分析情境。下面从 VS Code 的真实界面出发，讨论人在什么地方表达了偏好，系统有什么依据在下一次沿用它，以及当初的条件消失以后，界面怎样把决定权交还给人。</p>
+<h2 id="section-1">一、「你记住了什么？」这个问题比「记住了吗」更有用</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-personalization/copilot-memory-tool.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-personalization/copilot-memory-tool.png" alt="VS Code 聊天中，用户提出有疑问时先澄清，随后追问助手记住了什么，回答列出两条内容" width="1241" height="814" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　注意中间的追问 What did you remember? 以及下方列出的两条内容。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_109#_copilot-memory-preview">Microsoft，VS Code 1.109 的 Copilot Memory 预览</a>。这是当时的预览界面，现行记忆范围见下文。 <a href="assets/article-media/vscode-agent-personalization/copilot-memory-tool.png">查看原尺寸</a></figcaption></figure>
+
+<p>图中，用户先提了一个很自然的要求，遇到拿不准的地方，先向我澄清。助手答应了。到这里，对话已经足够礼貌、顺畅。用户又追问了一次，「你记住了什么？」</p>
+<p>这次回答列出了两件事。一件与画图有关，图表里的文字需要有足够的颜色对比度。另一件与双方的合作方式有关，需求不明确时，先提问。请留意回复中的两个词组，开头提到「这个项目仓库」，第二项却被称为「你的偏好」。</p>
+<p>假如你换一个项目，第二条还会跟着你吗？假如另一位同事接手这个项目，助手也会按你的习惯向他提问吗？仅凭这两句表述，很难放心作出预测。</p>
+<p>这张旧截图适合用来研究一个持续存在的设计问题。条目写的是谁的要求，条目存在哪里，以及以后它会影响谁，是三件需要分别说明的事。「你的偏好」可以指你提出的偏好，也可能让人理解成只有自己会用的偏好。两种解释在单人使用时看不出差别，等到团队协作才会分开。</p>
+<h3 id="section-2">同一句「好」，可能留下三种预期</h3>
+<p>第一种预期是「接下来这个问题，助手会先向我确认」。第二种是「以后在这份工作里，助手都会按这个方式配合」。第三种是「以后无论做什么，只要用我的账号，就会这样」。助手只回答「好的，我记住了」，三种理解都说得通。</p>
+<p>若评审只看到这轮对话，很可能会通过。把评审延长到用户打开另一个项目之后，设计师就必须决定，这句话当初承诺了什么。对使用者而言，长期偏好首先是一项关于未来行为的预期。只有从下一次使用往回推，才知道今天的反馈需要说到多具体。</p>
+<p>拿上周五的三件事举例，可以先写出各自合理的后续表现。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>上次发生的事</th>
+<th>希望何时再次出现</th>
+<th>条件消失后怎么办</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>投影时放大编辑器文字</td>
+<td>再次进入演示环境</td>
+<td>回到个人工作环境时沿用原字号</td>
+</tr>
+<tr>
+<td>今天赶时间，只说结论</td>
+<td>当前赶时间的讨论</td>
+<td>讨论结束后恢复通常的详略</td>
+</tr>
+<tr>
+<td>沿用已送印的导航名称</td>
+<td>继续制作本期网站时</td>
+<td>下期改版时重新核对印刷约束</td>
+</tr>
+</tbody></table></div>
+<p>第三件事尤其值得注意。假如助手总结出「这位设计师不喜欢修改导航名称」，它准确记住了上次的选择，却把原因记错了。下次设计师拿到一个全新的项目，助手如果沿用这条个人偏好，就会挡住本来应该讨论的方案。</p>
+<p>相比一句笼统的「不喜欢改名」，更有用的记录是「本期网站沿用已印手册中的栏目名称，下一版手册定稿前可重新讨论」。它交代了对象、原因和重新考虑的时机。至于谁提出这项决定，反而可以放到需要追溯时再看。</p>
+<h2 id="section-3">二、过去的行为，什么时候才足以代表偏好？</h2>
+<p>回到字号。日志里出现了连续五次放大。产品经理据此提出，下次打开编辑器时直接使用较大的字号，可以少点五次。计算看起来很干净，真正需要核对的是这五次点击代表几次选择。</p>
+<p>如果每点一次，字号增加一级，用户从小字调到合适大小就可能要点五次。这五次点击合起来只表达了一次需求。换成一条滑杆，用户拖动一次便到了同一个值。仅仅改变控件，产品统计出来的「偏好强度」就会相差五倍。</p>
+<p>再把观察周期拉长。连续四个周五，他都放大了编辑器。看起来证据更强了。可四次都发生在项目周会上，周一到周四他仍然用原来的字号。最值得保留的也许是一套方便调用的演示配置。如果把四次周会的选择写入日常默认值，下周一又要多做一次调整。</p>
+<p>这里有一个可以用于行为分析的办法。把相邻的连续操作合并成一次调整，再去找条件相似、选择却不同的时刻，以及条件不同、选择仍然相同的时刻。前者帮助发现遗漏的约束，后者才有助于判断偏好能否跨越情境。</p>
+<h3 id="section-4">只看用户做了什么，还会漏掉那些想改却没改的时刻</h3>
+<p>假设系统自动保留大字号以后，用户一周没有再调。团队是否就可以认为推荐正确？还有几种合理解释。用户在找设置入口，暂时没找到。用户并不喜欢现在的效果，但担心改完下次演示还要调回来。也可能这一周他只看了两眼，没做需要长时间阅读的工作。</p>
+<p>从一次选择到稳定偏好，中间至少要分清四类信息。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>信息来源</th>
+<th>能直接知道的事</th>
+<th>仍需要判断的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最近一次状态</td>
+<td>上次结束时字号为 20</td>
+<td>用户是否希望下次从这里开始</td>
+</tr>
+<tr>
+<td>操作记录</td>
+<td>用户曾主动放大</td>
+<td>当时为何放大，是否还在相同环境</td>
+</tr>
+<tr>
+<td>明确设置</td>
+<td>用户在指定范围选择了字号</td>
+<td>他是否理解这个范围会影响哪里</td>
+</tr>
+<tr>
+<td>语言表达</td>
+<td>用户说「演示时字大一点」</td>
+<td>怎样识别演示开始和结束</td>
+</tr>
+</tbody></table></div>
+<p>可以带着这张表去做一次很短的情境访谈。请对方回到最近一次调整的画面，问「那次调完之后，什么时候第一次觉得这个大小不合适？」再请他演示下一次是在哪里改回去的。如果他说「我每周五都要调两遍」，就有了调查演示配置的依据。如果他说「换到自己的电脑也想这么大」，则应该进一步考虑跨设备保留。</p>
+<p>再问一句「当时谁看不清哪一段」，也许会听到这样的回答。「我想让后排的人看清助手给出的解释，代码本身已经够大了。」此时即使编辑器字号记得完全正确，投影时真正难读的区域仍然没有变化。偏好研究如果停在设置项的名称上，就会把现有界面的分区当成用户原本的目标。</p>
+<h2 id="section-5">三、同一个设置为什么要有两个入口？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-personalization/settings-editor-user-tab.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-personalization/settings-editor-user-tab.png" alt="VS Code 用户设置中，Files Auto Save 一项显示 afterDelay，左上角选中 User" width="1285" height="466" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　User 标签下，自动保存采用延迟保存。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings#_user-settings">Microsoft，用户设置</a>。 <a href="assets/article-media/vscode-agent-personalization/settings-editor-user-tab.png">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-personalization/settings-editor-workspace-tab.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-personalization/settings-editor-workspace-tab.png" alt="VS Code 工作区设置中，同一项显示 off，名称旁标出 Modified in User" width="1282" height="431" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　切到 Workspace，自动保存旁出现 Modified in User。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings#_workspace-settings">Microsoft，工作区设置</a>。 <a href="assets/article-media/vscode-agent-personalization/settings-editor-workspace-tab.png">查看原尺寸</a></figcaption></figure>
+
+<p>把两张图放在一起看。搜索框、左侧分类、设置名称和下拉框基本处在相同位置。最值得注意的变化在顶部的 User、Workspace，以及第二张图中自动保存旁边那行小字。</p>
+<p>可以把工作区理解为这一回打开来工作的项目环境。User 让人编辑自己的通用设置，Workspace 让人编辑适用于当前工作区的设置。对于支持这两种范围的普通设置，如果工作区明确给出了不同的值，通常由工作区值覆盖相应的个人设置。VS Code 另有针对特定语言、远程环境及组织策略的规则，后面会看到它们的重要性。</p>
+<p>两张图中的一个下拉框写着 afterDelay，另一个写着 off。这里不宜只凭两张静态截图就断言，项目里现在一定关闭了自动保存。还要确认当前范围有没有显式写入这个值，有没有其他适用规则。第二张图里能够确知的是，产品提示个人范围内有改动，使用者可以沿着这个提示继续查找。</p>
+<p>为什么不把所有设置做成一份清单，在每一行旁边加一个「仅限本项目」复选框？先想象一个人在配置新项目。他要连续核对十几项团队约定。顶部先选定工作区，后续每一行就能围绕这个范围工作。若每行都要重新选择，重复操作多，也更容易漏掉某一项。</p>
+<p>换成另一项任务，优势可能倒过来。有人只想知道「我昨天明明开了自动保存，今天为什么还需要手动保存」。他关心的是同一个设置在不同范围里的关系。横跨整张页面的标签适合连续编辑，却会要求排查问题的人在两个标签间来回比对。此时，设置名称旁的来源提示比页面顶部的分类更有价值。</p>
+<p>这个差异可以直接影响布局。批量配置时，让范围选择保持可见。排查单项时，在这一项附近给出当前结果、来源和跳转入口。若空间紧张，优先说明改变本层能不能影响眼前的结果。用户最挫败的时刻往往是数值改了，页面也显示保存成功，工作时看到的表现却纹丝不动。</p>
+<h3 id="section-6">手动设成相同的数字，为什么和「恢复默认」不同？</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-personalization/more-actions-context-menu.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-personalization/more-actions-context-menu.png" alt="VS Code 设置旁的齿轮菜单列出 Reset Setting、Apply Setting to all Profiles 和 Sync This Setting" width="1092" height="630" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　重置、应用至所有配置和同步位于同一项的菜单里。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings#_settings-editor">Microsoft，设置编辑器</a>。 <a href="assets/article-media/vscode-agent-personalization/more-actions-context-menu.png">查看原尺寸</a></figcaption></figure>
+
+<p>做一个可以在设计评审会上直接推演的小实验。假定只存在普通的个人和工作区两层字号设置，个人设为 16，演示项目中另设为 20。周会结束，想让项目里的字回到平时的大小。</p>
+<p>第一种做法，在工作区里把 20 改成 16。第二种做法，重置工作区这一项，移除这里单独设置的值，让个人的 16 重新起作用。两份界面眼下都是 16，截屏给设计师验收，几乎没法判断差别。</p>
+<p>现在把个人字号改为 18。第一种做法保留了项目自己的 16，这里仍然是 16。第二种做法已经取消项目例外，这里会跟到 18。两人的操作在周五看起来等价，到了下次更改个人设置时才分出不同。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>工作区的选择</th>
+<th>个人为 16 时</th>
+<th>个人改为 18 后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>明确设置为 16</td>
+<td>16</td>
+<td>16</td>
+</tr>
+<tr>
+<td>移除工作区单独设置</td>
+<td>16</td>
+<td>18</td>
+</tr>
+<tr>
+<td>继续保留演示值 20</td>
+<td>20</td>
+<td>20</td>
+</tr>
+</tbody></table></div>
+<p>这给「恢复默认」提供了一个比恢复具体数字更清楚的解释。用户有时想撤销刚才的调整，有时希望以后都跟随个人设置，有时希望这个项目固定在某个值。前一种涉及操作历史，后两种涉及未来的关联方式。若产品知道恢复后的来源，可以在菜单中写「跟随个人设置（当前为 16）」。若还有其他规则参与，则要按实际来源说明，不能把「默认」一律翻译成出厂值。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings#_settings-precedence">VS Code 的优先级说明</a>还有个容易让人意外的例子。对允许按语言配置的编辑器选项，针对某种语言的个人设置可以覆盖没有限定语言的工作区设置。于是相同项目中，打开不同类型的文件，表现也可能不同。再加上管理员策略，简单地告诉用户「项目优先」并不能解释所有情况。</p>
+<p>设计师无须把完整的优先级表塞进下拉框。更可行的做法是让界面针对眼前这一项回答「现在用了哪个值」「由哪条规则决定」「如果改这里，眼前会不会变」。这些是读者在做决定时用得上的信息。完整规则再经由详情入口提供给需要排查的人。</p>
+<h2 id="section-7">四、保存一套工作环境，还是记住上一次打开的样子？</h2>
+<p>周五的演示还有另外几项变化。为了让观众看清主要内容，设计师关掉了几个面板，切换了主题，打开了只在演示时使用的辅助工具。要不要把上次关窗口时的样子完整保存下来？</p>
+<p>如果第二天继续同一场讲解，恢复现场很好用。如果第二天回到日常工作，他却得先把熟悉的面板找回来。两次任务打开的是同一份网站，区别在于人要用它做什么。把「项目」当成判断使用环境的唯一依据，这个例子就会出错。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-personalization/profiles-editor-folders-workspaces.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-personalization/profiles-editor-folders-workspaces.png" alt="VS Code Profiles 编辑器左边列出多套工作配置，右侧上方显示各类设置的来源，下方是关联的文件夹和工作区" width="2070" height="1188" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　左侧 AI 是一套配置的名称。右下方红框显示哪些工作区与它关联。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/profiles#_folder-workspace-associations">Microsoft，配置与工作区的关联</a>。 <a href="assets/article-media/vscode-agent-personalization/profiles-editor-folders-workspaces.png">查看原尺寸</a></figcaption></figure>
+
+<p>VS Code 的 Profiles 允许人把多项设置、快捷键、扩展等组织成一套可以切换的工作配置。图中左边有 Doc Writer、Testing、Work 等名称。只看这列，就很容易想到人们怎样描述自己的工作，「现在写文档」「接下来做测试」。右边列出的却是文件夹和工作区。前者按工作目的命名，后者给软件提供了一个可以识别的启用条件。</p>
+<p>按<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/profiles#_folder-workspace-associations">官方文档</a>，在一个文件夹或工作区创建或选择配置后，两者会建立关联。以后再次打开该文件夹时，可以启用相应配置。这条规则对分开存放的写作项目和测试项目很方便。对于同一个文件夹上午用来编辑、下午用来演示的人，目录没有变，工作已经变了。</p>
+<p>要判断默认是否应该跟随某一条件，可以先写两个反例。第一，条件还在，需求已经消失。例如仍然打开原项目，会议已经结束。第二，条件变化，需求还在。例如演示途中切到另一个项目，后排观众仍需要大字。两种情况都经常出现时，单纯依赖项目自动切换，就比不上一个容易找到、能够持续显示的演示开关。这是从使用情境推导的设计方案，图 5 并没有展示这样的开关。</p>
+<h3 id="section-8">三个相似的动词，承诺了不同的未来</h3>
+<p>「复制」适合借一套现成配置开始工作。「跟随」表示来源改变时，这里也要变。「应用到所有配置」则意味着这一项在多套环境之间保持一致。现在看它们可能都是深色主题，分别改动其中一套后，差异才显现出来。</p>
+<p>VS Code 的 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/profiles">Profiles 说明</a>明确区分了创建时复制配置和持续保持关联。复制已有设置不会让新配置长期跟随原配置。针对单项设置，还可以使用<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/profiles#_apply-a-setting-to-all-profiles">应用到所有配置</a>，此后在其中一套里更新这一项，也会影响其他配置。</p>
+<p>如果一位用户在不同项目中都需要较大字号，把字号应用到所有配置可能很方便。可如果他只在开会时需要大字，这个功能就与他想保留的边界相反。选择「所有配置」时，最容易漏掉的说明是未来也会一起变。界面若只说「已应用到 4 套配置」，人可能以为完成了一次批量复制。</p>
+<p>还有一种很值得借鉴的形式。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/profiles#_what-is-a-temporary-profile">临时配置</a>从空配置开始，在当前 VS Code 会话内可以修改，关闭 VS Code 后会被删除。它适合试验设置或扩展。由于起点是空配置，未必适合一次需要原有工具的会议演示。这个区别提醒我们，设计「临时使用」至少要决定两个问题，带着什么开始，在什么事件之后结束。只设计一个带时钟的图标，很难把两件事讲清楚。</p>
+<h2 id="section-9">五、从设置到 AI 指令，「以后都这样」多出了哪一步？</h2>
+<p>写字号设置时，通常能列出允许输入的数值。写「以后请简洁一点」时，连用户自己都未必能给简洁下一个固定定义。对于修改一处文案，他可能只想看改写结果。对于一项会影响几十个页面的调整，他希望先看结论，再了解影响范围。两者都符合他心目中的简洁。</p>
+<p>这时，产品多承担了一步工作。系统要把用户在某个场景中说出的话，转化为以后可以使用的规则。用词越简短，转化时越容易丢掉条件。</p>
+<p>假设一位设计师连续审阅五条按钮文案，对助手说「后面都只给改好的文字就行」。比较下面三条可能保存的内容。</p>
+<ul>
+<li>用户喜欢简洁回答。</li>
+<li>用户只要最终结果，不需要解释。</li>
+<li>本轮逐条审阅按钮文案时，只返回改写后的文字。</li>
+</ul>
+<p>第一条把工作要求理解成了个人风格。第二条进一步把它推广到所有问题，甚至推断用户不需要解释。第三条保留了任务类型、作用范围和输出方式。下一轮如果用户主动问「为什么把保存改为提交」，助手有充分理由作答。此前省去说明的目的，是便于连续复制文案。</p>
+<p>可以把这组例子用于检验记忆摘要。拿到系统准备保存的那句话，立即换一项相邻工作，看看它是否还合理。若从改写变成解释就会出错，应把「改写时」补回去。若从同一批文案换到另一个项目就会出错，还得继续缩小作用范围。</p>
+<h3 id="section-10">让用户看见规则，也让用户看见规则什么时候起作用</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-personalization/ep-2-1-cust-ui.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-personalization/ep-2-1-cust-ui.png" alt="VS Code Agent Customizations 的 Instructions 页面按上下文列出两条规则，旁边带有适用文件类型" width="854" height="474" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　右侧两项指令旁各有一组适用文件的标记。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/learn/customizations/2-instructions#_where-to-find-them">Microsoft，自定义指令教程中的 Insiders 界面</a>。 <a href="assets/article-media/vscode-agent-personalization/ep-2-1-cust-ui.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 6 中的 Instructions 可以理解为预先写给助手的工作要求。右侧两条规则，一条与编写程序的方式有关，另一条与界面可访问性有关。读不懂文件名里的符号也没关系，留意它们上方的分组名称，Included Based On Context。产品在这里提示，这些指令会根据当前处理的内容决定是否加入。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agent-customization/custom-instructions#_how-instructions-apply">微软对指令的说明</a>把作用范围和启用条件分开。作用范围决定这份指导在哪些地方可用、谁会共享。启用条件决定它何时进入一次请求。用设计师熟悉的例子说，「整支团队都可以使用」和「仅在写错误提示时采用」完全可以同时成立。</p>
+<p>这一点可以改变偏好管理页的信息架构。假设列表按「我的」「项目的」「团队的」分组，已经很好地回答了到哪里维护规则。可当用户想解释「今天写按钮文案为什么没有沿用昨天的方式」，他最需要的入口可能是从这条回复回看本次适用的要求。管理页按归属找，工作时按实际使用找，两类入口可以指向同一条记录。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-personalization/ep-2-4-solid-applied.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-personalization/ep-2-4-solid-applied.png" alt="VS Code 教程中，用户提出宽泛的整理请求，助手在回答里按 SOLID 原则列出发现" width="766" height="927" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　用户只要求整理这段程序，回答中出现了一组具体的设计原则。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/learn/customizations/2-instructions#_example-enforcing-solid-principles">Microsoft，自定义指令应用示例</a>。 <a href="assets/article-media/vscode-agent-personalization/ep-2-4-solid-applied.png">查看原尺寸</a></figcaption></figure>
+
+<p>对比图 6 和图 7。前一张显示能够使用的指导，后一张展示教程中使用相关规则后的回答。对熟悉这个项目的人，省略重复说明是收益。对刚刚接手的人，突然出现一套专业要求却可能让他疑惑，「是我这句话要求的，还是项目原本就这么规定？」</p>
+<p>如果产品能够记录本次带入了哪些指令，可以提供类似「已带入项目的界面文案规则」的入口，允许查看条款和来源。措辞需要准确。能证明某条规则进入了请求，依然不能保证回答逐条遵守，也很难证明某个词完全由这条规则造成。把入口命名为「本次使用的资料与指令」，比声称完整解释助手为何如此回答更容易兑现。</p>
+<h3 id="section-11">偏好发生冲突，先判断两条话能否同时做到</h3>
+<p>个人偏好要求简洁，项目规定改动涉及多个页面时须列明影响范围。表面上一个要求少写，一个要求多写。实际上可以先给结论，再用一行列出受影响的页面。真正的冲突出现在「只输出一段可直接复制的文案」与「必须在文案末尾追加说明」都要求占用同一个输出区域的时候。</p>
+<p>此时可以研究空间上的分离。可复制区域只包含最终文案，评审说明出现在旁边。这样既保留复制效率，也能让评审者看到依据。如果下游只接受一段纯文字，空间上的解法消失了，才需要决定遵循哪条交付要求。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agent-customization/custom-instructions#_resolve-conflicting-instructions">VS Code 对指令冲突的建议</a>也没有给出适用于全部执行环境的统一优先级。不同运行方式组合指令的规则会有差异。文档建议收窄或移除冲突的个人要求，并在新对话里复查。设计评审时，把「这次回复怎么写」和「以后那条规则还留不留」分成两个决定，可以防止一次破例永久改掉默认值。</p>
+<h2 id="section-12">六、用户说「忘掉」，系统应该停止使用、修改，还是删除？</h2>
+<p>现在终于可以回答图 1 留下的问题。要先确认正在使用的是哪一种记忆机制。VS Code 可以通过不同的运行方式连接助手，界面里同样叫 Memory 的能力，保存位置、适用范围和管理入口可能不同。</p>
+<p>按 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/memory#_choose-what-to-remember">VS Code 的 Copilot Memory 说明</a>，在支持云端记忆的 Copilot 会话里，可以区分用户偏好和代码仓库事实。仓库可以理解为团队存放和共同维护项目文件的地方。用户偏好可以随个人账号在不同仓库的受支持交互中使用。仓库事实只用于相应仓库，可以被具有相应访问条件的协作者使用。功能受账号设置和组织政策影响。</p>
+<p>因此上周五「今天赶时间」不适合自动写进长期个人偏好。「印刷手册已经送印，本期不能改名」涉及团队共同决定，也不宜只存在一位设计师的个人记忆里。团队需要依赖的规则，应当能在大家可以查看、评审和更新的项目文件中找到。若它关系到交付，维护它的人要有办法在下一版手册启动时把旧限制解除。</p>
+<h3 id="section-13">一个「忘记」按钮，可能让用户误解四次</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/memory#_review-and-delete-cloud-memories">微软的云端记忆管理说明</a>给出了一个很有分量的差异。请助手忘记一条云端记忆，产品对该条目给出负向反馈，文档使用 downvote 这个词。需要永久删除这条记忆时，要到 GitHub 的相应设置中操作。另据 <a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/copilot-memory/manage-for-yourself">GitHub 个人账号管理说明</a>，停用记忆也不会自动删除已保存的内容。</p>
+<p>这几种操作对用户的意义明显不同。下面的文案是设计推演，只有底层确实具备相应能力时才适用。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户希望发生的事</th>
+<th>可能的操作名称</th>
+<th>操作后需要核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>这次展开讲，平时继续简洁</td>
+<td>仅本次详细回答</td>
+<td>原有偏好仍保留</td>
+</tr>
+<tr>
+<td>这条理解有误</td>
+<td>更正偏好</td>
+<td>新内容与适用范围可查看</td>
+</tr>
+<tr>
+<td>暂时不想使用记忆</td>
+<td>停用记忆</td>
+<td>是否保留已有条目，如何恢复</td>
+</tr>
+<tr>
+<td>这条记录不应留下</td>
+<td>删除这条记忆</td>
+<td>删除对象、影响范围与执行结果</td>
+</tr>
+<tr>
+<td>不希望再按这一条来建议</td>
+<td>减少采用这条建议</td>
+<td>是否仅记录反馈，能否保证不再出现</td>
+</tr>
+</tbody></table></div>
+<p>最容易引发信任问题的是最后两行。如果系统只记录了负向反馈，提示「已为你彻底忘记」就超出了本次操作的能力。更准确的表达是「已反馈这条记忆不适用。要删除记录，请前往记忆设置」。若产品能直接跳到对应条目，就不必让用户带着一个模糊的名称在另一个网站重新搜索。</p>
+<p>另一个陷阱是把「删除一条偏好」理解为「以后不会再出现相同结果」。用户删掉了个人偏好，项目里也许仍有同样的要求，或者当前对话前文仍明确要求「只说结论」。助手继续给出短答时，用户可能怀疑删除失败。此时能帮助排查的是当前还有哪些来源在起作用。仅在收到确认后说明具体哪一条被删除，比承诺所有相关行为从此消失更可信。</p>
+<h3 id="section-14">时间到了，是否就应该删除？</h3>
+<p>在上述 Copilot 云端记忆文档描述的机制下，连续 28 天没有使用的事实和偏好会自动删除，成功验证及使用可重置计时。这个数字属于特定产品机制。另有<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/memory#_local-memory-files">本地记忆文件</a>等不同实现，不能把同一个期限套到本地文件、用户设置或全部 AI 产品上。</p>
+<p>从设计角度，更值得研究的是「最近使用」这个信号是否足够。某位设计师每季度才做一次无障碍评审，要求交付时包含键盘操作检查。即使一个月内从未触发，这条团队要求也可能持续有效。相反，助手每天都按「赶时间」缩短答案，并不等于用户每天都重新认可了一次这项偏好。</p>
+<p>后一种情况尤其容易形成循环。系统先决定采用旧偏好，再把采用旧偏好当作它仍然有用的证据。使用次数越来越多，最初的误解也越来越稳固。这里讨论的是设计风险，不能反推某个具体产品一定采用了这种计数方式。</p>
+<p>可以将保留依据分成三种。临时要求优先跟随明确的任务结束事件。项目约束优先跟随对应版本和维护人的决定。通过行为推断的习惯，在缺少新证据或遭遇连续纠正时，可以先停止自动套用，再决定是否值得询问。相反，用户明确选择的长期可读性设置，不能只因为很久没改过就认定它没有价值。它很久没被改动，也许恰好因为一直很合适。</p>
+<h2 id="section-15">七、换一台设备，哪些东西还应该跟着我？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-personalization/sync-configure-2.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-personalization/sync-configure-2.png" alt="VS Code 的同步配置选择器，列出设置、快捷键、界面状态、工作配置、提示与指令等九类内容" width="1007" height="459" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　选择同步内容时，界面把 UI State、Profiles、Prompts and Instructions 分成不同的项目。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings-sync#_turn-on-settings-sync">Microsoft，启用设置同步</a>。 <a href="assets/article-media/vscode-agent-personalization/sync-configure-2.png">查看原尺寸</a></figcaption></figure>
+
+<p>假设用户在办公室电脑上改了三件事。第一，把自己惯用的回复语言设为中文。第二，为了腾出预览空间，把侧栏挪到右边。第三，取消某条重复提示，选择不再显示。这三项都可以被归入个人选择，但换到小屏幕电脑上，期待可能完全不同。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings-sync#_configure-synced-data">VS Code 的同步范围说明</a>中有几个很值得细看的例子。快捷键默认按操作系统分别同步。具有特定机器范围的设置和用户明确排除的设置会被区别处理。UI State 这一项则可能包含视图布局与可见性、最近使用的命令，甚至「不再显示」某些通知的选择。</p>
+<p>这说明把「界面状态」画成一个复选框会带来一个信息设计难题。同一类别包含空间布局，也包含过去做过的决定。用户希望另一台电脑继续沿用工具栏配置，是否知道过去关闭的某些提示也会跟过去？仅从 UI State 这个名称，很难预测它覆盖哪些行为。</p>
+<p>设计上可以在类别下面列两个最容易被忽略的例子，旁边再提供完整清单。选择例子的标准是「哪一种结果最容易被错误归因」。工具栏换了位置，人通常能够察觉。少出现了一条提示，人往往没有机会意识到它原本会出现。后者因此更值得在开启同步前被说明。</p>
+<p>还要防止读者把图 8 中的 Prompts and Instructions 理解成所有 AI 记忆都会随之同步。官方文档对这一项列出了相应的用户提示文件和存放在用户配置内的 Local 指令。前文讨论的 Copilot 云端记忆有自己的账户设置。两项选择可以在同一个产品里影响助手的回答，管理它们的入口和数据来源仍然不同。</p>
+<p>跨设备设计可以用一个简单的提问来检验。「假如身边只有这台新设备，我能在哪里知道眼前的状态是怎么来的，又能不能只在这台设备上改？」若界面只能提供一个全局开关，设计师需要明确写出无法单独调整的代价。在旧设备离线、多人共同维护项目，或两端都改过值时，还要分别解释会覆盖谁的选择。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/settings-sync#_resolve-conflicts">VS Code 的同步冲突处理</a>提供了一个可参考的做法，无法自动合并时暂停同步，让人比较本地与远端的差异。</p>
+<h2 id="section-16">八、用户点得越多，功能就应该越靠前吗？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-personalization/reset-tool-bar-menu.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-personalization/reset-tool-bar-menu.png" alt="VS Code 搜索工具栏的右键菜单中列出多项功能，底部为 Reset Menu" width="1268" height="499" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9　搜索工具栏允许人选择显示哪些操作，并提供恢复入口。来源为 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/configure/custom-layout#_hide-items-in-tool-bars">Microsoft，隐藏和恢复工具栏操作</a>。 <a href="assets/article-media/vscode-agent-personalization/reset-tool-bar-menu.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 9 中，用户可以隐藏自己不常用的工具栏项目。隐藏后，操作仍可从更多菜单访问，也可以重新勾选或恢复菜单。现在设想另一套方案，让助手每周统计一次使用次数，把常用功能自动移到最前面。两套方案可能在第一天产生完全一样的排列，往后却需要用户学会两种不同的规则。</p>
+<p>前一种通常称为可调整界面（Adaptable UI），用户主动安排。后一种属于自适应界面（Adaptive UI），系统根据观察调整。二者的差别会影响人的空间记忆。使用者已经习惯把鼠标移到某个位置再看图标，工具栏若在任务进行中重排，就得先识别新的位置，再确认指针下的功能。系统把目标移近了一点，同时可能让原来的动作失去可靠性。</p>
+<p>Leah Findlater 和 Joanna McGrenere 在 <a target="_blank" rel="noopener noreferrer" href="https://www.cs.ubc.ca/labs/edapt/papers/findlater2004.pdf">CHI 2004 的菜单比较研究</a>中让 27 位参与者使用三种分区菜单。在这项实验里，固定菜单比系统自动调整的菜单更快。用户可以自行调整的菜单，在部分实验顺序下也比自动调整的菜单快。实验条件和今天的 AI 工作台有差别，结果不足以支持「自动调整一定更差」。它提醒我们，排列更符合使用频率，仍然可能付出重新寻找的成本。</p>
+<p>再看一个相反的情况。用户在大量项目中搜索一条旧命令，根本记不住它放在哪里。此时把最近使用的命令列在搜索结果前面，可能很有帮助。人主动打开了一个本来就会随输入变化的区域，对新排序的接受方式，很可能与每天固定点击的工具栏不同。</p>
+<p>设计上可以同时保留两个位置。原有入口维持稳定，推荐项出现在明确标示的最近使用区。用户连续几次找到同一个操作之后，可以决定是否固定它。这项方案也有代价。重复出现会占据空间，用户还需要判断两个入口是否执行相同动作。评审时不能只展示一两个推荐项，要看推荐区满了以后会挤掉什么，键盘顺序是否仍然容易预测。</p>
+<h3 id="section-17">系统何时应该开口建议保存？</h3>
+<p>Eric Horvitz 在 <a target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz.pdf">《Principles of Mixed-Initiative User Interfaces》</a>讨论了混合主动性交互。系统要考虑自己对用户目标有多大把握、主动介入的收益、打扰的成本，以及能否让用户方便地纠正。这里可以用它来决定「发现重复行为之后做多少」。</p>
+<p>如果用户连续几次打开相同的面板，先在最近使用区域保留入口，选错也容易忽略。如果系统准备改掉所有项目的默认布局，影响更大，就值得提供预览和确认。若操作关联到团队可见的记忆，先说明谁会使用它，避免把个人习惯直接推广到协作者。</p>
+<p>更细的一层判断是何时出现建议。正在给客户投屏时突然弹出「你似乎经常放大字体，是否保存」，打断的恰好是它本想帮助的工作。若用户在演示结束后主动把字号调回去，这次反向操作提供了一条更有价值的线索。他需要在两套状态间切换。此时在设置附近提供「保存刚才的演示配置」，就比直接提议改掉个人字号更切合情境。前提是产品能准确还原刚才的配置，并允许人检查保存内容。</p>
+<h2 id="section-18">九、导航里的一次破例，应不应该成为下次的默认？</h2>
+<p>一位用户平常开车会避开收费道路。今天要去机场，出发前发现另一条路线预计能早到 25 分钟。他愿意为这一次节省时间付费。明天去附近办事，默认路线应该怎样安排？</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://support.google.com/waze/answer/6262566?hl=en">Waze 关于避开收费道路、渡轮与高速公路的说明</a>明确提醒，即使打开了相应的避让偏好，受当时可用路线影响，系统有时仍可能建议包含这些路段的路线。这条说明揭示了一个开关很难独自表达的区别。用户看到「避开收费」，可能理解成不会出现收费路段，产品提供的却是受路线条件限制的偏好。</p>
+<p>去机场和节省 25 分钟是用来分析的假设情境。下面几种反馈属于设计方案，不能据此认为 Waze 已经提供了相应按钮。</p>
+<p>如果有两条路线可选，先说明哪条符合原偏好，另一条预计节省多少时间、要付出什么代价。用户选了收费路线，可以说明「本次走收费路段，下次仍优先避开」。如果软件只支持改动长期设置，就应该把后续影响说清楚，不能拿「仅本次」来包装实际的永久改动。</p>
+<p>如果可用路线都涉及收费，问题又变了。给出「继续避开」按钮却找不到满足条件的路线，会让人误以为只要多试几次就行。界面应当交代当前找不到符合条件的方案，允许人检查可用路线或改变条件。若避让属于不可违反的限制，系统还需尊重这个边界，不能替用户把它降级为愿望。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>需要区分的事</th>
+<th>出行导航</th>
+<th>AI 助手</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平时的选择</td>
+<td>优先避开收费</td>
+<td>默认回复简短</td>
+</tr>
+<tr>
+<td>当前任务</td>
+<td>赶飞机，愿为节省时间付费</td>
+<td>复盘失败原因，需要完整分析</td>
+</tr>
+<tr>
+<td>临时破例</td>
+<td>本次选用收费路线</td>
+<td>本次给出详细说明</td>
+</tr>
+<tr>
+<td>破例的结束点</td>
+<td>本次行程结束</td>
+<td>约定的问题或讨论结束</td>
+</tr>
+<tr>
+<td>改变长期偏好</td>
+<td>后续路线都重新比较时间与费用</td>
+<td>以后按任务需要决定详略</td>
+</tr>
+</tbody></table></div>
+<p>这张表里最难设计的其实是结束点。行程通常有明确的目的地，一段讨论却可能中断后再恢复。「这次讲详细点」可能只针对一条回答，也可能覆盖接下来的全部追问。如果助手每次回答完就切回简略模式，用户要一遍遍重新要求展开。把整段对话都锁成详细模式，后面只想要一个链接时又显得多余。</p>
+<p>解决办法可以从用户的语言和任务结构中找。对于「下面五条请逐条点评」，最后一条是可识别的结束点。对于「我们先把这个故障查清楚」，沿用到该问题结束更合理。如果系统无法可靠识别结束时刻，可以把暂时生效的规则显示在当前工作附近，让用户随时结束。系统判断越没有把握，越需要方便用户自己划出边界。</p>
+<h2 id="section-19">十、把「记住用户习惯」改写成一份可以评审的设计说明</h2>
+<p>下面接一项常见需求。</p>
+<blockquote>
+<p>希望助手记住每位设计师的评审习惯，以后生成评审意见时，减少重复输入。</p>
+</blockquote>
+<p>团队准备在评审结果旁加一个「记住我的偏好」。在画这个按钮之前，可以把工作分成七步。用同一条要求贯穿全过程，「给研发的评审意见只写问题、影响和修改建议，给新人讲解时要保留推导过程」。</p>
+<h3 id="section-20">第一步，定义记忆对象</h3>
+<p>把两种输出各找一份样本，请提出需求的人圈出每次都要改的地方。若问题集中在删除长篇背景、重新排列段落，真正要保存的可能是面向不同读者的输出结构。若问题来自每次都要解释同一条团队规范，则应维护规范来源。前者适合保存为可选格式，后者需要有能够更新的项目资料。</p>
+<h3 id="section-21">第二步，核对偏好的证据</h3>
+<p>区分用户明确点选「设为默认」，以及用户连续几次手动删掉背景说明。删除动作可以支撑一个值得验证的猜想，仍需了解为什么删。也许是交付工具有字数限制，完整分析仍然需要留给设计团队。若原因与交付渠道有关，干脆在复制给研发时提供精简格式，原始分析继续保留，就能少保存一条容易误用的个人偏好。</p>
+<h3 id="section-22">第三步，决定归属范围与启用条件</h3>
+<p>「我给研发写评审意见时用三段式」可以是一条个人规则。若团队已经统一要求所有评审记录采用固定字段，应放进共享模板。若整支团队只有一个项目需要三段式，再按项目限定。画设置页面时，让读者能同时看见「由谁维护」和「在哪类输出中使用」。一条规则可以归个人维护，同时只在某种输出中启用。</p>
+<h3 id="section-23">第四步，确定持续到什么时候</h3>
+<p>对这次评审临时使用的格式，让它在本批评审结束后停止。对固定的个人模板，可持续保留到用户修改。对某个交付渠道的限制，要给规则留出复查时机，例如关联的导出模板发生变化。产品无法自动获知外部条件变化时，应当能从结果页返回模板，避免要求用户凭记忆寻找几个月前那场对话。</p>
+<h3 id="section-24">第五步，拿两个相互冲突的任务测试</h3>
+<p>用户一边要求「沿用研发评审格式」，一边要求「这次把原因讲清楚，给新同事看」。先判断能否拆成两份用途明确的输出。如果这次只需要一份，可问「这次用于带教，还是仍要直接贴进研发工单？」剩下的资料继续保留。若用户已经说「这次只给新人看」，就不必重复确认。切换当前受众足以完成任务，不应默默重写研发模板。</p>
+<h3 id="section-25">第六步，画出保存、沿用、破例和移除</h3>
+<p>在四个时刻分别画一帧。保存时展示准备记住的具体内容，第一次沿用时显示规则来源，临时破例时说明这次和下一次的区别，移除时说明会影响个人还是其他人。若同事仍需要使用共享模板，个人入口可以提供停止套用的选择，不能把删除团队模板当成个人退出的唯一通道。</p>
+<p>此处有个很实际的视觉细节。保存成功的短提示消失以后，下一次进入评审页，用户仍需要知道当前正在用「研发评审」还是「带教讲解」。把当前格式放在生成或导出操作附近，能够在输出前更正。完整的历史模板和适用条件可以放到管理页。入口是否常驻，取决于选错以后要返工多少内容。</p>
+<h3 id="section-26">第七步，把下一次使用写进验收条件</h3>
+<p>第一次点击后提示「已保存」，只完成了第一轮验收。第二次打开同类任务，应当减少重复输入。第三次换成不同的任务，旧格式不能意外套用。第四次回到原任务，临时例外不应破坏原格式。最后删除或停用个人偏好，重新进入，确认界面能够解释当前还在生效的来源。</p>
+<p>下面这张表可用作设计、研发与测试共同维护的记录。示例只讨论个人保存的一项评审格式。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>设计维度</th>
+<th>本例约定</th>
+<th>验收追问</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>记忆对象</td>
+<td>输出结构，不含评审原文</td>
+<td>能否只保存字段顺序？</td>
+</tr>
+<tr>
+<td>信息来源</td>
+<td>主动选择设为默认</td>
+<td>仅复制过一次会不会被误记？</td>
+</tr>
+<tr>
+<td>保存条件</td>
+<td>用户看到格式与用途后保存</td>
+<td>保存前可否改名或取消？</td>
+</tr>
+<tr>
+<td>生效范围</td>
+<td>本人的研发评审输出</td>
+<td>同事、带教任务是否受影响？</td>
+</tr>
+<tr>
+<td>持续时间</td>
+<td>长期保留，单次例外另计</td>
+<td>中断再回来用哪一份？</td>
+</tr>
+<tr>
+<td>冲突处理</td>
+<td>保留团队必填项，个人调整其余内容</td>
+<td>冲突时能定位到具体字段吗？</td>
+</tr>
+<tr>
+<td>可见性</td>
+<td>生成前显示当前格式</td>
+<td>能否在返工前发现选错？</td>
+</tr>
+<tr>
+<td>可编辑性</td>
+<td>从当前格式直接进入管理</td>
+<td>修改会影响已经导出的内容吗？</td>
+</tr>
+<tr>
+<td>可逆性</td>
+<td>区分仅本次更换、取消默认和删除模板</td>
+<td>下一次打开会回到哪一种？</td>
+</tr>
+<tr>
+<td>隐私边界</td>
+<td>模板不携带客户名称和原始截图</td>
+<td>导出模板时能检查包含项吗？</td>
+</tr>
+<tr>
+<td>评估方式</td>
+<td>对比重复操作、误用与纠正成本</td>
+<td>效率收益是否被返工抵消？</td>
+</tr>
+</tbody></table></div>
+<h2 id="section-27">十一、怎样验证一个需要用上几周的功能？</h2>
+<p>在半小时的可用性测试里，很容易得到一组漂亮的结果。参与者刚亲手设置了规则，立刻又被要求执行同样的任务。规则替他填好了内容，他当然知道这些内容从哪里来。真正容易出问题的时刻，是几天后他已经忘了保存动作，系统却还在使用那条规则。</p>
+<p>可以先做一次跨任务的原型走查，再安排间隔一段时间的回访。第一轮给参与者两种受众的材料，观察他如何保存和更换格式。下一轮可以先让他做一件无关的事，再让他写一份给新人的反馈。最后回到研发评审，检查他是否能在不重建模板的情况下继续使用原来的格式。条件允许时，隔几天使用另一批材料复测，记录哪些预期随着时间改变了。</p>
+<p>测试时可以安排一处有意的不匹配。展示给新人的讲解却沿用了简短的研发格式。先看参与者会不会主动发现，接着看他去哪里改。有人会继续写提示词，有人会翻阅上一次的会话，有人会进入账号设置。这些路径分别对应不同的心智模型。若产品把入口放在个人设置里，大多数人却从当前输出找原因，就值得在结果附近补一个就地调整入口。</p>
+<h3 id="section-28">把省下来的操作和多出来的返工放在一起看</h3>
+<p>假设在二十次任务里，自动套用正确的十六次各节省十五秒，另外四次各比手动选择多花九十秒。节省了四分钟，返工却增加六分钟。即使按任务次数算，八成判断符合预期，整体仍多用了两分钟。这里是为了演示计算方法而设的数字，实际项目需要让同类任务与手动选择基线进行比较。</p>
+<p>还要单独记录未被发现的错误。把精简评审误发给需要完整解释的人，点击发送可能很快，后续却要多约一次会议。把个人要求带进共享资料造成的影响，也很难折算成几秒钟。对于这些情形，单独检查有没有越过受众和资料边界，比把它们平均进操作时长更有价值。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>观察时刻</th>
+<th>要记录的行为</th>
+<th>可以发现什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首次保存</td>
+<td>用户能否说出下次在哪儿生效</td>
+<td>范围和持续时间是否说清</td>
+</tr>
+<tr>
+<td>同类任务重开</td>
+<td>是否减少重复描述</td>
+<td>保存有没有实际收益</td>
+</tr>
+<tr>
+<td>工作情境改变</td>
+<td>沿用了不适用的规则几次</td>
+<td>个性化是否扩展过度</td>
+</tr>
+<tr>
+<td>发现误用</td>
+<td>找到原因和改回去各用了多久</td>
+<td>来源提示与纠正入口是否有效</td>
+</tr>
+<tr>
+<td>临时破例结束</td>
+<td>能否自然回到原来的做法</td>
+<td>一次选择是否污染长期偏好</td>
+</tr>
+<tr>
+<td>停用或删除之后</td>
+<td>预期和真实结果是否一致</td>
+<td>对「忘记」的承诺是否兑现</td>
+</tr>
+</tbody></table></div>
+<p>如果结果显示同类任务确实更快，而切换任务后频繁误用，下一轮就可以收窄自动启用范围，保留一键套用的入口。若用户总是找不到是谁改变了格式，先改来源提示。若问题在于系统根本判断不出这份文字会交给谁，让人选择受众，也许比继续推测更省事。以上是可以执行的研究与迭代方案，实际收益仍需通过长期使用验证。</p>
+<h2 id="section-29">十二、再过一个周五</h2>
+<p>下一次周会开始，设计师点一次就能恢复演示用的大字和布局。结束演示后，回到个人工作环境。那句「今天只说结论」已经完成了它的任务。至于网站的栏目名称，助手还能在本期项目说明里找到保留的理由。</p>
+<p>几个月后，新一版手册准备印刷。现在最有用的提醒或许是，「上一次保留旧名称，是因为手册已经送印。这一期还没定稿，要一起检查名称吗？」</p>
+<p>过去的决定在这里仍然有价值。它告诉今天的人，什么条件曾经重要，为什么上一次没有改。条件已经变化，选择也可以重新打开。</p>
+<p><strong>设计一项长期偏好时，可以在「下次帮我记住」的旁边，再写一句「当什么发生时，请允许我重新选择」。</strong> 如果团队能把后半句写清楚，保存按钮的位置、反馈要停留多久、哪里需要保留恢复入口，都会容易判断得多。</p>
+<hr>
+<p><em>图 1 至图 9 来自 Microsoft 的 Visual Studio Code 官方文档、教程及版本记录，均保留原图与原有标记。各图来自不同环境。图 1 是早期预览，图 6、7 来自 Insiders 教程，实际功能请结合当前版本、运行方式和账号设置判断。参见 <a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md">Microsoft 文档许可</a>及 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>。</em></p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-personalization-notes.html">阅读《AI Agent 的个性化与长期偏好设计：选题笔记与分析框架》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
