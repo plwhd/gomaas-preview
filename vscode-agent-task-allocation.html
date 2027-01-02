@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="把刚选定的颜色交给 AI，把还没定稿的标题留在手里，界面能否准确表达这个决定？结合 VS Code 的计划、审查和接管过程，讨论怎样分配工作，并用多尺寸海报演示评估方法。"><meta name="robots" content="noindex,nofollow"><title>AI Agent 的人机协作与任务分工设计：哪些工作应该由 AI 完成，哪些工作应该由人完成？</title>
+<script defer src="assets/article-return.js?v=2"></script>
+<link rel="icon" href="assets/tab-square.ico?v=20261209-square-small" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="assets/tab-square.svg?v=20261209-square-small"><link rel="apple-touch-icon" sizes="180x180" href="assets/pengfei-wing-apple-180.png?v=20261003-b-original"><link rel="stylesheet" href="styles.css?v=20261204-shared-shell"><script defer src="assets/analytics.js?v=20261204-shared-shell" data-website-id="f18cb949-fc16-4710-8355-ca4601609d4c"></script><link rel="stylesheet" href="assets/article-export.css?v=article-path-v1">
+</head>
+<body class="articles-shell"><a class="skip" href="#main">跳至正文</a><header class="wrap"><nav aria-label="主导航"><a href="index.html">首页</a><a href="index.html#direction">职业方向</a><a href="index.html#experience">工作经历</a><a href="index.html#about">关于我</a><a href="articles.html" aria-current="page">文章</a></nav></header>
+<main id="main" class="article-page wrap"><div class="article-toolbar">
+  
+    <nav class="article-path" aria-label="文章分类">
+      <a class="article-return" href="articles.html" aria-label="返回文章列表">文章</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span aria-hidden="true">/</span>
+          <a href="articles.html?category=vscode">VS Code</a>
+        
+      
+        
+      
+      
+        <span aria-hidden="true">/</span>
+        <a href="articles.html?category=vscode&amp;topic=ai">AI 交互</a>
+      
+    </nav>
+  
+  <div class="article-export" role="group" aria-label="文章操作" data-article-export>
+<a class="article-export-action" data-download-markdown href="assets/markdown/vscode-agent-task-allocation.zh.md" download="AI Agent 的人机协作与任务分工设计：哪些工作应该由 AI 完成，哪些工作应该由人完成？.md" title="下载本文的 Markdown 文件（.md）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-download-label>下载文章（.md）</span></a>
+</div>
+
+</div>
+<article lang="zh-CN" data-article-content><div class="article-heading"><h1>AI Agent 的人机协作与任务分工设计：哪些工作应该由 AI 完成，哪些工作应该由人完成？</h1><p class="article-meta"><span>发布于 <time datetime="2027-01-02">2027.01.02</time></span><span class="reading-time">预计阅读 36 分钟</span><span>AI 辅助：<span lang="en">Codex</span></span></p><p class="article-keywords"><strong>关键词</strong>：AI Agent　·　人机协作　·　Visual Studio Code　·　任务分工　·　自动化偏误　·　交互设计　·　体验评估</p></div><div class="article-content porter-article">
+<p>设计师刚把作品集首页的链接调成浅蓝，准备让 AI 把这套深色样式用到其余页面。点下「开始执行」，界面先问他，手上这几处还没提交的修改，要不要一起带过去？</p>
+<p>他想了想。链接色要带过去，那是刚选定的样式。首页标题也改过，还在等同事确认，这一处得留下。还有一处修改他自己也记不清了。</p>
+<p>原本只打算用一句话交代完的工作，现在得先停下来整理一遍。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-task-allocation/copilot-cli-delegation-view-changes.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-task-allocation/copilot-cli-delegation-view-changes.png" alt="VS Code 将任务交给 Copilot CLI 时列出九个有改动的文件，底部可选复制、移动或跳过修改" width="969" height="540" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 1　留意文件列表上面的问句和左下角展开的菜单。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_112#_preview-changes-before-delegating-to-copilot-cli">Microsoft，VS Code 1.112 委托任务前的变更预览</a>。 <a href="assets/article-media/vscode-agent-task-allocation/copilot-cli-delegation-view-changes.png">查看原尺寸</a></figcaption></figure>
+
+<p>开头是一个设计情境。图 1 是 Visual Studio Code 的真实界面，处理的是另一个项目，问的恰好是同一个问题。</p>
+<p>Visual Studio Code，简称 VS Code，是一款代码编辑器。人在这里可以直接修改文件，也可以把目标交给 AI 助手，由它查找资料、制定计划、调用工具修改文件，再根据执行结果继续工作。本文把能接连完成这些动作的助手称为 Agent。</p>
+<p>图中的助手将到一份独立的项目目录里工作。这份目录在版本管理工具 Git 里叫工作树。可以把它想成从某个已记录的版本另开的一张工作台，原来桌面上刚写下、还没有记入那个版本的几笔，得单独决定怎么处理。</p>
+<p>左下角给出三种办法。复制，助手带走一份，原地还有。移动，把改动转到新工作区。跳过，助手不带上这批修改。三个动词都很简单，难的是判断哪几笔已经代表自己的决定。</p>
+<p>这个版本有一项看似很小的调整。以前用户要先去另一个视图查有哪些改动，再回到这里回答。现在，涉及的文件直接列在问题下面。<strong>同一个决定，从需要凭记忆回答，变成了可以对照材料回答。</strong></p>
+<p>不过，如果浅蓝色和待定标题碰巧写在同一个文件里，看到文件名依然不够。即使再加一列复选框，用户也未必能准确表达「颜色要带过去，标题别动」。</p>
+<p>这就是人机分工开始影响界面的地方。人按自己做过的决定理解工作，工具按文件组织修改。两种划分恰好一致时，点一下就能交接。两者错开时，系统省下多少执行步骤，人可能又要花多少工夫把自己的意图拆成机器能接收的形式。</p>
+<h2 id="section-1">一、一句话里，藏着几种不同的工作</h2>
+<p>把设计师最初的要求完整写出来。</p>
+<blockquote>
+<p>给我的个人作品集网站增加深色模式。保留页面结构、文字内容和品牌识别。先给我看预览。</p>
+</blockquote>
+<p>第一眼看，最值得讨论的是「深色模式」应该有多深。真正动手时，设计师很快会遇到另一个困难。网站里有三块看起来一模一样的蓝色。</p>
+<p>一块是文章里的链接。底色从白色变成深灰后，原来的蓝字有些难读，需要调亮。一块是网站自己的标志，团队有专门的深底版本。还有一块在作品截图里，是客户产品当年的界面。哪怕那块蓝色在新页面上显得突兀，也应该保留原貌。</p>
+<p>假设这三块蓝色的色值恰好相同。助手把所有相同色值找出来，这一步做得越彻底越好。用同一条替换规则把它们全部改亮，找得越彻底，波及的对象也越多。</p>
+<p>为什么同一个技术优势会在前后两步产生相反的结果？查找所需的依据是颜色是否相同。替换所需的依据是它们是否承担相同的用途，以及设计者有没有权改变它们。颜色数值能回答第一个问题。回答第二个问题要看它在页面中的角色、品牌规范和作品展示的约定。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>同样的蓝色</th>
+<th>现有材料能说明什么</th>
+<th>作决定还需要什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正文链接</td>
+<td>链接样式、背景及交互状态</td>
+<td>深色主题下的可读性要求和链接识别方式</td>
+</tr>
+<tr>
+<td>网站标志</td>
+<td>现用资源和展示位置</td>
+<td>品牌认可的深底版本及使用条件</td>
+</tr>
+<tr>
+<td>客户作品截图</td>
+<td>图片出现在哪些页面</td>
+<td>这张图是否承担原始作品记录的职责</td>
+</tr>
+</tbody></table></div>
+<p>现在给助手补一份资源清单，清楚标明每个标志都有明底和深底两个版本，作品截图则标注为原样展示。上一步还要设计师逐个辨认的工作，一部分已经可以交给工具执行。再过一个月加入一批没有分类的图片，就要把这些图片单独提出来。</p>
+<p><strong>工作适不适合委托，取决于作出正确判断所需的依据，双方各自掌握了多少。</strong> 同样是处理品牌标志，早上可能需要设计师挑选，下午规范完善后，按清单替换就可以交给系统。让设计师每次都重做同一遍选择，反而浪费了已经完成的设计工作。</p>
+<p>这也给用户研究提供了一个切入点。与其在访谈里问「你愿不愿意让 AI 改颜色」，不如请对方打开最近一次改版，指出一处放心批量修改的颜色、一处亲自检查的颜色，以及一处最后决定不改的颜色。再问他当时看了什么才敢做决定。那份材料可能是团队规范，也可能是项目负责人在评审会上随口补充的一句话。两者对自动化设计的意义很不一样。</p>
+<h2 id="section-2">二、把自动化程度画在每一步上</h2>
+<p>2000 年，Parasuraman、Sheridan 和 Wickens 在<a target="_blank" rel="noopener noreferrer" href="https://www.cs.uml.edu/~holly/91.550/papers/sheridan-autonomy.pdf">人类与自动化系统交互的类型与等级模型</a>中，区分了信息获取、信息分析、决策与行动选择、行动执行四类功能。每一类都可以采用不同程度的自动化。评估分工时，要考虑人的表现如何变化，也要看自动化是否可靠、决定出错的后果有多大。</p>
+<p>用这个模型重新拆一次链接颜色的任务。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>可以交给系统的工作</th>
+<th>人在什么条件下参与</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>获取信息</td>
+<td>找出链接出现的位置，收集背景和不同状态</td>
+<td>补充工具未能访问的页面或样例</td>
+</tr>
+<tr>
+<td>分析信息</td>
+<td>按用途归类，找出在深底上难以辨认的组合</td>
+<td>处理分类矛盾，确认哪些内容必须保持原貌</td>
+</tr>
+<tr>
+<td>选择行动</td>
+<td>生成候选配色，说明各自影响的对象</td>
+<td>在有实际取舍的样张之间决定采用哪一套</td>
+</tr>
+<tr>
+<td>执行动作</td>
+<td>把选定规则应用到同类链接，复查例外</td>
+<td>审查超出约定的部分，决定是否扩大范围</td>
+</tr>
+</tbody></table></div>
+<p>在一场设计评审里，这张表比一条从「手动」滑到「自动」的进度条更有用。设计师很可能希望系统尽量自行查找，谨慎地分类，给出有限的候选方案，选定之后又尽量自行完成替换。把这些期望压成一个「自动化程度 70%」，研发仍然不知道哪一次点击可以去掉。</p>
+<p>还可以反过来试。有人提出，既然最终由人选择，那么获取和分析阶段也应该由人全程参与，以免漏掉资料。请他实际走一遍流程。假如系统每发现一条链接都要求确认，设计师要在大量重复问题中保持警觉。等到真正出现一张混在链接列表里的客户截图时，他可能已经习惯了连续点「下一项」。</p>
+<p>更合算的做法可能是先由系统归类，展示分类依据和覆盖范围，把无法识别、规则冲突的对象单独列出，同时保留查看全部原始对象的入口。这样仍有一个风险，助手可能非常肯定地把一个对象分错了类，它不会出现在「我拿不准」的列表里。设计师还需要能够从已归类的样本里检查依据。稍后再谈这部分界面怎样安排。</p>
+<h3 id="section-3">一个经常被忽略的选择，直接操作还要不要保留？</h3>
+<p>设计师已经选中了某一行链接，只想把它改成旁边那行的颜色。假如颜色选择器就在手边，用吸管点一下即可。改用对话，他需要指明哪一行、哪一个状态、参照哪个对象、只改当前实例还是连同样式一并修改。让助手代为执行这一下，描述成本可能高过动作本身。</p>
+<p>同样的吸管操作重复到二十个页面，问题又变了。此时最费时间的部分是找到所有应该调整的地方，同时避开例外。一个适合验证的方案是保留吸管，让用户先亲手改好一个实例，再问「其他哪些地方也该这样改」。人通过直接操作提供范例，助手找出候选对象，两种输入各自承担最容易说清的部分。</p>
+<p>这个选择与 Eric Horvitz 在<a target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz.pdf">混合主动性交互研究</a>中提出的设计考虑相通。衡量自动服务的价值，要拿它和用户原本就能直接完成的做法比较，并考虑误判和打扰的成本。设计 AI 入口时，把原来的操作一起画在流程图上，往往能发现更合适的起点。</p>
+<h2 id="section-4">三、为什么同一个输入框里，要让用户选择询问、计划或执行？</h2>
+<p>在支持相应能力的 VS Code 环境里，用户可以用 Ask 了解现状，用 Plan 调查并整理计划，也可以交给 Agent 动手。具体名称与可用操作会随会话使用的工具环境变化。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/concepts/agents#_choose-what-the-agent-should-do">VS Code 对工作方式的说明</a></p>
+<p>同样围绕作品集，试着读三个请求。</p>
+<ul>
+<li>「为什么作品页上的链接跟首页颜色不一样？」</li>
+<li>「如果统一这两处链接，会牵涉哪些页面？先列出来。」</li>
+<li>「采用刚才确认的方案，修改两处链接，生成本地预览。」</li>
+</ul>
+<p>第一句需要一个解释，最好能指回具体位置。第二句需要一份能够修改的约定。第三句需要一个可以检查的结果。如果把它们都做成同样的聊天回复，用户每读完一段就得再猜一次，眼前这段话是建议、承诺，还是已经发生的事实。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-task-allocation/plan-agent-sample.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-task-allocation/plan-agent-sample.png" alt="VS Code 的计划示例列出移除活动页的三个步骤，另列导航间距问题，底部可开始实施或在编辑器中打开" width="2035" height="1103" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 2　同一份计划里，操作步骤和未决定的问题分成两组。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_105#_plan-agent">Microsoft，VS Code 1.105 的 Plan 示例</a>。 <a href="assets/article-media/vscode-agent-task-allocation/plan-agent-sample.png">查看原尺寸</a></figcaption></figure>
+
+<p>图中的任务是移除网站的活动页面。即使没有写过代码，也可以理解前三步的关系。先从导航拿掉入口，接着删除对应的页面文件，再删除目录。下面单列了一个问题。少了一个导航项，其余项目的间距或顺序是否也要调整？</p>
+<p>这个问题看上去很小，却说明计划可以发挥一种容易被忽略的作用。删除页面的技术步骤已经可以写清楚，移除后网站应该呈现怎样的节奏，仍需要知道设计者的意图。把它独立放在步骤后面，用户有机会只针对这一处分歧回答。</p>
+<p>不过，仔细读这一页，还可以发现一个比间距更值得确认的分歧。产品负责人说「把活动页撤掉」，可能只希望撤下导航入口，让已经拿到活动链接的人继续访问。计划里连页面文件都要删除。如果把评审时间全部花在最后那个显式提问上，最有后果的决定反而会藏在第二步里。</p>
+<p>因此，界面上的「待确认事项」值得分成两类。第一类是系统明确知道还没有答案的问题。第二类是系统已经选了一个答案，但选错会导致大面积返工的假设。做设计评审时，拿铅笔把所有会改变对外行为的动词圈起来，常能在步骤列表里发现第二类。</p>
+<h3 id="section-5">一份计划应该详细到什么程度？</h3>
+<p>把刚才的任务写成「调整导航、处理资源、验证结果」，过程听起来很清晰，用户仍然无法判断旧链接能否打开。把所有路径、行号和内部操作都列出来，决定又淹没在执行细节里。</p>
+<p>一份便于评审的计划，可以先写「旧链接将无法再打开」，再提供对应的删除步骤和文件。若产品确实需要保留旧链接，人可以在代价很低的时候改口。这个顺序对作品集同样有用。「保留客户截图原色，只调整外框」比「处理媒体资源」更容易让人及时指出错误。</p>
+<p>对于单个标题错别字，若用户已明确选中文字、替换结果一眼可查、能原地撤销，就没有必要要求他先读计划。计划环节值不值得存在，可以看它是否让一项有后果的分歧提前暴露。</p>
+<h2 id="section-6">四、同意这个方案，是否意味着现在就动手？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-task-allocation/continue-in-planmode.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-task-allocation/continue-in-planmode.png" alt="VS Code 计划下方的 Start Implementation 旁展开菜单，显示后台继续和云端继续，旁边还有 Open in Editor" width="846" height="394" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 3　开始实施旁的下拉菜单给出后台和云端两个去向。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_107#_continue-tasks-in-background-or-cloud-agents">Microsoft，VS Code 1.107 的任务接续界面</a>。 <a href="assets/article-media/vscode-agent-task-allocation/continue-in-planmode.png">查看原尺寸</a></figcaption></figure>
+
+<p>图 2 把继续编辑计划和开始执行分开。图 3 又在开始执行旁增加了一个问题，由哪个环境接手？这两张版本截图记录了当时的入口。读今天的 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/planning#_implement-or-save-the-plan">Copilot 计划审查说明</a>，还能看到另一个对设计很有启发的分法。在提供相应操作的会话中，用户可以只批准计划，也可以批准并开始实施。</p>
+<p>为什么值得给「只批准计划」留一个位置？想象周三的评审已经同意链接采用新颜色，但品牌团队周四才交付最终标志。如果此刻只有「开始」与「取消」，负责人要么让助手在缺少资源的条件下开工，要么把已经谈妥的方案留成看不出结论的草稿。一个独立的批准状态，保留了这次会议已经完成的工作。</p>
+<p>同一份文档还说明，在相应的计划审查卡中，尚未提交的反馈会使批准操作暂不可用，直到用户发送或清除反馈。<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/planning#_review-and-refine-the-plan">计划的审阅与修订</a></p>
+<p>这一处控件状态比新增一句「请认真核对」更有用。用户已经写下「客户图片不能改」，从自己的角度看，这个决定已经表达过。系统却可能还只把它存成没有送出去的批注。若此时仍然可以批准，双方认可的实际上是两个版本。把禁用原因指向那条未提交的批注，用户就能知道该做什么，也知道系统究竟收到过什么。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-task-allocation/chat-approve-tool.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-task-allocation/chat-approve-tool.png" alt="VS Code 正在询问是否安装 rust-analyzer 扩展及依赖项，允许按钮的菜单列出本次会话、工作区等范围" width="500" height="288" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 4　上方解释动作，展开菜单后选择允许范围。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/approvals#_tool-approval">Microsoft，VS Code 工具操作审批</a>。 <a href="assets/article-media/vscode-agent-task-allocation/chat-approve-tool.png">查看原尺寸</a></figcaption></figure>
+
+<p>这一次，用户面对的是安装扩展及其依赖项。就算他完全认可原来的工作计划，也仍有理由跳过这一项操作。例如他只需要一份研究报告，不希望为了这次调查改动长期使用的工作环境。</p>
+<p>把这几张图放在一起，可以在一张设计稿上标出四个问题。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户在决定什么</th>
+<th>作决定时要看见什么</th>
+<th>决定之后的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>方案是否符合目标</td>
+<td>范围、例外、未解决意见</td>
+<td>留下一份已认可的计划</td>
+</tr>
+<tr>
+<td>是否现在开始</td>
+<td>缺少的材料、开始后会发生什么</td>
+<td>保持待执行或进入执行</td>
+</tr>
+<tr>
+<td>从哪里开始工作</td>
+<td>当前版本、未提交修改、目标环境</td>
+<td>确认助手拿到哪份材料</td>
+</tr>
+<tr>
+<td>能否做某个具体动作</td>
+<td>对象、后果、允许范围</td>
+<td>允许、跳过或另选办法</td>
+</tr>
+</tbody></table></div>
+<p>四个问题不必换成四个弹窗。一个低成本、可撤销的任务，几个答案可能已经由当前选区和既有设置明确给出。需要拆开的，是那些用户完全可能给出不同答案的决定。评审一个合并按钮时，可以让同事试着补完一句话，「我同意前半件事，但现在不愿意做后半件事，因为……」。能轻松举出常见场景，就该检查界面有没有留下这条路径。</p>
+<h2 id="section-7">五、人想插手时，先弄清他要改变哪一段工作</h2>
+<p>助手正在为首页、列表页、作品详情页生成深色预览。设计师在旁边看见一张作品图的白色背景消失了，立刻补了一句「别动作品图」。</p>
+<p>如果这句话排在所有任务的末尾，助手可能先处理完剩下二十张图，再开始修复。如果一收到新消息就中断当前任务，换成「做完顺便告诉我改了多少页」，又会平白打断一项原本进行得很顺利的工作。</p>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-task-allocation/copilot-cli-steering.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-task-allocation/copilot-cli-steering.png" alt="VS Code 的发送菜单里有 Stop and Send、Add to Queue 和 Steer with Message，输入框里正在补充文档更新要求" width="648" height="212" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 5　同一个输入框，发送时可以选择怎样影响正在进行的任务。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/updates/v1_112#_message-steering-and-queueing-in-copilot-cli">Microsoft，VS Code 1.112 的 Copilot CLI 消息控制</a>。 <a href="assets/article-media/vscode-agent-task-allocation/copilot-cli-steering.png">查看原尺寸</a></figcaption></figure>
+
+<p>看图中输入框的那句话，大意是「也更新现有文档」。这句话很适合排队。当前工作完成以后，助手才有一份相对稳定的结果可以写进说明。若用户补充的是「刚才发错了项目」，就应尽快停止原来的请求。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/chat/chat-overview#_send-messages-while-a-request-is-running">VS Code 对三种发送方式的说明</a>还区分了一个容易被忽略的时刻。加入队列，会等当前回复结束。引导当前任务调整方向，会让正在进行的工具操作结束后交出控制，再处理新消息。停止并发送，会取消当前请求并立即发送新消息。已经完成的修改仍然存在。</p>
+<p>这三项的难点在于，用户熟悉自己说的内容，却很难知道助手正做到哪一步。对于「别动作品图」，最重要的信息是它有没有开始改图，还有没有机会拦下下一张。下拉菜单能表达用户希望改变什么，执行中的反馈还要交代这次改变从哪里生效。</p>
+<h3 id="section-8">把「已收到」和「已经停下」分别画出来</h3>
+<p>以下是围绕作品集的设计推演。假设产品能获知处理队列、当前处理对象和写入结果，一条纠正要求可能经历三个时刻。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>可据实显示的反馈</th>
+<th>用户下一步能做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>指令送达，当前图片仍在写入</td>
+<td>已收到。正在完成第 3 张图的处理</td>
+<td>等待当前操作结束，查看影响范围</td>
+</tr>
+<tr>
+<td>不再启动下一张</td>
+<td>图片处理已停。前 3 张已改，余下 17 张未动</td>
+<td>检查前三张、恢复原图或保留个别结果</td>
+</tr>
+<tr>
+<td>用户选定恢复，原图已核对</td>
+<td>已恢复 3 张原图。后续仅调整图片外框</td>
+<td>继续处理页面，或查看恢复记录</td>
+</tr>
+</tbody></table></div>
+<p>这三行有实现条件。若后台只能整批提交，界面就无法诚实地承诺在第三张之后停下。团队有两个方向可以比较。一是把执行单位拆小，增加中途检查点。二是保持整批处理，先输出到独立副本，用户可以放弃该副本，原图不受影响。前者适合每处理一个对象都需要可见结果、用户可能连续干预的任务。后者适合结果容易整批重做、用户只关心最终版本的任务。</p>
+<p>这会改变原型的内容。只画按钮从「停止」变成「已停止」，很难暴露问题。把停止请求发出以后、最后一次写入完成以前的那张界面也画出来，再问研发，此刻还能执行哪些动作？用户是否能够立即开始手动修改？一旦答案是还有旧结果可能落到文件里，就不能让用户误以为编辑权已经安全交还。</p>
+<h3 id="section-9">为什么「这个页面我自己来」比停止更难？</h3>
+<p>作品集里有一页展示客户的夜间摄影项目。设计师想保留浅色说明区域，亲自调整周围留白，其他页面仍由助手继续。最容易想到的做法是在页面列表里取消勾选这一页。</p>
+<p>问题在于，页面的底色可能来自全站共用的一条样式。助手即使从未打开这张页面，只要它继续修改公共样式，被排除的页面仍会变色。这里有两种截然不同的承诺。「不直接编辑这份文件」可以靠限制写入路径实现。「这一页最后看起来不变」还得检查它依赖的公共样式、组件和资源。</p>
+<p>如果产品只具备第一种能力，入口应该写明「排除文件」，连带影响需要另外说明。如果产品承诺保留页面效果，方案中就要给出验证办法，例如分别生成前后预览，检查这个页面在约定的宽度和状态下是否改变。遇到共用样式无法分离的情况，应让用户决定保留例外、接受联动或暂缓这部分工作。</p>
+<p>假如大多数交接都需要把整个网站停下来，只为了让设计师改一处留白，那么应该追查的还有任务怎样拆分、修改结果怎样合并。一个功能丰富的接管面板，也无法替一套不支持独立修改的执行方式兑现承诺。</p>
+<h2 id="section-10">六、用户接到的是一堆文件，还是一组能判断的变化？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-task-allocation/agents-window-changes.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-task-allocation/agents-window-changes.png" alt="VS Code Agents 窗口左侧是个人作品集的修改说明，右侧 Changes 面板对照姓名从 Alex Morgan 改为 Jane Doe 的位置" width="1938" height="1099" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 6　从左侧的一句反馈，到右侧一个文件里的多处姓名修改。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/agents-window#_inspect-workspace-files-and-changes">Microsoft，Agents 窗口中的文件和变更</a>。 <a href="assets/article-media/vscode-agent-task-allocation/agents-window-changes.png">查看原尺寸</a></figcaption></figure>
+
+<p>这张截图的任务恰好也与个人作品集有关。左侧说明姓名已统一更新，连同首字母和邮箱一起处理。右侧能看见网页描述和浏览器标题里的名字从 Alex Morgan 改为 Jane Doe。上方显示本轮改动了一个文件，增加七行、删除七行。</p>
+<p>站在接手者的角度，哪一条最值得检查？</p>
+<p>姓名出现在标题与简介里，通常应该指向同一个人。邮箱却可能是工作室的公共地址。即使名字变了，邮箱也未必跟着改。仅凭截图无法判断示例里的邮箱应不应该更新，恰好可以用来说明为什么要保留追问入口。助手在总结中写出的「还顺便改了什么」，有时比主任务更值得先看。</p>
+<p>在这个例子里，一个文件装下了多个决定。回到深色主题，关系可能正好反过来。一个「普通链接在深底上使用浅蓝」的决定，分布在样式定义、组件、演示页、测试文件里。把所有文件按字母顺序交给设计师，他要自己把零散修改重新拼成一个设计决定。</p>
+<p><strong>执行时按文件划分很自然。验收时，用户更关心自己同意过的那条规则到底作用到了哪里。</strong> 文件和决定之间常常是多对多的关系。要减少检查工作，得让用户能够沿着这两种关系来回查。</p>
+<h3 id="section-11">以一条规则为起点，如何组织结果页？</h3>
+<p>假设任务已经生成了三十份文件修改。先保留原有的文件视图，再给设计评审增加一种按修改目的查看的方式。以下表格演示同一批结果在不同层次上需要回答的问题。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>第一眼要判断的事</th>
+<th>对应的展开材料</th>
+<th>值得提供的操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原文和页面结构是否保持</td>
+<td>文字对照、结构检查范围、未检查页面</td>
+<td>定位差异，退回无关改动</td>
+</tr>
+<tr>
+<td>普通链接是否遵循所选规则</td>
+<td>代表性页面的前后效果、状态及来源</td>
+<td>查看所有同类对象，单独排除例外</td>
+</tr>
+<tr>
+<td>标志是否使用指定深底版本</td>
+<td>资源名称、来源及实际展示位置</td>
+<td>换回指定资源，检查其他引用</td>
+</tr>
+<tr>
+<td>哪些地方仍需人决定</td>
+<td>暂未分类的插图、样式相互覆盖的位置</td>
+<td>指定处理办法、交由他人核对或留待处理</td>
+</tr>
+</tbody></table></div>
+<p>要让第一行可信，必须先说明系统拿什么作了对照。如果只检查了网站首页的可见文字，结果就应写「首页文字未变化」。若工具只能拿到文件的修改行数，它无法据此判断页面结构是否保持。这个限制会进一步影响界面上的默认排序。尚未核对的对象要有独立位置，不能因为系统没有报错，就把它们放进已通过的折叠组。</p>
+<p>同时保留另一个方向的路径。用户从「保留客户图片」进入，应该能查到有关文件。研发从一个被修改的公共组件进入，也应该能查到这次调整涉及哪些页面。要做到后一件事，系统需要有可靠的关联信息。缺少这层数据时，可以先用可点击的引用位置和抽样预览，明确哪些影响尚待检查。不要把助手生成的一段摘要当成完整的依赖清单。</p>
+<h2 id="section-12">七、允许逐项检查，为什么还可能没有减轻用户负担？</h2>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-task-allocation/per-change-controls.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-task-allocation/per-change-controls.png" alt="VS Code 编辑器显示一段红绿差异，旁边有 Keep、Undo，底部还有当前改动的位置与上下箭头" width="936" height="790" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 7　忽略代码内容，观察紧贴修改处的按钮与底部导航。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/learn/foundations/reviewing-and-controlling-agent-changes#_per-change-controls">Microsoft，逐处审查修改的操作示例</a>。 <a href="assets/article-media/vscode-agent-task-allocation/per-change-controls.png">查看原尺寸</a></figcaption></figure>
+
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-task-allocation/keep-all.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-task-allocation/keep-all.png" alt="聊天输入区上方的一行显示一个文件已修改，鼠标悬停 Keep 时提示 Keep All Edits" width="1560" height="460" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 8　同样的 Keep 放在汇总行上，悬停提示补充了 All Edits。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/learn/foundations/reviewing-and-controlling-agent-changes#_accept-all-or-undo-all">Microsoft，批量保留与撤销的操作示例</a>。 <a href="assets/article-media/vscode-agent-task-allocation/keep-all.png">查看原尺寸</a></figcaption></figure>
+
+<p>把两张图放在一起看。图 7 里，用户看着一段差异作决定。图 8 里，按钮放在统计行的末端，作用范围扩大了。在图示只有一个文件的情况下，两种操作的结果可能正好相同。平时只改一个文件的用户，第一次面对几十份修改时，才会发现自己习惯点的位置能决定整批结果。</p>
+<p>这给组件规范留下了一个很具体的问题。如果控件的位置足以表达作用对象，短标签可以减少干扰。当界面收窄、文件列表折叠、用户通过键盘跳到操作区时，原来的空间线索还有多少？对于批量动作，可以测试在可见标签和无障碍名称里明确写出对象或数量。选中三项时用「保留所选 3 项」，全部可处理时用「保留全部 12 项」。如果有筛选条件，再核对「全部」是可见的十二项，还是连同隐藏项在内的三十项。</p>
+<p>还有一个很容易误读的细节。看到 Keep，有人会以为点击之后修改才开始生效。图 7、8 所在的入门课程也把接受描述成保存的前提。微软的专项文档对编辑器里的工作集给出了不同说明。两张图可以帮助辨认控件，要判断磁盘上是哪一版，还得核对所用会话的实际保存机制。</p>
+<p>按 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/review-code-edits#_review-pending-edits-with-the-working-set">VS Code 编辑器工作集的说明</a>，在支持这一机制的会话中，待审修改已经保存在磁盘上，运行项目时就会用到。Keep 表示保留这些修改并解除待审状态，仍需另行处理版本提交。工作集只追踪受支持编辑工具的修改，脚本或终端产生的其他变化还要通过别的途径核对。</p>
+<p>如果用这样的工作方式做深色预览，设计师可以先运行网站，看到实际效果，再决定是否保留。与此同时，另一个同事看到这份预览时，也可能误以为颜色已经通过评审。产品需要在预览与审查之间保持一致的版本说明。文件已经变化、可以运行、已经审阅、已正式发布，是同一份成果上的几件事。</p>
+<h3 id="section-13">谁来检查助手没有列出来的内容？</h3>
+<p>设想一次评审中，助手列出的十二处差异全部正确。设计师逐一检查完毕，第二天才有人发现，搜索没有结果时出现的空页面仍然是白色。昨天的差异列表当然找不到它，因为助手根本没有改过它。</p>
+<p>只审查发生了变化的对象，发现不了本来应该变化、却没有发生变化的对象。多一个「检查全部修改」按钮也填不上这个缺口。需要的另一份材料，是开始前约定要覆盖的对象清单。</p>
+<p>Skitka、Mosier 和 Burdick 在一项<a target="_blank" rel="noopener noreferrer" href="https://www.sciencedirect.com/science/article/abs/pii/S1071581999902525">模拟飞行任务的自动化偏误研究</a>中观察了两种错误。一种是辅助系统没有提示，参与者漏掉了应当发现的事件。另一种是有相反的可靠信息，参与者仍采纳了系统的错误建议。研究情境和编辑器不同，但这两种错误可以直接用来设计两道走查题。</p>
+<p>第一道，故意漏掉一个需求中明确提及、结果列表里却完全没有出现的页面。看评审者能否从原任务清单找到它。第二道，保留一个清楚的冲突。例如要求原样展示的客户截图被助手建议整体调暗，评审者能否从建议旁边找回原规则，拒绝这一项？</p>
+<p>两种失败要用不同的设计办法修。第一种需要提供独立于变更清单的覆盖证据。第二种要让建议与原始约束可以直接比较。如果评审页只增加一个统一的警告「AI 可能出错」，用户仍然不知道该去哪里查。</p>
+<h2 id="section-14">八、最需要人接管的时候，人可能最不了解现场</h2>
+<p>Lisanne Bainbridge 在 1983 年的<a target="_blank" rel="noopener noreferrer" href="https://www.sciencedirect.com/science/article/pii/0005109883900468">《自动化的反讽》</a>里讨论了工业自动化中的一个困难。系统承担了大部分常规工作，把异常留给操作员。日常参与减少以后，操作员要在异常时刻迅速理解状态、采取恰当行动，反而更难。</p>
+<p>把这个问题放回编辑器。助手工作半小时后报告「部分样式发生冲突，需要手动处理」。用户面前有一个跳转按钮，点开就是第 486 行代码。这个落点对刚刚逐行参与修改的人可能很有用。对离开半小时、只记得自己要做深色主题的设计师来说，他还缺几项更早的信息。</p>
+<p>他想知道刚才那个需要亲自处理的摄影页面是否被改过。影响它的是局部底色，还是全站样式？现在还能不能动手？自己手工调好之后，助手会不会再把它改掉？</p>
+<p>一份可以据实生成的交接说明，最好能短到让人一眼看完，又给判断留出材料。下面是一份供评审用的文案样例，假设系统能追踪页面依赖并停止对相关范围的写入。</p>
+<blockquote>
+<p>摄影项目页仍在跟随全站深色背景，和「此页保留浅底」的约定冲突。页面本身没有改动。<br>已暂停修改这页和它引用的背景样式，其他页面的检查仍在继续。<br>可以比较两版预览，或从共用背景样式开始调整。改好后，重新检查这页和同样使用该样式的页面。</p>
+</blockquote>
+<p>第一行把用户带回原始意图。第二行说明哪些地方现在能安全地改。第三行给出局部工作的起点和结束条件。如果系统还在写入，第二行必须换成实际状态。一个看上去很清楚的接管按钮，无法代替执行端真的停止写入。</p>
+<h3 id="section-15">人改完以后，怎样把工作交回去？</h3>
+<p>设计师把背景改成米白色，现在点「继续」。助手应该继续刚才未做完的步骤，还是用最新的文件重做一遍？这里最容易出错的部分是，原计划和人刚做的决定已经不一致。</p>
+<p>一种较轻的处理办法，是在继续前比较暂停时与当前版本。只要发现共用背景样式发生变化，就列出受影响的检查项，明确保留人工修改，从需要重新核对的那一步开始。若助手仍持有一份旧的待写入结果，应先判断它能否安全应用。不能确认时，把差异交给用户，避免上一次计算出的值覆盖刚完成的手工调整。</p>
+<p>VS Code 的 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/review-code-edits#_review-changes-in-the-agents-window">Agents 窗口审阅机制</a>提供了一个真实参照。在相应的分支变更列表里，用户能标记一个文件已经看过。之后只要人或助手再次改动该文件，审阅状态就会被清除。这个细节表达了一条可迁移的规则，<strong>审阅结论只对当时看过的内容有效。</strong> 将来如果产品要支持按页面验收，还要考虑文件没变、公共依赖却变了的情况。</p>
+<h3 id="section-16">撤销一处、退回上一步、恢复整轮任务</h3>
+<figure style="margin:1.5em 0"><a href="assets/article-media/vscode-agent-task-allocation/chat-restore-checkpoint.png" target="_blank" rel="noopener noreferrer"><img src="assets/article-media/vscode-agent-task-allocation/chat-restore-checkpoint.png" alt="VS Code 在早先的请求上方提供 Restore Checkpoint，提示会把工作区和聊天恢复到这一点，下方列出两个已改文件" width="679" height="624" style="display:block;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>图 9　恢复入口挂在先前的请求上，区别于图 7 紧贴一处差异的 Undo。来自 <a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/agents/run/review-code-edits#_restore-a-checkpoint">Microsoft，VS Code 恢复检查点说明</a>。 <a href="assets/article-media/vscode-agent-task-allocation/chat-restore-checkpoint.png">查看原尺寸</a></figcaption></figure>
+
+<p>设计师只想让摄影页恢复原底色，保留其余页面的修改，适合从局部差异处理。若整轮工作一开始就选错了项目版本，逐个文件撤销会很吃力，这时才有理由沿对话历史退回某次请求之前。</p>
+<p>在支持检查点的会话中，恢复会涉及受影响的工作区文件和相应的对话历史。已经执行的外部命令、发出的网络请求以及远端部署等并不会因为恢复检查点自动倒回去。若人工调整发生在检查点之后，回退前还要查清这些工作会受到什么影响。</p>
+<p>因此，在设计恢复操作时，把将要保留的成果也写出来。比如用户先改了摄影页，再委托助手处理列表页，恢复说明里最有用的一句话很可能是「是否保留你刚调整的摄影页」。只有在产品能判断这两批改动的关系时，界面才有条件给出确定答案。</p>
+<h2 id="section-17">九、从 Waze 看，系统什么时候有理由重新提议？</h2>
+<p>假设两个人都在去机场。前方路况变化，换一条路可以早到八分钟。第一个人只关心赶上航班。第二个人约了同事在原路线途中会合，地点还没有设成途经点。对第二个人而言，原路上的一个位置本来就是旅程目标的一部分，只是系统不知道。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://support.google.com/waze/answer/6262424?hl=en">Waze 的备选路线说明</a>介绍了出发前查看其他路线的入口，也提到途中系统可能提出换路建议，用户可以接受或继续原路线。八分钟和途中会合是用来比较两种意图的假设。</p>
+<p>这里最有价值的区分，是「重新计算」与「改变正在执行的计划」。交通状况发生变化，系统有能力持续更新估计。用户已经选过一条路线，重新计算依然有用。至于新结果是否值得采用，还取决于这条路线承担了哪些系统看不到的约束。</p>
+<p>回到深色模式。设计师已经选了浅蓝色。在其余页面检查时，助手发现浅蓝色放在一张淡黄色图片上很难辨认。此时有三种处理方式。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>它默认了什么</th>
+<th>什么情况下成立</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>所有链接重新选色</td>
+<td>之前选定的规则整体有问题</td>
+<td>问题在多类常见背景上重复出现</td>
+</tr>
+<tr>
+<td>单独处理图片上的链接</td>
+<td>大部分页面的规则仍成立</td>
+<td>受影响的对象可以稳定识别，局部调整可独立验证</td>
+</tr>
+<tr>
+<td>把图片上的文字移出画面</td>
+<td>允许改变页面结构</td>
+<td>得到修改结构的明确同意，并核对响应式布局</td>
+</tr>
+</tbody></table></div>
+<p>第三种方案也许最容易保证文字始终清楚，却越过了用户要求保留页面结构的约定。系统可以把这个权衡提出来，不能用「效果更好」自动替代用户原来的限制。</p>
+<p>如果助手每发现一个例外都重新询问整套方案，用户相当于一次次重新规划旅程。一个更有用的问题是「有两处链接位于图片上，其余页面已通过检查。只为这两处增加深色衬底，还是保留原样等你处理？」数量、范围、检查结论都必须有事实依据。将分歧缩小到这一次新出现的条件，用户便能保留已经花时间作出的选择。</p>
+<h2 id="section-18">十、拿到「增加 AI 一键生成」的需求，设计师可以怎样开展工作？</h2>
+<p>以下把前面的分析整理成七步。换一个常见的设计需求来试，团队想为一组已经定稿的活动海报增加「一键生成多尺寸物料」。同一个活动要用在横幅、方图和竖屏，一张主视觉里有人像、商品、活动时间、价格说明和品牌标志。设计师手上有模板，也有过去被退回的版本。</p>
+<h3 id="section-19">第一步，跟着一次原有工作走到底</h3>
+<p>先请负责出图的人打开上次交付的文件，用其中一张方图演示他通常怎样做。记录哪些动作看得见，哪些只在他停下来比较时发生。复制画板、调整尺寸、导出文件容易被记录。放大包装上的字、把日期与活动单对照、换回未经裁切的商品照片，则更容易被当成个人习惯略过去。</p>
+<p>尤其值得问的是「上次退回时，对方第一眼发现了什么？」如果原来一半时间花在找对素材、核对日期和重新导出出错的尺寸，单纯缩短排版时间，实际价值就有上限。起点和终点可以写成「拿到确认过的主视觉和活动单」至「三种尺寸均符合投放要求」。把中间出现第一张漂亮预览的时刻单独记录。</p>
+<h3 id="section-20">第二步，找出决定和动作之间的关系</h3>
+<p>把「移动人物」拆开。检测人脸位置、判断人物朝向、决定留白放在哪边、把人物移到对应位置、核对没有挡住价格，是五件不同的事。检测与移动可以高度自动化，判断留白还要结合文字方向和构图。若团队已有固定模板，留白位置也可以由规则给出。</p>
+<p>这一步的产物可以很小。为每一项工作各记一条「谁知道正确答案」「谁能可靠执行」「谁能发现做错了」。例如活动日期应以确认过的活动单为准，读取和填入可以由工具做，复核时仍要提供原单链接。原单和主视觉日期冲突时，负责活动的人比排版助手更有资格决定采用哪个。</p>
+<h3 id="section-21">第三步，填一张人机分工与自动化程度评估表</h3>
+<p>下面是一份可以直接复制到评审文档里的表。中列是示例，实际项目可以换成自己的证据。每一行最好都能改变一项具体的交互决定。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>评估维度</th>
+<th>海报任务中的证据</th>
+<th>据此调整的设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>规则明确性</td>
+<td>有正式的三套尺寸规格</td>
+<td>直接生成画板，允许查看所用规格</td>
+</tr>
+<tr>
+<td>信息完整性</td>
+<td>活动单与旧稿日期不同</td>
+<td>标出冲突来源，暂缓填入正式日期</td>
+</tr>
+<tr>
+<td>结果可预测性</td>
+<td>横幅的人像裁切容易切到手持商品</td>
+<td>先给裁切预览，保留调整焦点</td>
+</tr>
+<tr>
+<td>错误成本</td>
+<td>价格脚注缺失会导致物料被退回</td>
+<td>独立检查脚注，未检查时保留待核状态</td>
+</tr>
+<tr>
+<td>可恢复性</td>
+<td>副本能放弃，覆盖唯一原稿很难恢复</td>
+<td>默认生成副本，覆盖单独处理</td>
+</tr>
+<tr>
+<td>检查成本</td>
+<td>逐张打开大图很慢</td>
+<td>并排展示同一段价格与日期，保留原尺寸查看</td>
+</tr>
+<tr>
+<td>个体差异</td>
+<td>不同品牌对留白和人物比例要求不同</td>
+<td>允许选择项目模板，记清采用哪一版</td>
+</tr>
+<tr>
+<td>时间要求</td>
+<td>当晚需交方图，横幅尚待补图</td>
+<td>允许分批验收和导出，单项缺料不拖住全部</td>
+</tr>
+</tbody></table></div>
+<p>不要急着给八项各打五分再求平均。尺寸准确、速度快、颜色统一，都不能抵消价格引用错误。先把不能出错、没有材料就无法决定的事项单列，再比较可选方案节省了哪些劳动。这样更容易解释为什么同一组物料里，两张可以直接生成，一张需要先给候选布局。</p>
+<h3 id="section-22">第四步，选定协作方式，保留改变分工的条件</h3>
+<p>下面六种方式是为项目讨论归纳的交互选择，与前面的四类自动化功能分属两个维度。四类功能帮助拆任务，六种方式帮助决定这一段流程怎样让人参与。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>协作方式</th>
+<th>在物料制作中的用法</th>
+<th>何时改变方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人工操作</td>
+<td>设计师直接拖动人物</td>
+<td>位置确认后，可让工具用于相似画板</td>
+</tr>
+<tr>
+<td>AI 建议</td>
+<td>找出可能被裁掉的商品区域</td>
+<td>候选范围不对时允许自行框选</td>
+</tr>
+<tr>
+<td>AI 起草</td>
+<td>先排两份有明显差异的横幅</td>
+<td>选定构图后再批量套用</td>
+</tr>
+<tr>
+<td>确认后执行</td>
+<td>展示受影响画板，再统一替换日期</td>
+<td>活动单有新版本时重新核对</td>
+</tr>
+<tr>
+<td>自动执行</td>
+<td>按已选规格生成副本并检查尺寸</td>
+<td>遇到未知尺寸转为待处理</td>
+</tr>
+<tr>
+<td>持续委托</td>
+<td>每次新增物料都检查必填说明</td>
+<td>规则更新或委托结束后重新确定范围</td>
+</tr>
+</tbody></table></div>
+<p>这六种方式可以同时存在。例如尺寸检查持续运行，人物位置由人手工调整，日期等待确认。把它们组织成一个全局「智能模式」开关，用户很难只关掉自动排版，留下有用的校验。</p>
+<h3 id="section-23">第五步，把分工落实到界面布局</h3>
+<p>设计稿先画三张关键画面。第一张让人确认素材和规格，活动单版本与目标尺寸应靠近开始按钮。第二张让人比较构图，候选画板使用相同缩放比例，位置和裁切工具靠近当前画板。第三张用于批量验收，把跨画板不允许变化的价格、日期和脚注放到同一视线范围内。</p>
+<p>为什么不能把三张画面合成一个布满属性的工作台？可以合，但要检查用户在不同阶段拿什么作参照。比较构图时，需要整幅看人物与文字的关系。核对脚注时，需要把不同尺寸中很小的一行字并排放大。持续把三个整幅画板缩到一屏，形式上获得了总览，最需要核对的细节却读不清。即使只有一个页面，也需要两种不同的查看方式。</p>
+<p>这会具体影响操作位置。作用于全部尺寸的「重新套用模板」应与范围选择放在一起。只改横幅人像的「重新裁切」应跟随横幅。个人调整尚未保留时，批量重排入口旁应能看见将受影响的人工调整。位置、文案和确认时机，都可以从谁在控制哪部分工作推导出来。</p>
+<h3 id="section-24">第六步，在原型中安排四次交接</h3>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>交接情境</th>
+<th>要让参与者完成的事</th>
+<th>验收时观察什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人主动接管</td>
+<td>拿回横幅，自己改构图</td>
+<td>能否只拿回一张，知道其他两张是否继续</td>
+</tr>
+<tr>
+<td>AI 请求介入</td>
+<td>处理活动日期冲突</td>
+<td>能否查到两个来源，允许暂不决定</td>
+</tr>
+<tr>
+<td>人完成后交回</td>
+<td>保留刚调好的人像，继续生成其他规格</td>
+<td>能否说清哪些变化会保留，实际结果是否一致</td>
+</tr>
+<tr>
+<td>执行失败</td>
+<td>单独重做导出失败的竖图</td>
+<td>已完成的两张是否仍可用，会不会重复交付</td>
+</tr>
+</tbody></table></div>
+<p>还要安排一次看似多余的操作。用户接管以后什么也没改，直接交回。若产品把「进入过编辑」都当成人工定稿，就会留下大量莫名其妙的锁定状态。若用户确实希望保持原样，则应有独立的「保留当前构图」选择。亲手改过与主动要求保护，分别代表事实和意愿。</p>
+<h3 id="section-25">第七步，规定什么样的结果才算提高了效率</h3>
+<p>在原型评审记录上加两列，「人还花了多少时间」和「还有哪些错误必须由人发现」。把每次任务最后一次返工也算进去。若一键生成省下五分钟，却把价格校对从一次扩大到十个彼此独立的副本，那么下一步更值得做的可能是让各尺寸引用同一份已确认的价格信息。这样减少了出错机会，也减少了用户需要独立作出的判断。</p>
+<p>这张表还可以直接用于安排首版范围。先做固定规格副本、信息来源标记和单张重做，观察这些能力是否减少返工。等团队能说清哪些构图条件反复成立，再决定是否值得增加自动排版。设计师可以据此向产品和研发说明，为什么第一版愿意自动做某几件事，却保留另一件事给人亲手完成。</p>
+<h2 id="section-26">十一、三十秒生成，最后省了谁的时间？</h2>
+<p>假设过去一名设计师用三十分钟完成一项修改，包含检查并达到可交付状态。引入 AI 后，生成只需要三十秒。设计师用了十分钟整理输入，十五分钟审查结果，十分钟修复并复核。若这些环节顺序发生，人的直接工作时间已经达到三十五分钟，整体经过三十五分三十秒。</p>
+<p>为便于比较，再看一个等待更久的方案。以下都是演算数字，假定质量要求相同，等待期间无需盯着界面，三个方案均由同一个人完成。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>时间构成</th>
+<th>手动完成</th>
+<th>快速生成，逐项复核</th>
+<th>先定样例，再批量执行</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人整理输入或确定样例</td>
+<td>计入原工作</td>
+<td>10 分钟</td>
+<td>6 分钟</td>
+</tr>
+<tr>
+<td>系统独立执行</td>
+<td>无</td>
+<td>30 秒</td>
+<td>12 分钟</td>
+</tr>
+<tr>
+<td>人检查、修正与复核</td>
+<td>计入原工作</td>
+<td>25 分钟</td>
+<td>8 分钟</td>
+</tr>
+<tr>
+<td>人直接投入</td>
+<td>30 分钟</td>
+<td>35 分钟</td>
+<td>14 分钟</td>
+</tr>
+<tr>
+<td>从开始到交付</td>
+<td>30 分钟</td>
+<td>35 分 30 秒</td>
+<td>26 分钟</td>
+</tr>
+</tbody></table></div>
+<p>快速生成方案最先拿出了初稿，先定样例的方案最早交出了合格成品。假如批量执行的十二分钟里，助手每隔一分钟都要用户答一次问题，那么「独立执行」这个前提已经失效。哪怕每次只用几秒，人也可能无法在这段时间里开展另一件需要专注的工作。</p>
+<p>还要换一个条件。如果交付必须在十分钟内完成，三个方案都不合格。此时应该讨论能否先交一张已核验的首页，明确剩余页面还没完成。沿用上面的平均数选出最快方案，无法兑现十分钟的约定。</p>
+<p>还可以把同一张表倒过来用。团队如果希望快速生成方案在三十分钟内交付，扣掉十分钟输入和三十秒生成，检查与修复合起来最多只能花十九分三十秒。当前这两项用了二十五分钟，差了五分三十秒。即使把生成压到零秒，也只抢回半分钟。此时值得拿去做原型的，是能帮助设计师更快定位例外、少做重复核对的结果页。</p>
+<h3 id="section-27">怎样把直觉和测量放在一起？</h3>
+<p>METR 在一项<a target="_blank" rel="noopener noreferrer" href="https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf">针对 2025 年初 AI 工具的随机对照研究</a>中，让 16 名熟悉各自开源项目的开发者完成 246 项任务，在任务层面随机决定能否使用当时的 AI 工具。研究估计，允许使用 AI 时，任务完成时间增加了约 19%。参与者在研究后的主观估计却仍然倾向于认为自己变快了。</p>
+<p>这个结果属于特定时期、特定开发者和项目，不能当作今天 VS Code 或设计工具的效率结论。研究团队在<a target="_blank" rel="noopener noreferrer" href="https://metr.org/blog/2026-02-24-uplift-update/">后续实验设计说明</a>中还讨论了另一个困难。越来越多开发者不愿意在没有 AI 的条件下工作，愿意参加比较的人可能已经不能代表原来希望研究的人群。</p>
+<p>对 UI/UX 团队而言，更值得借鉴的是测量方法。保留「我觉得快了多少」这道问题，同时独立记录从接到任务到质量达标的时间。两者出现差异时，回看具体片段。可能是最讨厌的重复劳动少了，用户确实更愿意使用，尽管总耗时没有减少。也可能是生成结果很快出现，后面逐项检查的时间没有被算进印象里。这两种结果对应不同的产品价值。</p>
+<p>可以给团队安排一次小规模的对照走查。准备两套复杂度接近的作品集，各含一张必须保留的客户截图、一条在特殊背景上难读的链接、一个平常不容易打开的空页面。让不同参与者交替使用直接批量生成与先确认一个样例的流程，调换顺序，避免第二次因已经熟悉题目而天然占优。由不知道方案先后的评审者按相同标准检查产物。</p>
+<div class="article-table" role="region" aria-label="文章表格" tabindex="0"><table>
+<thead>
+<tr>
+<th>观察问题</th>
+<th>建议记录</th>
+<th>可能需要修改的地方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务交代得清楚吗</td>
+<td>首次有效执行前，重复解释的内容和耗时</td>
+<td>起始版本、范围、样例选择</td>
+</tr>
+<tr>
+<td>检查是否省力</td>
+<td>找到同类变更和例外所需时间</td>
+<td>结果分组及证据入口</td>
+</tr>
+<tr>
+<td>人能否及时接管</td>
+<td>从提出接管到能安全动手的时间</td>
+<td>停止反馈与对象边界</td>
+</tr>
+<tr>
+<td>人工工作有没有保留</td>
+<td>恢复执行后被覆盖或重复处理的项目</td>
+<td>版本核对及重新执行范围</td>
+</tr>
+<tr>
+<td>交付是否合格</td>
+<td>错改、漏改、未解决问题和最终用时</td>
+<td>覆盖清单、返工路径与分工调整</td>
+</tr>
+</tbody></table></div>
+<p>测试中要刻意保留一个允许参与者改变分工的机会。例如第一张图生成后，用户可以自己调，也可以继续让助手尝试。记录他在哪一次放弃继续描述，改为直接拖动。那一刻往往比事后问「喜欢手动还是自动」更有用，因为可以看到他对哪一部分已经有了明确答案，继续说话还要多花多少工夫。</p>
+<h2 id="section-28">十二、再回到那一处浅蓝色</h2>
+<p>开头那位设计师要交给后台的，其实是一个已经通过比较的决定。浅蓝色用于正文链接，首页的新标题还没有定，客户截图保留原样。如果只能整批复制、移动或跳过，他仍要先把夹在一起的修改分开。</p>
+<p>现在可以给这个需求画一份更具体的方案。让设计师选中那一行已经调好的链接，查看哪些对象将跟随它改变。系统把同类链接列在一起，把背景不同的例外单列，标题保持原样。设计师确认适用范围，让助手生成预览。摄影页需要亲自调整时，他可以拿回这一页，知道哪些共用样式还可能影响它。交回去以后，只重新检查受影响的结果。</p>
+<p>要验证这份方案，可以请设计师再做一次开头那件事。这一次，观察他能否把已经决定的颜色交出去，把还没决定的标题留在手里。然后等他回来，看看他亲自改好的地方还在不在。</p>
+<hr>
+<p><em>图 1 至图 9 均为 Microsoft 的 Visual Studio Code 官方文档、课程及版本记录原图，保留原始标记。各图来自不同版本与会话环境，涉及按钮名称和审查范围时以对应文档为准。作品集改色、海报制作、机场行程与时间表为设计推演，文中引用的研究另附出处。参见 <a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/vscode-docs/blob/main/LICENSE.md">Microsoft 文档许可</a>与 <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>。</em></p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://lipengfei.top/vscode-agent-task-allocation-notes.html">阅读《AI Agent 的人机协作与任务分工设计：选题笔记与分析框架》</a></p>
+</div></article></main>
+<footer class="wrap"><div class="footer-inner"><div class="footer-meta"><span>© 2026 李鹏飞</span><span class="site-established" data-site-age>建站于 <time datetime="2026-09-19">2026.09.19</time></span></div><div class="footer-socials"><a href="https://www.linkedin.com/in/pengfei-li-7ab27b378/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/plwhd" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/li191qq" target="_blank" rel="noopener noreferrer">X (Twitter)</a></div></div></footer><script defer src="assets/site-age.js?v=20261206-zh"></script>
+</body></html>
