@@ -57,7 +57,7 @@ html { scroll-behavior: auto; }
 }
 .topic-options button {
   display: grid;
-  grid-template-columns: 14px auto 1fr auto;
+  grid-template-columns: 14px 1fr auto;
   align-items: center;
   gap: 10px;
   min-height: 44px;
@@ -70,16 +70,6 @@ html { scroll-behavior: auto; }
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-.topic-options .article-category-count { grid-column: 4; }
-.topic-new {
-  justify-self: start;
-  padding: 0 5px;
-  border-radius: 4px;
-  color: #095cba;
-  background: #edf5ff;
-  font-size: 11px;
-  line-height: 18px;
 }
 .topic-options button::before { content: ""; }
 .topic-options button[aria-pressed="true"]::before {

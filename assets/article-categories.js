@@ -48,9 +48,12 @@
   ]);
   let current = defaultCategory;
   const normalize = value => valid.has(value) ? value : defaultCategory;
-  function categoryFromURL() {
-    const url = new URL(location.href);
+  function categoryFromURL(url) {
     const category = url.searchParams.get('category');
+    if (category === 'vscode' && url.searchParams.get('topic') === 'ai') {
+      url.searchParams.set('topic', 'interaction');
+      try { history.replaceState(null, '', url); } catch { /* Optional URL state. */ }
+    }
     const replacement = legacyCategories.get(category);
     if (!valid.has(category) && replacement) {
       url.searchParams.set('category', replacement);
@@ -258,10 +261,12 @@
     if (event.key === 'Enter') input.blur();
   });
   function restore() {
-    const params = new URLSearchParams(location.search);
+    const url = new URL(location.href);
+    const params = url.searchParams;
     input.value = params.get('q') || '';
     showSearch(Boolean(input.value));
-    apply(categoryFromURL(), params.get('topic'));
+    const category = categoryFromURL(url);
+    apply(category, params.get('topic'));
   }
   window.addEventListener('popstate', restore);
   restore();
