@@ -19,8 +19,20 @@
     const excerpt = item.querySelector('p');
     const keywords = item.dataset.keywords?.split('·') || [];
     const fields = [title.textContent, excerpt?.textContent || '', ...keywords].map(compact);
-    return { item, title, excerpt, keywords, fields };
+    const issue = item.querySelector('[data-issue]');
+    const entry = { item, title, excerpt, keywords, fields };
+    if (issue) {
+      const note = title.getAttribute('href').endsWith('-notes.html');
+      const full = title.textContent;
+      const [short, question] = full.replace(/^Visual Studio Code 的\s*/, '').split('：');
+      entry.series = { issue, note, full, short, question, summary: excerpt.textContent };
+    }
+    return entry;
   });
+  // Keep the full title and summary for All and search. Only the ZJ directory uses short titles.
+  const series = index.filter(entry => entry.series).sort(({ series: a }, { series: b }) =>
+    b.issue.dataset.issue - a.issue.dataset.issue || a.note - b.note);
+  let inSeries = false;
   let lastQuery = '';
   const valid = new Set(buttons.map(button => button.dataset.category));
   const defaultCategory = 'all';
@@ -125,9 +137,21 @@
 
   function filter(topic) {
     const query = input.value.trim();
-    if (query !== lastQuery) {
+    const directory = current === 'zj' && !query;
+    if (query !== lastQuery || directory !== inSeries) {
       const terms = query.split(/\s+/).map(compact).filter(Boolean);
+      if (directory !== inSeries) {
+        for (const { title, excerpt, series: s } of series) {
+          s.issue.hidden = !directory;
+          if (!s.note && s.question) {
+            title.textContent = directory ? s.short : s.full;
+            excerpt.textContent = directory ? s.question : s.summary;
+          }
+        }
+        inSeries = directory;
+      }
       rankResults(terms);
+      if (directory) list.prepend(...series.map(entry => entry.item));
       lastQuery = query;
     }
     const counts = new Map();
